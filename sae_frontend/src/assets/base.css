@@ -5,5 +5,9 @@
 @layer base {
   :root {
     --color-blue-primary: 37 99 235;
+    --color-blue-secondary: 219 234 254;
+    --color-red-primary: 220 38 38;
+    --color-red-secondary: 254 226 226;
+    --color-blue-dark: 17 24 39;
   }
 }
