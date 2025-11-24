@@ -1,5 +1,5 @@
 from typing import Optional
-from sae_backend.models.subject import Subject
+from sae_backend.app.models.subject import Subject
 from datetime import date
 
 class Grade:
