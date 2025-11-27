@@ -1,11 +1,10 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import AppSidebar from './components/common/AppSidebar.vue';
+
+</script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center">
-    <h1 class="text-4xl font-bold">
-      Tailwind fonctionne !
-    </h1>
-  </div>
+  <AppSidebar/>
 </template>
 
 <style scoped></style>
