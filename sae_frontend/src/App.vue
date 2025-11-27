@@ -4,7 +4,7 @@ import AppSidebar from './components/common/AppSidebar.vue';
 </script>
 
 <template>
-  <AppSidebar/>
+  <AppSidebar :nav-items="['Tableau de bord', 'Résultats', 'Parcours', 'Campagnes']"/>
 </template>
 
 <style scoped></style>
