@@ -1,6 +1,28 @@
 <script setup lang="ts">
-import Visited from '~icons/material-symbols/search-activity'
+const props = defineProps({
+  label: String,
+  href: {
+    type: String,
+    default: '#',
+  },
+  icon: Object,
+})
+
+const isActive = defineModel<boolean>()
+
+const onClick = (e: Event) => {
+  e.preventDefault()
+  isActive.value = true
+}
 </script>
 <template>
-  <Visited/>
+  <a
+    class="flex mb-2 gap-3 items-center hover:bg-blue-primary px-6 py-4"
+    :class="{ 'bg-blue-primary': isActive }"
+    :href="props.href"
+    @click="onClick"
+  >
+    <component :is="props.icon" />
+    {{ props.label }}
+  </a>
 </template>
