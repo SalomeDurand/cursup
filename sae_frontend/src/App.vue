@@ -1,11 +1,7 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+  import AppHeader from '@/components/common/AppHeader.vue'
+</script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center">
-    <h1 class="text-4xl font-bold">
-      Tailwind fonctionne !
-    </h1>
-  </div>
+  <AppHeader> <template v-slot:title>Tableau de bord</template> <template v-slot:user_name>John Doe</template> </AppHeader>
 </template>
-
-<style scoped></style>
