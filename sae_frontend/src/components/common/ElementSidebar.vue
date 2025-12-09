@@ -22,7 +22,7 @@ const onClick = (e: Event) => {
     :href="props.href"
     @click="onClick"
   >
-    <component :is="props.icon" />
+    <component :is="props.icon" class="w-6 h-6"/>
     {{ props.label }}
   </a>
 </template>

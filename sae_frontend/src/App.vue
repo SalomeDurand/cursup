@@ -1,27 +1,26 @@
 <script setup lang="ts">
 import AppSidebar from './components/common/AppSidebar.vue'
 import ElementSidebar from '@/components/common/ElementSidebar.vue'
-import Visited from '~icons/material-symbols/search-activity'
+import Dashboard from '~icons/material-symbols/finance'
+import Folder from '~icons/material-symbols/folder'
+import Setting from '~icons/material-symbols/settings'
 import { ref } from 'vue'
 
-/*
-how to initialize a AppSidebar component
 const navItems = [
-  { label: 'Dashboard', href: '/dashboard', icon: Visited },
-  { label: 'Recherche', href: '/search', icon: Visited },
-  { label: 'Paramètres', href: '/settings', icon: Visited },
+  { label: 'Dashboard', href: '/dashboard', icon: Dashboard },
+  { label: 'Recherche', href: '/search', icon: Folder },
+  { label: 'Paramètres', href: '/settings', icon: Setting },
 ]
 
 const activeIndex = ref(0)
 
 const setActive = (index: number) => {
   activeIndex.value = index
-}*/
+}
 </script>
 
 <template>
 
-  <!-- Example use AppSideBar
   <AppSidebar>
     <template v-slot:content>
       <ElementSidebar
@@ -35,8 +34,6 @@ const setActive = (index: number) => {
       />
     </template>
   </AppSidebar>
-
-  -->
 </template>
 
 <style scoped></style>
