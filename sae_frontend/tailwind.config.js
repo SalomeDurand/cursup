@@ -5,7 +5,15 @@ export default {
     "./src/**/*.{vue,js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        'blue-primary': 'rgb(var(--color-blue-primary) / <alpha-value>)',
+        'blue-secondary': 'rgb(var(--color-blue-secondary) / <alpha-value>)',
+        'red-primary': 'rgb(var(--color-red-primary) / <alpha-value>)',
+        'red-secondary': 'rgb(var(--color-red-secondary) / <alpha-value>)',
+        'blue-dark': 'rgb(var(--color-blue-dark) / <alpha-value>)',
+      },
+    },
   },
   plugins: [],
 }
