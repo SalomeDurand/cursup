@@ -93,7 +93,7 @@ onUnmounted(() => {
               <slot name="header" />
               <button
                 @click="closeModal"
-                class="text-gray-400 hover:text-gray-600 transition-colors"
+                class="text-gray-primary-text hover:text-gray-secondary-text transition-colors"
                 aria-label="Fermer"
               >
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -108,7 +108,7 @@ onUnmounted(() => {
             </div>
 
             <!-- Footer -->
-            <div v-if="$slots.footer" class="flex items-center justify-end gap-3 p-6 border-t bg-gray-light-bg">
+            <div v-if="$slots.footer" class="flex items-center justify-end gap-3 p-6 border-t bg-gray-light-bg rounded-b-lg">
               <slot name="footer" />
             </div>
           </div>
