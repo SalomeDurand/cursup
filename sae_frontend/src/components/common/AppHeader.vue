@@ -1,7 +1,7 @@
 <script setup lang="ts"></script>
 
 <template>
-  <header class="w-full flex items-center justify-between p-4 bg-white border-b sticky top-0 left-0">
+  <header class="w-full flex items-center justify-between p-4 bg-white border-b sticky top-0 left-0 z-10">
     <div class="flex items-center">
       <h1 class="text-3xl font-bold"><slot name="title">Curs'Up</slot></h1>
     </div>
@@ -15,7 +15,7 @@
 
     <div class="flex items-center gap-3">
       <h2 class="text-md font-medium"><slot name="user_name">Utilisateur</slot></h2>
-      <img class="h-11 w-11 object-contain" src="https://images.squarespace-cdn.com/content/v1/54a5505fe4b0d132f64e0e9b/1541518210666-CFZH7CU134I9ALHU7T7P/Influenz-000000-Noir_animal.png"/>
+      <img class="h-11 w-11 object-contain" src="https://images.squarespace-cdn.com/content/v1/54a5505fe4b0d132f64e0e9b/1541518210666-CFZH7CU134I9ALHU7T7P/Influenz-000000-Noir_animal.png" alt="Avatar"/>
     </div>
   </header>
 </template>
