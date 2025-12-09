@@ -8,8 +8,8 @@
 
     <div class="flex-1 flex justify-center">
       <div class="relative w-full max-w-md">
-        <input class="w-full bg-transparent placeholder:text-[rgb(var(--color-gray-primary-text))] text-[rgb(var(--color-gray-primary-text)] text-sm border border-[rgb(var(--color-gray-primary-text))] rounded-md pl-3 pr-28 py-2 transition duration-300 ease focus:outline-none focus:border-[rgb(var(--color-gray-secondary-text))] hover:border-[rgb(var(--color-gray-primary-text))] shadow-sm focus:shadow" placeholder="Saisissez votre rechercher..."/>
-        <button class="absolute top-1 right-1 flex items-center rounded bg-[rgb(var(--color-gray-primary-text))] py-1 px-2.5 text-sm text-white shadow-sm transition-all hover:bg-[rgb(var(--color-blue-primary))]" type="button">Rechercher</button>
+        <input class="w-full bg-transparent placeholder:text-gray-primary-text text-gray-primary-text text-sm border border-gray-primary-text rounded-md pl-3 pr-28 py-2 transition duration-300 ease focus:outline-none focus:border-gray-secondary-text hover:border-gray-primary-text shadow-sm focus:shadow" placeholder="Saisissez votre rechercher..."/>
+        <button class="absolute top-1 right-1 flex items-center rounded bg-gray-primary-text py-1 px-2.5 text-sm text-white shadow-sm transition-all hover:bg-blue-primary" type="button">Rechercher</button>
       </div>
     </div>
 
