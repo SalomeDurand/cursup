@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+}
+
 @layer base {
   :root {
     --color-blue-primary: 37 99 235;
@@ -9,5 +16,13 @@
     --color-red-primary: 220 38 38;
     --color-red-secondary: 254 226 226;
     --color-blue-dark: 17 24 39;
+    --color-gray-primary-text: 107 114 128;
+    --color-gray-secondary-text: 75 85 99;
+    --color-white: 255 255 255;
   }
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
 }
