@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import DashboardLayout from './components/layouts/dashboardLayout.vue';
+import DashboardLayout from './components/layouts/DashboardLayout.vue';
 import AppSidebar from './components/common/AppSidebar.vue'
 import ElementSidebar from '@/components/common/ElementSidebar.vue'
 import Dashboard from '~icons/material-symbols/finance'
