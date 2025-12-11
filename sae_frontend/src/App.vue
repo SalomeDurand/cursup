@@ -40,4 +40,3 @@ const setActive = (index: number) => {
     </div>
   </div>
 </template>
-  
