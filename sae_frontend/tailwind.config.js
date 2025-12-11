@@ -14,6 +14,7 @@ export default {
         'blue-dark': 'rgb(var(--color-blue-dark) / <alpha-value>)',
         'gray-primary-text': 'rgb(var(--color-gray-primary-text) / <alpha-value>)',
         'gray-secondary-text': 'rgb(var(--color-gray-secondary-text) / <alpha-value>)',
+        'gray-light-bg': 'rgb(var(--color-gray-light-bg) / <alpha-value>)',
         'white': 'rgb(var(--color-white) / <alpha-value>)',
       },
     },
