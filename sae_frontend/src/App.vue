@@ -1,17 +1,25 @@
 <script setup lang="ts">
-import AppSidebar from './components/common/AppSidebar.vue'
-import ElementSidebar from '@/components/common/ElementSidebar.vue'
-import Dashboard from '~icons/material-symbols/finance'
-import Folder from '~icons/material-symbols/folder'
-import Setting from '~icons/material-symbols/settings'
-import AppHeader from '@/components/common/AppHeader.vue'
 
-import { ref } from 'vue'
+import ElementSidebar from "@/components/common/ElementSidebar.vue";
+import AppSidebar from "@/components/common/AppSidebar.vue";
+import Dashboard from "~icons/*";
+import Setting from "~icons/*";
+import LinkRounded from '~icons/material-symbols/link-rounded';
+import Block from '~icons/material-symbols/block'
+import TicketsIcon from '~icons/material-symbols/confirmation-number-outline'
+import SettingsApplications from '~icons/material-symbols/settings-applications'
+import DatabaseOutline from '~icons/material-symbols/database-outline'
+
+import {ref} from "vue";
 
 const navItems = [
-  { label: 'Dashboard', href: '/dashboard', icon: Dashboard },
-  { label: 'Recherche', href: '/search', icon: Folder },
-  { label: 'Paramètres', href: '/settings', icon: Setting },
+  { label: 'Tableau de bord', href: '/dashboard', icon: Dashboard },
+  { label: "Paramètres de l'application", href: '/app-settings', icon: SettingsApplications },
+  { label: 'Accès', href: '/access', icon: Block },
+  { label: 'Tickets', href: "/tickets", icon: TicketsIcon},
+  { label: 'Importation', href: "/import", icon: DatabaseOutline},
+  { label: 'Supervision des liens', href: "/links", icon: LinkRounded },
+  { label: 'Paramètres', href: "/settings", icon: Setting}
 ]
 
 const activeIndex = ref(0)
@@ -26,16 +34,8 @@ const setActive = (index: number) => {
     <AppSidebar>
       <template v-slot:content>
         <ElementSidebar v-for="(item, index) in navItems" :key="index" :href="item.href" :label="item.label"
-          :icon="item.icon" :model-value="activeIndex === index" @update:model-value="setActive(index)" />
+                        :icon="item.icon" :model-value="activeIndex === index" @update:model-value="setActive(index)" />
       </template>
     </AppSidebar>
-
-    <div class="flex-1 flex flex-col overflow-hidden">
-      <!-- Header -->
-      <AppHeader>
-        <template v-slot:title>Tableau de bord</template>
-        <template v-slot:user_name>John Doe</template>
-      </AppHeader>
-    </div>
   </div>
 </template>
