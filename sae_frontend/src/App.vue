@@ -5,6 +5,7 @@ import ElementSidebar from '@/components/common/ElementSidebar.vue'
 import Dashboard from '~icons/material-symbols/finance'
 import Folder from '~icons/material-symbols/folder'
 import Setting from '~icons/material-symbols/settings'
+import QuickInfoCard from './components/QuickInfoCard.vue';
 
 import { ref } from 'vue'
 
@@ -34,6 +35,7 @@ const setActive = (index: number) => {
     </template>
 
     <template v-slot:quickInfoCard>
+      <QuickInfoCard title="Total Sales" :data="1500" :icon="Setting" colorIcon="blue-primary" colorBg="blue-secondary" info="des infos pour plus d'infos"/>
     </template>
 
     <template v-slot:mainElement>
