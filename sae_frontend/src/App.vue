@@ -5,6 +5,7 @@ import ElementSidebar from '@/components/common/ElementSidebar.vue'
 import Dashboard from '~icons/material-symbols/finance'
 import Folder from '~icons/material-symbols/folder'
 import Setting from '~icons/material-symbols/settings'
+import StudentCard from './components/student/StudentCard.vue';
 
 import { ref } from 'vue'
 
@@ -34,6 +35,7 @@ const setActive = (index: number) => {
     </template>
 
     <template v-slot:quickInfoCard>
+      <StudentCard />
     </template>
 
     <template v-slot:mainElement>
