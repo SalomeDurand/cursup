@@ -16,11 +16,15 @@ const navItems = [
 ]
 
 const activeIndex = ref(0)
+const activeCard = ref(0)
 
 const setActive = (index: number) => {
   activeIndex.value = index
 }
 
+const setActiveCard = (index: number) => {
+  activeCard.value = index
+}
 </script>
 <template>
   <DashboardLayout>
@@ -35,7 +39,9 @@ const setActive = (index: number) => {
     </template>
 
     <template v-slot:quickInfoCard>
-      <StudentCard />
+      <div class="flex flex-col">
+        <StudentCard v-for="(card, index) in 5" :key="index" :model-value="activeCard === index" @update:model-value="setActiveCard(index)" />
+      </div>
     </template>
 
     <template v-slot:mainElement>
