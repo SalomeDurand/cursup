@@ -26,7 +26,7 @@ const setActiveCard = (index: number) => {
   activeCard.value = index
 }
 
-const selectedStudent = computed(() => activeCard.value)
+const selectedCard = computed(() => activeCard.value)
 </script>
 <template>
   <DashboardLayout>
@@ -56,9 +56,10 @@ const selectedStudent = computed(() => activeCard.value)
             :key="index"
             :model-value="activeCard === index"
             @update:model-value="setActiveCard(index)"
+            type="student"
           />
         </div>
-        <StudentCard variant="banner" :selectedStudent="selectedStudent" />
+        <StudentCard variant="banner" :selectedCard="selectedCard" type="student" />
       </div>
     </template>
   </DashboardLayout>
