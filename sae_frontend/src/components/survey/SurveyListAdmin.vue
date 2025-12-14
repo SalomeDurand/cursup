@@ -1,34 +1,49 @@
 <script setup lang="ts">
-import SurveyCard from './SurveyCard.vue'
-import { type Survey, useSurveyStore } from '@/stores/surveyStore'
 import { computed } from 'vue'
+import SurveyCard from './SurveyCard.vue'
+import { useSurveyStore, type Survey } from '@/stores/surveyStore'
 
 const store = useSurveyStore()
 const surveys = computed(() => store.surveys)
 
 const emit = defineEmits<{
-  (e: 'new'): void
-  (e: 'edit', survey: Survey): void
-  (e: 'delete', id: number): void
-  (e: 'results', survey: Survey): void
+  new: []
+  edit: [survey: Survey]
+  delete: [id: number]
+  results: [survey: Survey]
 }>()
+
+function handleEdit(survey: Survey) {
+  emit('edit', survey)
+}
+
+function handleDelete(id: number) {
+  emit('delete', id)
+}
 </script>
 
 <template>
-  <div class="max-w-6xl mx-auto p-6">
-    <div class="flex justify-between mb-6">
-      <h1 class="text-2xl font-bold">Mes questionnaires</h1>
-      <button @click="emit('new')" class="btn-primary">Nouveau</button>
+  <div>
+      <h2 class="text-xl font-bold mb-6">Mes questionnaires</h2>
+
+    <div class="space-y-4">
+      <SurveyCard v-for="s in surveys" :key="s.id" :survey="s">
+        <button @click="handleEdit(s)" class="btn">Éditer</button>
+        <button @click="handleDelete(s.id)" class="btn">Supprimer</button>
+      </SurveyCard>
+
+      <p v-if="surveys.length === 0" class="text-center text-gray-500 py-8">
+        Aucun questionnaire créé
+      </p>
     </div>
-
-    <SurveyCard v-for="s in surveys" :key="s.id" :survey="s">
-      <button @click="emit('results', s)">Résultats</button>
-      <button @click="emit('edit', s)">Éditer</button>
-      <button @click="emit('delete', s.id)">Supprimer</button>
-    </SurveyCard>
-
-    <p v-if="surveys.length === 0" class="text-center text-gray-secondary-text">
-      Pas de questionnaires en cours
-    </p>
   </div>
 </template>
+
+<style scoped>
+.btn {
+  @apply px-3 py-2 bg-gray-100 rounded text-sm hover:bg-gray-200;
+}
+.btn-primary {
+  @apply bg-blue-primary text-white px-4 py-2 rounded hover:bg-blue-secondary;
+}
+</style>
