@@ -14,7 +14,7 @@ const model = defineModel<SurveyAnswerValue>()
   <div>
     <label class="block text-sm font-medium mb-2">
       {{ props.index + 1 }}. {{ props.question.label }}
-      <span v-if="props.question.required" class="text-red-500">*</span>
+      <span v-if="props.question.required" class="text-red-primary">*</span>
     </label>
 
     <input

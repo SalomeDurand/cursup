@@ -14,37 +14,62 @@ const emit = defineEmits<{
 /**
  * Local copy to avoid tu mute the store directly
  */
-const current = ref<Survey>(structuredClone(props.survey))
+const current = ref<Survey>(cloneSurvey(props.survey))
 
 watch(
   () => props.survey,
   (s) => {
-    current.value = structuredClone(s)
-  }
+    current.value = cloneSurvey(s)
+  },
+  { immediate: true }
 )
 
-/* ================= METHODS ================= */
+function cloneSurvey(s: Survey): Survey {
+  return {
+    id: s.id,
+    title: s.title ?? '',
+    description: s.description ?? '',
+    questions: (s.questions ?? []).map(q => ({
+      id: q.id,
+      type: q.type,
+      label: q.label,
+      required: q.required,
+      options: q.options ? [...q.options] : undefined
+    }))
+  }
+}
+
 function addQuestion(type: Question['type']) {
   const q: Question = {
     id: Date.now(),
     type,
     label: '',
     required: false,
-    options: type === 'radio' || type === 'checkbox'
-      ? ['Option 1', 'Option 2']
-      : undefined
+    options: type === 'radio' || type === 'checkbox' ? ['Option 1', 'Option 2'] : undefined,
   }
 
   current.value.questions.push(q)
 }
 
-function removeQuestion(id: number) {
-  current.value.questions = current.value.questions.filter(q => q.id !== id)
+function addOption(q: Question) {
+  if (!q.options) {
+    q.options = []
+  }
+  q.options.push('')
 }
 
-function updateQuestion(id: number, patch: Partial<Question>) {
-  const q = current.value.questions.find(q => q.id === id)
-  if (q) Object.assign(q, patch)
+function onTypeChange(q: Question) {
+  if (q.type === 'radio' || q.type === 'checkbox') {
+    if (!q.options) {
+      q.options = ['Option 1', 'Option 2']
+    }
+  } else {
+    q.options = undefined
+  }
+}
+
+function removeQuestion(id: number) {
+  current.value.questions = current.value.questions.filter((q) => q.id !== id)
 }
 
 function save() {
@@ -59,10 +84,7 @@ function save() {
 <template>
   <div class="max-w-4xl mx-auto p-6">
     <!-- Header -->
-    <button
-      @click="$emit('cancel')"
-      class="text-blue-600 hover:underline mb-4"
-    >
+    <button @click="$emit('cancel')" class="text-blue-primary hover:underline mb-4">
       ← Retour
     </button>
 
@@ -72,23 +94,11 @@ function save() {
 
     <!-- General info -->
     <div class="bg-white border rounded-lg p-6 mb-6">
-      <label class="block text-sm font-medium mb-2">
-        Titre *
-      </label>
-      <input
-        v-model="current.title"
-        class="input mb-4"
-        placeholder="Ex : Évaluation du cours"
-      />
+      <label class="block text-sm font-medium mb-2"> Titre * </label>
+      <input v-model="current.title" class="input mb-4" placeholder="Ex : Évaluation du cours" />
 
-      <label class="block text-sm font-medium mb-2">
-        Description
-      </label>
-      <textarea
-        v-model="current.description"
-        class="input"
-        rows="3"
-      />
+      <label class="block text-sm font-medium mb-2"> Description </label>
+      <textarea v-model="current.description" class="input" rows="3" />
     </div>
 
     <!-- Questions -->
@@ -101,41 +111,29 @@ function save() {
         class="border rounded-lg p-4 mb-4 bg-gray-50"
       >
         <div class="flex justify-between mb-2">
-          <span class="text-sm text-gray-500">
-            Question {{ index + 1 }}
-          </span>
-          <button
-            @click="removeQuestion(q.id)"
-            class="text-red-600 hover:underline text-sm"
-          >
+          <span class="text-sm text-gray-500"> Question n° {{ index + 1 }} </span>
+          <button @click="removeQuestion(q.id)" class="text-red-primary hover:underline text-sm">
             Supprimer
           </button>
         </div>
 
-        <input
-          v-model="q.label"
-          class="input mb-3"
-          placeholder="Libellé de la question"
-        />
+        <input v-model="q.label" class="input mb-3" placeholder="Libellé de la question" />
 
         <div class="flex gap-4 mb-3">
           <select
             v-model="q.type"
             class="input w-auto"
+            @change="onTypeChange(q)"
           >
             <option value="text">Texte court</option>
             <option value="textarea">Texte long</option>
-            <option value="email">Email</option>
             <option value="number">Nombre</option>
             <option value="radio">Choix unique</option>
             <option value="checkbox">Choix multiple</option>
           </select>
 
           <label class="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              v-model="q.required"
-            />
+            <input type="checkbox" v-model="q.required" />
             Obligatoire
           </label>
         </div>
@@ -153,8 +151,8 @@ function save() {
           />
 
           <button
-            @click="q.options!.push('')"
-            class="text-blue-600 text-sm hover:underline"
+            @click="addOption(q)"
+            class="text-blue-primary text-sm hover:underline"
           >
             + Ajouter une option
           </button>
@@ -175,9 +173,7 @@ function save() {
       <button @click="save" class="btn-primary flex-1">
         {{ survey.id ? 'Mettre à jour' : 'Créer' }}
       </button>
-      <button @click="$emit('cancel')" class="btn-secondary">
-        Annuler
-      </button>
+      <button @click="$emit('cancel')" class="btn-secondary">Annuler</button>
     </div>
   </div>
 </template>
@@ -190,7 +186,7 @@ function save() {
   @apply px-3 py-2 bg-gray-100 rounded text-sm hover:bg-gray-200;
 }
 .btn-primary {
-  @apply bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700;
+  @apply bg-blue-primary text-white px-4 py-2 rounded hover:bg-blue-secondary;
 }
 .btn-secondary {
   @apply border px-4 py-2 rounded;
