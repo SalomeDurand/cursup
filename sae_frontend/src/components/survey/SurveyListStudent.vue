@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { Survey } from '@/stores/surveyStore'
+import { type Survey, useSurveyStore } from '@/stores/surveyStore'
 import SurveyCard from './SurveyCard.vue'
+import { computed } from 'vue'
 
-const props = defineProps<{
-  surveys: Survey[]
-}>()
+const store = useSurveyStore()
+const surveys = computed(() => store.surveys)
 
 const emit = defineEmits<{
   (e: 'answer', survey: Survey): void
@@ -19,7 +19,7 @@ const emit = defineEmits<{
 
     <div class="grid gap-4">
       <SurveyCard
-        v-for="survey in props.surveys"
+        v-for="survey in surveys"
         :key="survey.id"
         :survey="survey"
       >
@@ -32,7 +32,7 @@ const emit = defineEmits<{
       </SurveyCard>
 
       <p
-        v-if="props.surveys.length === 0"
+        v-if="surveys.length === 0"
         class="text-center text-gray-secondary-text py-10"
       >
         Pas de campagnes en cours</p>
