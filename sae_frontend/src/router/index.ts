@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-
 import SurveyListAdmin from '@/components/survey/SurveyListAdmin.vue'
 import SurveyEditor from '@/components/survey/SurveyEditor.vue'
 import SurveyResult from '@/components/survey/SurveyResult.vue'
@@ -12,24 +11,33 @@ export const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
+      path: '/',
+      redirect: '/admin/surveys'
+    },
+
+    // Admin routes
+    {
       path: '/admin',
       component: SurveyOrchestrator,
       children: [
-        { path: 'surveys', component: SurveyListAdmin },
-        { path: 'surveys/new', component: SurveyEditor },
-        { path: 'surveys/:id/edit', component: SurveyEditor, props: true },
-        { path: 'surveys/:id/results', component: SurveyResult, props: true },
+        { path: '', redirect: '/admin/surveys' },
+        { path: 'surveys', component: SurveyListAdmin, name: 'AdminSurveyList' },
+        { path: 'surveys/new', component: SurveyEditor, name: 'AdminSurveyNew' },
+        { path: 'surveys/:id/edit', component: SurveyEditor, props: true, name: 'AdminSurveyEdit' },
+        { path: 'surveys/results', component: SurveyResult, name: 'AdminSurveyResults' },
       ],
     },
+
+    // Student routes
     {
       path: '/student',
       component: SurveyOrchestrator,
       children: [
-        { path: 'surveys', component: SurveyListStudent },
-        { path: 'surveys/:id/answer', component: AnswerForm, props: true },
+        { path: '', redirect: '/student/surveys' },
+        { path: 'surveys', component: SurveyListStudent, name: 'StudentSurveyList' },
+        { path: 'surveys/:id/answer', component: AnswerForm, props: true, name: 'StudentAnswer' },
       ],
     },
-    { path: '/', redirect: '/admin/surveys' },
   ],
 })
 

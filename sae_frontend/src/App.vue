@@ -6,7 +6,6 @@ import Dashboard from '~icons/material-symbols/finance'
 import Folder from '~icons/material-symbols/folder'
 import Setting from '~icons/material-symbols/settings'
 import { ref } from 'vue'
-import SurveyOrchestrator from '@/components/survey/SurveyOrchestrator.vue'
 
 const navItems = [
   { label: 'Dashboard', href: '/dashboard', icon: Dashboard },
@@ -41,7 +40,7 @@ const setActive = (index: number) => {
     <template v-slot:quickInfoCard> </template>
 
     <template v-slot:mainElement>
-      <SurveyOrchestrator />
+      <RouterView />
     </template>
   </DashboardLayout>
 </template>

@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { type Survey, type Question, useSurveyStore } from '@/stores/surveyStore'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 const route = useRoute()
-const router = useRouter()
 const store = useSurveyStore()
+
+const emit = defineEmits<{
+  cancel: []
+}>()
 
 const surveyId = computed(() =>
   route.params.id ? Number(route.params.id) : null,
@@ -90,21 +93,17 @@ function save() {
   }
 
   store.saveSurvey(current.value)
-  router.push('/admin/surveys')
+  emit('cancel')
 }
 
 function cancel() {
-  router.push('/admin/surveys')
+  emit('cancel')
 }
 </script>
 
 <template>
-  <div class="max-w-4xl mx-auto p-6">
+  <div class="max-w-4xl mx-auto">
     <!-- Header -->
-    <button @click="cancel" class="text-blue-primary hover:underline mb-4">
-      ← Retour
-    </button>
-
     <h1 class="text-2xl font-bold mb-6">
       {{ surveyId ? 'Éditer le questionnaire' : 'Créer un questionnaire' }}
     </h1>
