@@ -41,6 +41,10 @@ watch([survey, existingAnswer], ([newSurvey]) => {
   initAnswers(newSurvey)
 }, { immediate: true })
 
+function cancel(){
+  router.push('/')
+}
+
 function submit() {
   if (!survey.value) return
 
@@ -67,9 +71,10 @@ function submit() {
 
 <template>
   <div v-if="survey" class="max-w-3xl mx-auto p-6">
-    <h1 class="text-2xl font-bold mb-4">{{ survey.title }}</h1>
+    <h1 class="font-bold text-[22px] tracking-tight mb-4">{{ survey.title }}</h1>
 
     <QuestionRenderer
+      class="py-2"
       v-for="(q, i) in survey.questions"
       :key="q.id"
       :question="q"
@@ -77,7 +82,10 @@ function submit() {
       v-model="answers[q.id]"
     />
 
-    <button @click="submit" class="btn-success mt-6">Envoyer</button>
+    <div class="flex gap-4">
+    <button @click="cancel" class="bg-red-primary text-white px-4 py-2 rounded hover:bg-red-dark">Annuler</button>
+    <button @click="submit" class="bg-blue-primary text-white px-4 py-2 rounded hover:bg-blue-dark">Envoyer</button>
+    </div>
   </div>
 
   <p v-else class="text-center mt-6 text-gray-500">
