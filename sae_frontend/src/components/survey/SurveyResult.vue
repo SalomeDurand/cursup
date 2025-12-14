@@ -20,7 +20,7 @@ function displayAnswer(val: SurveyAnswerValue) {
 
 <template>
   <div class="max-w-6xl mx-auto p-6">
-    <button @click="$emit('back')" class="text-blue-600 hover:underline mb-4">← Retour</button>
+    <button @click="$emit('back')" class="text-blue-primary hover:underline mb-4">← Retour</button>
 
     <h1 class="text-2xl font-bold mb-2">{{ props.survey.title }}</h1>
     <p class="text-sm text-gray-600 mb-6">{{ props.answers.length }} réponse(s)</p>

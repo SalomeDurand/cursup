@@ -23,5 +23,6 @@ defineEmits(['new', 'edit', 'delete', 'results'])
       <button @click="$emit('edit', c)">Éditer</button>
       <button @click="$emit('delete', c.id)">Supprimer</button>
     </SurveyCard>
+    <p v-if="props.surveys.length === 0" class="text-center text-gray-secondary-text">Pas de campagnes en cours</p>
   </div>
 </template>

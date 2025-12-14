@@ -55,13 +55,12 @@ export const useSurveyStore = defineStore('surveys', () => {
     return answers.value.filter(a => a.surveyId === id)
   }
 
-
   return {
     surveys,
     answers,
     saveSurvey,
     deleteSurvey,
     submitAnswers,
-    getAnswersForSurvey
+    getAnswersForSurvey,
   }
 })
