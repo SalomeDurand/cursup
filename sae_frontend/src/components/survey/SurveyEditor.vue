@@ -1,27 +1,37 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import type { Survey, Question } from '@/stores/surveyStore'
+import { computed, ref, watch } from 'vue'
+import { type Survey, type Question, useSurveyStore } from '@/stores/surveyStore'
+import { useRoute, useRouter } from 'vue-router'
 
-const props = defineProps<{
-  survey: Survey
-}>()
+const route = useRoute()
+const router = useRouter()
+const store = useSurveyStore()
 
-const emit = defineEmits<{
-  (e: 'save', survey: Survey): void
-  (e: 'cancel'): void
-}>()
+const surveyId = computed(() =>
+  route.params.id ? Number(route.params.id) : null,
+)
+
+const sourceSurvey = computed<Survey>(() =>
+  surveyId.value
+    ? store.surveys.find((s) => s.id === surveyId.value)!
+    : {
+      title: '',
+      description: '',
+      questions: [],
+    },
+)
 
 /**
- * Local copy to avoid tu mute the store directly
+ * Local copy to avoid editing the store directly
  */
-const current = ref<Survey>(cloneSurvey(props.survey))
+const current = ref<Survey>(cloneSurvey(sourceSurvey.value))
 
 watch(
-  () => props.survey,
+  sourceSurvey,
   (s) => {
     current.value = cloneSurvey(s)
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 function cloneSurvey(s: Survey): Survey {
@@ -29,13 +39,13 @@ function cloneSurvey(s: Survey): Survey {
     id: s.id,
     title: s.title ?? '',
     description: s.description ?? '',
-    questions: (s.questions ?? []).map(q => ({
+    questions: (s.questions ?? []).map((q) => ({
       id: q.id,
       type: q.type,
       label: q.label,
       required: q.required,
-      options: q.options ? [...q.options] : undefined
-    }))
+      options: q.options ? [...q.options] : undefined,
+    })),
   }
 }
 
@@ -45,31 +55,32 @@ function addQuestion(type: Question['type']) {
     type,
     label: '',
     required: false,
-    options: type === 'radio' || type === 'checkbox' ? ['Option 1', 'Option 2'] : undefined,
+    options:
+      type === 'radio' || type === 'checkbox'
+        ? ['Option 1', 'Option 2']
+        : undefined,
   }
 
   current.value.questions.push(q)
 }
 
 function addOption(q: Question) {
-  if (!q.options) {
-    q.options = []
-  }
+  if (!q.options) q.options = []
   q.options.push('')
 }
 
 function onTypeChange(q: Question) {
   if (q.type === 'radio' || q.type === 'checkbox') {
-    if (!q.options) {
-      q.options = ['Option 1', 'Option 2']
-    }
+    q.options ??= ['Option 1', 'Option 2']
   } else {
     q.options = undefined
   }
 }
 
 function removeQuestion(id: number) {
-  current.value.questions = current.value.questions.filter((q) => q.id !== id)
+  current.value.questions = current.value.questions.filter(
+    (q) => q.id !== id,
+  )
 }
 
 function save() {
@@ -77,25 +88,35 @@ function save() {
     alert('Le titre est obligatoire')
     return
   }
-  emit('save', current.value)
+
+  store.saveSurvey(current.value)
+  router.push('/admin/surveys')
+}
+
+function cancel() {
+  router.push('/admin/surveys')
 }
 </script>
 
 <template>
   <div class="max-w-4xl mx-auto p-6">
     <!-- Header -->
-    <button @click="$emit('cancel')" class="text-blue-primary hover:underline mb-4">
+    <button @click="cancel" class="text-blue-primary hover:underline mb-4">
       ← Retour
     </button>
 
     <h1 class="text-2xl font-bold mb-6">
-      {{ survey.id ? 'Éditer le questionnaire' : 'Créer un questionnaire' }}
+      {{ surveyId ? 'Éditer le questionnaire' : 'Créer un questionnaire' }}
     </h1>
 
     <!-- General info -->
     <div class="bg-white border rounded-lg p-6 mb-6">
       <label class="block text-sm font-medium mb-2"> Titre * </label>
-      <input v-model="current.title" class="input mb-4" placeholder="Ex : Évaluation du cours" />
+      <input
+        v-model="current.title"
+        class="input mb-4"
+        placeholder="Ex : Évaluation du cours"
+      />
 
       <label class="block text-sm font-medium mb-2"> Description </label>
       <textarea v-model="current.description" class="input" rows="3" />
@@ -111,13 +132,22 @@ function save() {
         class="border rounded-lg p-4 mb-4 bg-gray-50"
       >
         <div class="flex justify-between mb-2">
-          <span class="text-sm text-gray-500"> Question n° {{ index + 1 }} </span>
-          <button @click="removeQuestion(q.id)" class="text-red-primary hover:underline text-sm">
+          <span class="text-sm text-gray-500">
+            Question n° {{ index + 1 }}
+          </span>
+          <button
+            @click="removeQuestion(q.id)"
+            class="text-red-primary hover:underline text-sm"
+          >
             Supprimer
           </button>
         </div>
 
-        <input v-model="q.label" class="input mb-3" placeholder="Libellé de la question" />
+        <input
+          v-model="q.label"
+          class="input mb-3"
+          placeholder="Libellé de la question"
+        />
 
         <div class="flex gap-4 mb-3">
           <select
@@ -162,18 +192,24 @@ function save() {
       <!-- add a question -->
       <div class="flex flex-wrap gap-2">
         <button @click="addQuestion('text')" class="btn">+ Texte</button>
-        <button @click="addQuestion('textarea')" class="btn">+ Texte long</button>
-        <button @click="addQuestion('radio')" class="btn">+ Choix unique</button>
-        <button @click="addQuestion('checkbox')" class="btn">+ Choix multiple</button>
+        <button @click="addQuestion('textarea')" class="btn">
+          + Texte long
+        </button>
+        <button @click="addQuestion('radio')" class="btn">
+          + Choix unique
+        </button>
+        <button @click="addQuestion('checkbox')" class="btn">
+          + Choix multiple
+        </button>
       </div>
     </div>
 
     <!-- Actions -->
     <div class="flex gap-3">
       <button @click="save" class="btn-primary flex-1">
-        {{ survey.id ? 'Mettre à jour' : 'Créer' }}
+        {{ surveyId ? 'Mettre à jour' : 'Créer' }}
       </button>
-      <button @click="$emit('cancel')" class="btn-secondary">Annuler</button>
+      <button @click="cancel" class="btn-secondary">Annuler</button>
     </div>
   </div>
 </template>

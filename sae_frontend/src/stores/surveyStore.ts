@@ -63,4 +63,7 @@ export const useSurveyStore = defineStore('surveys', () => {
     submitAnswers,
     getAnswersForSurvey,
   }
+}, {
+  persist: true
 })
+

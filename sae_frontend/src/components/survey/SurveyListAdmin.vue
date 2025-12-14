@@ -1,28 +1,34 @@
 <script setup lang="ts">
 import SurveyCard from './SurveyCard.vue'
-import type { Survey } from '@/stores/surveyStore'
+import { type Survey, useSurveyStore } from '@/stores/surveyStore'
+import { computed } from 'vue'
 
-const props = defineProps<{
-  surveys: Survey[] }>()
-defineEmits(['new', 'edit', 'delete', 'results'])
+const store = useSurveyStore()
+const surveys = computed(() => store.surveys)
+
+const emit = defineEmits<{
+  (e: 'new'): void
+  (e: 'edit', survey: Survey): void
+  (e: 'delete', id: number): void
+  (e: 'results', survey: Survey): void
+}>()
 </script>
 
 <template>
   <div class="max-w-6xl mx-auto p-6">
     <div class="flex justify-between mb-6">
-      <h1 class="text-2xl font-bold">Mes campagnes</h1>
-      <button @click="$emit('new')" class="btn-primary">Nouvelle</button>
+      <h1 class="text-2xl font-bold">Mes questionnaires</h1>
+      <button @click="emit('new')" class="btn-primary">Nouveau</button>
     </div>
 
-    <SurveyCard
-      v-for="c in props.surveys"
-      :key="c.id"
-      :survey="c"
-    >
-      <button @click="$emit('results', c)">Résultats</button>
-      <button @click="$emit('edit', c)">Éditer</button>
-      <button @click="$emit('delete', c.id)">Supprimer</button>
+    <SurveyCard v-for="s in surveys" :key="s.id" :survey="s">
+      <button @click="emit('results', s)">Résultats</button>
+      <button @click="emit('edit', s)">Éditer</button>
+      <button @click="emit('delete', s.id)">Supprimer</button>
     </SurveyCard>
-    <p v-if="props.surveys.length === 0" class="text-center text-gray-secondary-text">Pas de campagnes en cours</p>
+
+    <p v-if="surveys.length === 0" class="text-center text-gray-secondary-text">
+      Pas de questionnaires en cours
+    </p>
   </div>
 </template>
