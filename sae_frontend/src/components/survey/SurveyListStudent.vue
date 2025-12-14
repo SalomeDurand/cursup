@@ -12,8 +12,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="max-w-6xl mx-auto p-6">
-    <h1 class="text-2xl font-bold mb-6">
+    <h1 class="font-bold text-[22px] tracking-tight mb-6">
       Questionnaires disponibles
     </h1>
 
@@ -25,7 +24,7 @@ const emit = defineEmits<{
       >
         <button
           @click="emit('answer', survey)"
-          class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+          class="bg-blue-primary text-white px-4 py-2 rounded hover:bg-blue-dark"
         >
           Répondre
         </button>
@@ -37,5 +36,4 @@ const emit = defineEmits<{
       >
         Pas de campagnes en cours</p>
     </div>
-  </div>
 </template>

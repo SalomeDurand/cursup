@@ -47,7 +47,7 @@ function displayAnswer(val: SurveyAnswerValue) {
             {{ survey.questions.length }} question(s)
           </p>
           <div class="flex items-center justify-between">
-            <span class="text-2xl font-bold text-blue-600">
+            <span class="text-2xl font-bold text-blue-primary">
               {{ getAnswerCount(survey.id) }}
             </span>
             <span class="text-sm text-gray-500">réponse(s)</span>
@@ -64,7 +64,7 @@ function displayAnswer(val: SurveyAnswerValue) {
     <div v-else>
       <button
         @click="backToList"
-        class="mb-4 flex items-center text-blue-600 hover:text-blue-800"
+        class="mb-4 flex items-center text-blue-primary hover:text-blue-800"
       >
         ← Retour à la liste
       </button>
