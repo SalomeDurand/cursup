@@ -6,14 +6,15 @@ const props = defineProps({
 </script>
 
 <template>
-  <div v-if="props.type === 'positive'" class="border-l-4 p-4 mb-4 flex items-center bg-green-50 border-green-600">
-    <p class="text-green-700">
+  <div v-if="props.type === 'positive'" class="border-l-4 p-4 mb-4 flex items-center bg-green-light border-green-primary">
+    <p class="text-green-primary font-medium">
       {{ props.label }}
     </p>
   </div>
 
-  <div v-if="props.type === 'warning'" class="border-l-4 p-4 mb-4 flex items-center bg-amber-50 border-amber-500">
-    <p class="text-amber-700">
+
+  <div v-if="props.type === 'warning'" class="border-l-4 p-4 mb-4 flex items-center bg-orange-light border-orange-primary">
+    <p class="text-orange-primary font-medium">
       {{ props.label }}
     </p>
   </div>
