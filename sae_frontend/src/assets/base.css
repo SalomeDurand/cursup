@@ -20,6 +20,8 @@
     --color-gray-secondary-text: 75 85 99;
     --color-gray-light-bg: 243 246 250;
     --color-white: 255 255 255;
+    --color-orange-primary: 234 88 12;
+    --color-orange-secondary-light: 255 237 213;
   }
 
 body {
