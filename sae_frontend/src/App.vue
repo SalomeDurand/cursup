@@ -2,7 +2,9 @@
 import { ref } from 'vue';
 import Chart from './components/charts/Chart.vue';
 import type { ChartData, ChartOptions } from 'chart.js';
-
+import { Chart as ChartJS, registerables } from 'chart.js';
+import ChartDataLabels from 'chartjs-plugin-datalabels';
+ChartJS.register(...registerables, ChartDataLabels);
 const barData = ref<ChartData>({
   labels: ['Anne', 'Clément', 'Didier', 'Lena', 'Xander'],
   datasets: [{
@@ -37,10 +39,10 @@ const commonOptions: ChartOptions = {
   // possibiliter d'ajouter des animations si besoin
   plugins: {
     tooltip: {
-      enabled: false // cache la popup si besoin
+      enabled: true // cache la popup si besoin
     },
     legend: {
-      display: true // supprime les legendes si besoin
+      display: false // supprime les legendes si besoin
     }
   }
 };
@@ -50,6 +52,16 @@ const pieOptions: ChartOptions = {
   scales: {
     x: { display: false },
     y: { display: false }
+  },
+  plugins: {
+    datalabels: {
+      display: true,
+      color: '#fff',
+      font: { weight: 'bold', size: 16 },
+      formatter: (value: number) => {
+        return value + '%';
+      }
+    }
   }
 };
 </script>
