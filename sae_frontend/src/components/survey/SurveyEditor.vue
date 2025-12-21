@@ -109,7 +109,7 @@ function cancel() {
     </h1>
 
     <!-- General info -->
-    <div class="bg-white border rounded-lg p-6 mb-6">
+    <div class="bg-white border border-gray-border rounded-lg p-6 mb-6">
       <label class="block text-sm font-medium mb-2"> Titre * </label>
       <input
         v-model="current.title"
@@ -122,13 +122,13 @@ function cancel() {
     </div>
 
     <!-- Questions -->
-    <div class="bg-white border rounded-lg p-6 mb-6">
+    <div class="bg-white border border-gray-border rounded-lg p-6 mb-6">
       <h2 class="text-lg font-semibold mb-4">Questions</h2>
 
       <div
         v-for="(q, index) in current.questions"
         :key="q.id"
-        class="border rounded-lg p-4 mb-4 bg-gray-50"
+        class="border border-gray-border rounded-lg p-4 mb-4 bg-gray-50"
       >
         <div class="flex justify-between mb-2">
           <span class="text-sm text-gray-500">
@@ -215,7 +215,7 @@ function cancel() {
 
 <style scoped>
 .input {
-  @apply w-full px-3 py-2 border rounded;
+  @apply w-full px-3 py-2 border border-gray-border rounded;
 }
 .btn {
   @apply px-3 py-2 bg-gray-100 rounded text-sm hover:bg-gray-200;
@@ -224,6 +224,6 @@ function cancel() {
   @apply bg-blue-primary text-white px-4 py-2 rounded hover:bg-blue-secondary;
 }
 .btn-secondary {
-  @apply border px-4 py-2 rounded;
+  @apply border border-gray-border px-4 py-2 rounded;
 }
 </style>

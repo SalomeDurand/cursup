@@ -39,7 +39,7 @@ function displayAnswer(val: SurveyAnswerValue) {
         <div
           v-for="survey in store.surveys"
           :key="survey.id"
-          class="bg-white border rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer"
+          class="bg-white border border-gray-border rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer"
           @click="viewDetails(survey.id)"
         >
           <h2 class="text-lg font-semibold mb-2">{{ survey.title }}</h2>
@@ -80,7 +80,7 @@ function displayAnswer(val: SurveyAnswerValue) {
         <div
           v-for="(answer, idx) in store.getAnswersForSurvey(selectedSurveyId)"
           :key="idx"
-          class="bg-white border rounded-lg p-6 mb-4"
+          class="bg-white border border-gray-border rounded-lg p-6 mb-4"
         >
           <h3 class="font-semibold mb-4">
             Réponse #{{ idx + 1 }} – {{ formatDate(answer.submittedAt) }}
