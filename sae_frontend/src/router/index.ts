@@ -6,15 +6,14 @@ import SurveyListStudent from '@/components/survey/SurveyListStudent.vue'
 import AnswerForm from '@/components/survey/AnswerForm.vue'
 import SurveyOrchestrator from '@/components/survey/SurveyOrchestrator.vue'
 import { useUserStore } from '@/stores/userStore.ts'
+import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
+import teacherSettingsView from '@/views/teacherViews/teacherSettingsView.vue'
+import teacherSubjectView from '@/views/teacherViews/teacherSubjectView.vue'
+import TeacherLayout from '@/components/layouts/TeacherLayout.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    {
-      path: '/',
-      redirect: '/admin/surveys'
-    },
-
     // Admin routes
     {
       path: '/admin',
@@ -25,6 +24,18 @@ export const router = createRouter({
         { path: 'surveys/new', component: SurveyEditor, name: 'AdminSurveyNew' },
         { path: 'surveys/:id/edit', component: SurveyEditor, props: true, name: 'AdminSurveyEdit' },
         { path: 'surveys/results', component: SurveyResult, name: 'AdminSurveyResults' },
+      ],
+    },
+
+    //teacher routes
+    {
+      path: '/teacher',
+      component: TeacherLayout,
+      children: [
+        { path: '', redirect: 'students' },
+        { path: 'students', component: teacherStudentsView },
+        { path: 'subjects', component: teacherSubjectView },
+        { path: 'settings', component: teacherSettingsView },
       ],
     },
 
