@@ -2,7 +2,6 @@
 import StudentCard from '../../components/student/StudentCard.vue'
 import { computed, ref } from 'vue'
 import SutdentPanelComponent from '@/components/student/sutdentPanelComponent.vue'
-import TeacherLayout from '@/components/layouts/TeacherLayout.vue'
 
 const activeCard = ref(0)
 
