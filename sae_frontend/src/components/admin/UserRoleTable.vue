@@ -30,7 +30,7 @@ watch(() => props.data, (newData) => {
 
 <template>
   <div class="w-full shadow-sm  border-gray-100">
-    <table class="w-full text-left">
+    <table class="w-full text-left rounded-sm">
       <thead>
       <tr class="border-b border-gray-100 bg-white">
         <th v-for="header in headers" :key="header.key"
@@ -47,13 +47,13 @@ watch(() => props.data, (newData) => {
             <div class="flex items-center gap-4">
               <div class="w-10 h-10 bg-black rounded-full flex-shrink-0"></div>
               <div class="flex flex-col">
-                <span class="font-semibold text-gray-900">{{ user.name }}</span>
+                <span class="font-semibold">{{ user.name }}</span>
                 <span class="text-sm text-gray-500">{{ user.email }}</span>
               </div>
             </div>
           </td>
 
-          <td class="px-6 py-4 text-gray-600 italic">
+          <td class="px-6 py-4">
             {{ user.role }}
           </td>
 
