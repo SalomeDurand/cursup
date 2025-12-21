@@ -8,6 +8,7 @@ import Setting from '~icons/material-symbols/settings'
 import StudentCard from './components/student/StudentCard.vue'
 
 import { computed, ref } from 'vue'
+import SutdentPanelComponent from '@/components/student/sutdentPanelComponent.vue'
 
 const navItems = [
   { label: 'Dashboard', href: '/dashboard', icon: Dashboard },
@@ -46,12 +47,16 @@ const selectedCard = computed(() => activeCard.value)
       </AppSidebar>
     </template>
 
-    <template v-slot:quickInfoCard> </template>
+    <template v-slot:quickInfoCard></template>
 
     <template v-slot:mainElement>
       <RouterView />
       <div class="flex">
-        <div class="flex flex-col">
+      <SutdentPanelComponent>
+        <template v-slot:title>
+          <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Mes étudiants</h2>
+        </template>
+        <template v-slot:content>
           <StudentCard
             v-for="(card, index) in 5"
             :key="index"
@@ -59,8 +64,9 @@ const selectedCard = computed(() => activeCard.value)
             @update:model-value="setActiveCard(index)"
             type="student"
           />
-        </div>
-        <StudentCard variant="banner" :selectedCard="selectedCard" type="student" />
+        </template>
+      </SutdentPanelComponent>
+      <StudentCard variant="banner" :selectedCard="selectedCard" type="student" />
       </div>
     </template>
   </DashboardLayout>
