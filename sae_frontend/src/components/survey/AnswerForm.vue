@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { reactive, computed, watch } from 'vue'
+import { reactive, computed,  } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import QuestionRenderer from './QuestionRenderer.vue'
 import { useSurveyStore, type SurveyAnswerValue, type Answer } from '@/stores/surveyStore'
 import { useUserStore } from '@/stores/userStore'
+import { validateSurveyAnswers, formatValidationErrors } from './surveyValidator'
 
 const route = useRoute()
 const router = useRouter()
@@ -16,6 +17,7 @@ const survey = computed(() => {
 })
 
 const answers = reactive<Record<number, SurveyAnswerValue>>({})
+const errors = reactive<Record<number, string>>({})
 
 const existingAnswer = computed(() => {
   if (!survey.value) return null
@@ -41,12 +43,36 @@ watch([survey, existingAnswer], ([newSurvey]) => {
   initAnswers(newSurvey)
 }, { immediate: true })
 
-function cancel(){
-  router.push('/')
+function cancel() {
+  router.push('/student/surveys')
 }
 
-function submit() {
-  if (!survey.value) return
+async function handleSubmit(event: Event) {
+  event.preventDefault()
+  event.stopPropagation()
+
+  if (!survey.value) {
+    return
+  }
+
+  Object.keys(errors).forEach(k => delete errors[Number(k)])
+  const result = validateSurveyAnswers(survey.value, answers)
+
+  if (!result.success) {
+    const formatted = formatValidationErrors(result.issues)
+    Object.entries(formatted).forEach(([key, msg]) => {
+      errors[Number(key)] = msg
+    })
+
+    const firstKey = Object.keys(errors)[0]
+    const el = document.querySelector(`[data-question-id="${firstKey}"]`)
+
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+
+    return false
+  }
 
   const answer: Answer = {
     surveyId: survey.value.id!,
@@ -64,31 +90,45 @@ function submit() {
   } else {
     surveyStore.submitAnswers(answer)
   }
-
-  router.push('/student/surveys')
+  await router.push('/student/surveys')
 }
 </script>
 
 <template>
   <div v-if="survey" class="max-w-3xl mx-auto p-6">
-    <h1 class="font-bold text-[22px] tracking-tight mb-4">{{ survey.title }}</h1>
+    <form @submit.prevent="handleSubmit" class="space-y-6">
+      <h1 class="font-bold text-[22px] tracking-tight mb-4">{{ survey.title }}</h1>
 
-    <QuestionRenderer
-      class="py-2"
-      v-for="(q, i) in survey.questions"
-      :key="q.id"
-      :question="q"
-      :index="i"
-      v-model="answers[q.id]"
-    />
+      <div
+        v-for="(q, i) in survey.questions"
+        :key="q.id"
+        :data-question-id="q.id"
+      >
+        <QuestionRenderer
+          :question="q"
+          :index="i"
+          v-model="answers[q.id]"
+          :error="errors[q.id]"
+        />
+      </div>
 
-    <div class="flex gap-4">
-    <button @click="cancel" class="bg-red-primary text-white px-4 py-2 rounded hover:bg-red-dark">Annuler</button>
-    <button @click="submit" class="bg-blue-primary text-white px-4 py-2 rounded hover:bg-blue-dark">Envoyer</button>
-    </div>
+      <div class="flex gap-4">
+        <button
+          type="button"
+          @click="cancel"
+          class="bg-red-primary text-white px-4 py-2 rounded hover:bg-red-dark"
+        >
+          Annuler
+        </button>
+        <button
+          type="submit"
+          class="bg-blue-primary text-white px-4 py-2 rounded hover:bg-blue-dark"
+        >
+          Envoyer
+        </button>
+      </div>
+    </form>
   </div>
 
-  <p v-else class="text-center mt-6 text-gray-500">
-    Chargement du questionnaire...
-  </p>
+  <p v-else class="text-center mt-6 gray-primary-text">Chargement du questionnaire...</p>
 </template>
