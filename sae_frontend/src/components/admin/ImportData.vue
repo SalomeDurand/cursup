@@ -1,21 +1,37 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import FileIcon from '~icons/material-symbols/file-save-outline-sharp'
 
+const props = defineProps({
+  format: String,
+});
+const fileInput = ref<HTMLInputElement | null>(null)
+
+const triggerFileInput = () => {
+  fileInput.value?.click()
+}
 </script>
-<template>
-  <div class="flex items-center justify-center p-4">
-    <div class="w-full max-w-xl border-2 border-dashed border-gray-300 rounded-xl p-10 flex flex-col items-center bg-white">
 
-      <div class="mb-5 text-black">
-        <svg width="60" height="50" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M10 4H4C2.89543 4 2 4.89543 2 6V18C2 19.1046 2.89543 20 4 20H20C21.1046 20 22 19.1046 22 18V8C22 6.89543 21.1046 6 20 6H12L10 4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="18" cy="16" r="4" fill="white" />
-          <path d="M18 14V18M16 16L18 18L20 16" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+<template>
+  <div class="flex items-center justify-center p-6">
+    <div
+      @click="triggerFileInput"
+      class="group w-full max-w-xl cursor-pointer border-2 border-dashed border-gray-border rounded-2xl p-12
+             flex flex-col items-center bg-white
+             hover:border-blue-primary hover:bg-blue-50/50"
+    >
+      <div class="mb-6 p-4 bg-white rounded-full group-hover:text-blue-primary group-hover:bg-blue-100 transition-colors">
+        <FileIcon class="h-12 w-12 stroke-1"/>
       </div>
 
-      <p class="text-gray-600 text-sm md:text-base font-medium text-center mb-6">
-        Importation des données à partir d'un fichier ou par glisser-déposer
-      </p>
+      <div class="text-center mb-8">
+        <p class="text-lg font-semibold mb-1">
+          Importez vos données
+        </p>
+        <p class="text-sm text-gray-500">
+          Glissez-déposez votre fichier ici, ou <span class="text-blue-primary font-medium">parcourez vos dossiers</span>
+        </p>
+      </div>
 
       <input
         type="file"
@@ -24,11 +40,15 @@
       />
 
       <button
-        class="divide-blue-800 text-white px-8 py-2.5 rounded-lg text-sm font-medium transition-colors"
+        class="bg-blue-primary hover:bg-blue-700 text-white px-8 py-2.5 rounded-full text-sm font-medium
+               shadow-sm transition-all active:scale-95"
       >
         Choisir un fichier
       </button>
 
+      <p class="mt-4 text-xs text-gray-400">
+        Formats acceptés : {{ props.format }}
+      </p>
     </div>
   </div>
 </template>

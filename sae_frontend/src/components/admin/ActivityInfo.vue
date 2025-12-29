@@ -1,33 +1,27 @@
 <script setup lang="ts">
-import Check from '~icons/material-symbols/check-rounded'
-import Warning from '~icons/material-symbols/warning'
-const props = defineProps({
-  title: String,
-  description: String,
-  icon: Object
-})
+const props = defineProps<{
+  title: string
+  description: string
+  icon: unknown
+  iconClass?: string
+  bgClass?: string
+}>()
 </script>
 
 <template>
-  <div class="flex items-center gap-4 p-4 bg-white rounded-xl transition-colors hover:bg-gray-50">
-
-    <div v-if="props.icon == Check" class="flex-shrink-0 w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-      <component :is="props.icon" class="w-8 h-8" />
-    </div>
-
-    <div v-if="props.icon == Warning" class="flex-shrink-0 w-12 h-12 rounded-full bg-yellow-400 flex items-center justify-center text-yellow-600">
-      <component :is="props.icon" class="w-8 h-8" />
+  <div class="flex items-center gap-4 p-4 bg-white rounded-[24px]">
+    <div
+      :class="[
+        'flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center',
+        props.bgClass ? props.bgClass : 'bg-gray-100'
+      ]"
+    >
+      <component :is="props.icon" :class="['w-7 h-7', props.iconClass]"/>
     </div>
 
     <div class="flex flex-col">
-      <h3 class="text-xl font-bold">
-        {{ props.title }}
-      </h3>
-      <p class="text-base">
-        {{ props.description }}
-      </p>
+      <h3 class="text-[14px] font-bold leading-tight">{{ props.title }}</h3>
+      <p class="text-[13px] text-gray-500 mt-0.5">{{ props.description }}</p>
     </div>
-
   </div>
 </template>
-
