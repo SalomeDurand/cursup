@@ -1,0 +1,130 @@
+<script setup>
+import {ref, watch} from 'vue';
+import Check from '~icons/material-symbols/check-rounded';
+import Progress from '~icons/material-symbols/progress-activity';
+import Delete from '~icons/material-symbols/scan-delete';
+import Warning from '~icons/material-symbols/warning-rounded';
+import Pending from '~icons/material-symbols/pending-actions-rounded';
+import Sort from '~icons/material-symbols/unfold-more-rounded';
+import ChevronRight from '~icons/material-symbols/chevron-right-rounded';
+
+const props = defineProps({
+  data: Array,
+  headers: Array
+});
+
+const localData = ref([]);
+
+const initializeData = (data) => {
+  localData.value = data.map(newItem => {
+    const existingItem = localData.value.find(oldItem => oldItem.id === newItem.id);
+    return {
+      ...newItem,
+      detailVisible: existingItem ? existingItem.detailVisible : false
+    };
+  });
+};
+
+watch(() => props.data, (newData) => initializeData(newData), {immediate: true, deep: true});
+
+const getStatusConfig = (status) => {
+  switch (status) {
+    case 'Résolu':
+      return {container: 'bg-green-50 text-green-primary', icon: Check, spin: false};
+    case 'Avertissement':
+      return {container: 'bg-orange-50 text-orange-primary', icon: Warning, spin: false};
+    case 'En attente':
+      return {container: 'bg-red-50 text-red-primary', icon: Pending, spin: false};
+    case 'En cours':
+    default:
+      return {container: 'bg-blue-50 text-blue-primary', icon: Progress, spin: true};
+  }
+};
+
+const toggleDetails = (id) => {
+  const item = localData.value.find(i => i.id === id);
+  if (item){
+   item.detailVisible = !item.detailVisible;
+  }
+};
+</script>
+
+<template>
+  <div class="w-full border border-gray-border rounded-xl bg-white overflow-hidden">
+    <table class="w-full text-left table-auto border-collapse">
+      <thead>
+      <tr class="border-b border-gray-border">
+        <th v-for="h in headers" :key="h.key"
+            class="py-4 text-sm font-semibold uppercase whitespace-nowrap"
+            :class="{ 'pl-6 pr-10 w-24': h.key === 'id', 'px-4': h.key !== 'id' }">
+          <div class="flex items-center gap-1">
+            {{ h.label }}
+            <Sort v-if="h.sortable" class="text-base cursor-pointer"/>
+          </div>
+        </th>
+        <th
+          class="px-6 py-4 text-sm font-semibold uppercase text-right whitespace-nowrap">
+          Action
+        </th>
+      </tr>
+      </thead>
+
+      <tbody class="divide-y divide-gray-border">
+      <template v-for="item in localData" :key="item.id">
+        <tr class="hover:bg-gray-50 cursor-pointer">
+          <td class="pl-6 pr-10 py-4 font-medium text-sm whitespace-nowrap">#{{ item.id }}</td>
+          <td class="px-4 py-4 min-w-[170px] max-w-[250px]">
+            {{ item.objet }}
+          </td>
+          <td class="px-4 py-4 min-w-[150px] max-w-[250px]">
+            {{ item.demandeur }}
+          </td>
+          <td class="px-4 py-4 whitespace-nowrap">
+              <span
+                :class="['inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-medium', getStatusConfig(item.status).container]">
+                <component :is="getStatusConfig(item.status).icon"
+                           :class="['text-lg', { 'animate-spin': getStatusConfig(item.status).spin }]"/>
+                {{ item.status }}
+              </span>
+          </td>
+          <td class="px-4 py-4 whitespace-nowrap">{{ item.priorite }}</td>
+          <td class="px-4 py-4 whitespace-nowrap">{{ item.assigne }}</td>
+          <td class="px-6 py-4 text-right">
+            <div class="flex items-center justify-end gap-1">
+              <button type="button" class="p-1.5"
+                      :class="item.status === 'Résolu' ? 'text-green-primary' : 'text-gray-400 hover:text-green-primary'">
+                <Check/>
+              </button>
+              <button type="button" class="p-1.5"
+                      :class="item.status === 'En cours' ? 'text-blue-primary animate-spin' : 'text-gray-400 hover:text-blue-primary'">
+                <Progress/>
+              </button>
+              <button type="button" class="p-1.5"
+                      :class="item.status === 'En attente' ? 'text-red-primary' : 'text-gray-400 hover:text-red-primary'">
+                <Pending v-if="item.status === 'En attente'"/>
+                <Delete v-else/>
+              </button>
+              <button @click.stop="toggleDetails(item.id)"
+                      class="p-1.5 text-gray-400 hover:text-orange-primary"
+                      :class="{ 'rotate-90 text-orange-primary': item.detailVisible }">
+                <ChevronRight class="text-xl"/>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr v-if="item.detailVisible" class="bg-gray-100">
+          <td :colspan="headers.length + 1"
+              class="px-6 py-6 border-l-4 border-gray-border">
+            <div class="flex flex-col gap-2 pl-4">
+              <p v-if="item.description" class="text-sm"><span
+                class="font-semibold">Description:</span> {{ item.description }}</p>
+              <p v-if="item.groupeMatiere" class="text-sm"><span
+                class="font-semibold">Matière:</span> {{ item.groupeMatiere }}</p>
+            </div>
+          </td>
+        </tr>
+      </template>
+      </tbody>
+    </table>
+  </div>
+</template>
