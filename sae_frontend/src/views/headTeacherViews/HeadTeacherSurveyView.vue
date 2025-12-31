@@ -2,6 +2,10 @@
 import { useRouter, useRoute } from 'vue-router'
 import { useSurveyStore, type Survey } from '@/stores/surveyStore'
 import { computed } from 'vue'
+import taskCompleted from '~icons/material-symbols/task-sharp'
+import HourGlass from '~icons/material-symbols/hourglass-bottom'
+import Edit from '~icons/material-symbols/edit-document-outline'
+import QuickInfoCard from '@/components/QuickInfoCard.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -36,10 +40,34 @@ function deleteSurvey(id: number) {
   }
 }
 
+const surveys = computed(() => store.surveys)
+const answers = computed(() => store.answers)
+
+const answersBySurveyId = computed(() => {
+  return store.answers.reduce<Record<number, number>>((acc, a) => {
+    acc[a.surveyId] = (acc[a.surveyId] || 0) + 1
+    return acc
+  }, {})
+})
+
+const ongoingSurveysCount = computed(() =>
+  surveys.value.filter(s => !answersBySurveyId.value[s.id!]).length
+)
+
+const completedSurveysCount = computed(() =>
+  surveys.value.filter(s => answersBySurveyId.value[s.id!]).length
+)
+
+const totalAnswersCount = computed(() => answers.value.length)
 </script>
 
 <template>
   <div class="max-w-6xl mx-auto p-6">
+    <div class="flex gap-4 overflow-x-auto">
+      <QuickInfoCard class="w-full" title="Campagnes en cours" :data="ongoingSurveysCount" :icon="HourGlass" info="" color="yellow" />
+      <QuickInfoCard class="w-full" title="Réponses aux camapgnes" :data="totalAnswersCount" :icon="Edit" info="" color="yellow" />
+      <QuickInfoCard class="w-full" title="Campagnes terminées" :data="completedSurveysCount" :icon="taskCompleted" info="" color="green" />
+    </div>
     <div class="flex space-x-4 mb-6 border-b">
       <button
         @click="backToList"
