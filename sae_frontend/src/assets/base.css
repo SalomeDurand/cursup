@@ -25,6 +25,10 @@
     --color-gray-light-bg: 243 246 250;
     --color-gray-border: 176 176 176;
     --color-white: 255 255 255;
+    --color-orange-primary: 234 88 12;
+    --color-orange-light: 255 237 213;
+    --color-green-primary: 22 163 74;
+    --color-green-light: 220 252 231;
   }
 
 body {
