@@ -3,7 +3,6 @@ const props = defineProps({
   title: String,
   data: [String, Number],
   icon: Object,
-  type: String,
   info: String,
   color: String
 })
