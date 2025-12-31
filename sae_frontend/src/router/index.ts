@@ -10,11 +10,19 @@ import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
 import teacherSettingsView from '@/views/teacherViews/teacherSettingsView.vue'
 import teacherSubjectView from '@/views/teacherViews/teacherSubjectView.vue'
 import TeacherLayout from '@/components/layouts/TeacherLayout.vue'
+import HeadTeacherStudentsView from '@/views/headTeacherViews/HeadTeacherStudentsView.vue'
+import HeadTeacherDashboardView from '@/views/headTeacherViews/HeadTeacherDashboardView.vue'
+import HeadTeacherGroupsView from '@/views/headTeacherViews/HeadTeacherGroupsView.vue'
+import HeadTeacherStatsView from '@/views/headTeacherViews/HeadTeacherStatsView.vue'
+import HeadTeacherAlertsView from '@/views/headTeacherViews/HeadTeacherAlertsView.vue'
+import HeadTeacherSurveyView from '@/views/headTeacherViews/HeadTeacherSurveyView.vue'
+import HeadTeacherSettingsView from '@/views/headTeacherViews/HeadTeacherSettingsView.vue'
+import HeadTeacherLayout from '@/components/layouts/HeadTeacherLayout.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    // Admin routes
+    // Admin routes for surveys (temporary)
     {
       path: '/admin',
       component: SurveyOrchestrator,
@@ -39,7 +47,78 @@ export const router = createRouter({
       ],
     },
 
-    // Student routes
+    //HeadTeacher routes
+    {
+      path: '/headteacher',
+      component: HeadTeacherLayout,
+      children: [
+        { path: '', redirect: 'dashboard' },
+        {
+          path: 'dashboard',
+          component: HeadTeacherDashboardView,
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
+        },
+        { path: 'students', component: HeadTeacherStudentsView, meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        { path: 'groups', component: HeadTeacherGroupsView, meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        { path: 'stats', component: HeadTeacherStatsView, meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'surveys',
+          component: HeadTeacherSurveyView,
+          children: [
+            { path: '', component: SurveyListAdmin, meta: {
+                header: {
+                  hasSearch: true,
+                },
+              }, },
+            { path: 'new', component: SurveyEditor, meta: {
+                header: {
+                  hasSearch: true,
+                },
+              }, },
+            { path: ':id/edit', component: SurveyEditor, props: true, meta: {
+                header: {
+                  hasSearch: true,
+                },
+              }, },
+            { path: 'results', component: SurveyResult, meta: {
+  header: {
+    hasSearch: true,
+  },
+}, },
+          ],
+        },
+        { path: 'alerts', component: HeadTeacherAlertsView, meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        { path: 'settings', component: HeadTeacherSettingsView },
+      ],
+    },
+
+    // Student routes for survey (temporary)
     {
       path: '/student',
       component: SurveyOrchestrator,
@@ -55,7 +134,7 @@ export const router = createRouter({
 router.beforeEach((to) => {
   const userStore = useUserStore()
 
-  if (to.path.startsWith('/admin') && userStore.role !== 'admin') {
+  if (to.path.startsWith('/headteacher') && userStore.role !== 'headteacher') {
     return '/student/surveys'
   }
 

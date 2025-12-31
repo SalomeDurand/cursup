@@ -7,7 +7,7 @@ const router = useRouter()
 const route = useRoute()
 const store = useSurveyStore()
 
-const isAdmin = computed(() => route.path.startsWith('/admin'))
+const isAdmin = computed(() => route.path.startsWith('/headteacher'))
 
 const activeTab = computed(() => {
   const path = route.path
@@ -17,20 +17,20 @@ const activeTab = computed(() => {
 })
 
 function backToList() {
-  router.push(isAdmin.value ? '/admin/surveys' : '/student/surveys')
+  router.push(isAdmin.value ? '/headteacher/surveys' : '/student/surveys')
 }
 
 // admin
 function createSurvey() {
-  router.push('/admin/surveys/new')
+  router.push('/headteacher/surveys/new')
 }
 
 function editSurvey(survey: Survey) {
-  router.push(`/admin/surveys/${survey.id}/edit`)
+  router.push(`/headteacher/surveys/${survey.id}/edit`)
 }
 
 function viewResults() {
-  router.push(`/admin/surveys/results`)
+  router.push(`/headteacher/surveys/results`)
 }
 
 function deleteSurvey(id: number) {

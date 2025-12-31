@@ -2,10 +2,10 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 export const useUserStore = defineStore('user', () => {
-  const role = ref<'admin' | 'student'>('admin')
+  const role = ref<'headteacher' | 'student'>('headteacher')
   const id = ref<number | null>(null)
 
-  function setUser(r: 'admin' | 'student', userId: number) {
+  function setUser(r: 'headteacher' | 'student', userId: number) {
     role.value = r
     id.value = userId
   }
