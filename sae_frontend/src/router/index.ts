@@ -18,6 +18,10 @@ import HeadTeacherAlertsView from '@/views/headTeacherViews/HeadTeacherAlertsVie
 import HeadTeacherSurveyView from '@/views/headTeacherViews/HeadTeacherSurveyView.vue'
 import HeadTeacherSettingsView from '@/views/headTeacherViews/HeadTeacherSettingsView.vue'
 import HeadTeacherLayout from '@/components/layouts/HeadTeacherLayout.vue'
+import alumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
+import alumniExperiencesView from '@/views/alumniViews/AlumniExperiencesView.vue'
+import alumniSettingsView from '@/views/alumniViews/AlumniSettingsView.vue'
+import alumniLayout from '@/components/layouts/AlumniLayout.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -47,6 +51,46 @@ export const router = createRouter({
       ],
     },
 
+    //alumni routes
+    {
+      path: '/alumni',
+      component: alumniLayout,
+      children: [
+        { path: '', redirect: 'dashboard' },
+        {
+          path: 'dashboard',
+          component: alumniDashboardView,
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'experiences',
+          component: alumniExperiencesView,
+          meta: {
+            header: {
+              title: 'Expériences professionnelles',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'settings',
+          component: alumniSettingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: false,
+            },
+          },
+        },
+      ],
+    },
+
     //HeadTeacher routes
     {
       path: '/headteacher',
@@ -64,19 +108,28 @@ export const router = createRouter({
             },
           },
         },
-        { path: 'students', component: HeadTeacherStudentsView, meta: {
+        {
+          path: 'students',
+          component: HeadTeacherStudentsView,
+          meta: {
             header: {
               hasSearch: true,
             },
           },
         },
-        { path: 'groups', component: HeadTeacherGroupsView, meta: {
+        {
+          path: 'groups',
+          component: HeadTeacherGroupsView,
+          meta: {
             header: {
               hasSearch: true,
             },
           },
         },
-        { path: 'stats', component: HeadTeacherStatsView, meta: {
+        {
+          path: 'stats',
+          component: HeadTeacherStatsView,
+          meta: {
             header: {
               hasSearch: true,
             },
@@ -86,35 +139,64 @@ export const router = createRouter({
           path: 'surveys',
           component: HeadTeacherSurveyView,
           children: [
-            { path: '', component: SurveyListAdmin, meta: {
+            {
+              path: '',
+              component: SurveyListAdmin,
+              meta: {
                 header: {
                   hasSearch: true,
                 },
-              }, },
-            { path: 'new', component: SurveyEditor, meta: {
+              },
+            },
+            {
+              path: 'new',
+              component: SurveyEditor,
+              meta: {
                 header: {
                   hasSearch: true,
                 },
-              }, },
-            { path: ':id/edit', component: SurveyEditor, props: true, meta: {
+              },
+            },
+            {
+              path: ':id/edit',
+              component: SurveyEditor,
+              props: true,
+              meta: {
                 header: {
                   hasSearch: true,
                 },
-              }, },
-            { path: 'results', component: SurveyResult, meta: {
-  header: {
-    hasSearch: true,
-  },
-}, },
+              },
+            },
+            {
+              path: 'results',
+              component: SurveyResult,
+              meta: {
+                header: {
+                  hasSearch: true,
+                },
+              },
+            },
           ],
         },
-        { path: 'alerts', component: HeadTeacherAlertsView, meta: {
+        {
+          path: 'alerts',
+          component: HeadTeacherAlertsView,
+          meta: {
             header: {
               hasSearch: true,
             },
           },
         },
-        { path: 'settings', component: HeadTeacherSettingsView },
+        {
+          path: 'settings',
+          component: HeadTeacherSettingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: false,
+            },
+          },
+        },
       ],
     },
 
