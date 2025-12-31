@@ -13,12 +13,12 @@
   :root {
     --color-blue-primary: 37 99 235;
     --color-blue-secondary: 219 234 254;
+    --color-blue-dark: 17 24 39;
     --color-red-primary: 220 38 38;
     --color-red-secondary: 254 226 226;
     --color-yellow-primary: 202 138 4;
     --color-yellow-secondary: 254 249 195;
     --color-green-secondary: 220 252 231;
-    --color-blue-dark: 17 24 39;
     --color-gray-primary-text: 107 114 128;
     --color-gray-secondary-text: 75 85 99;
     --color-gray-light-bg: 243 246 250;
