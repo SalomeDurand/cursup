@@ -6,6 +6,8 @@ import LinkMonitoring from '@/views/admin/LinkMonitoring.vue'
 import ImportDataViewAdmin from '@/views/admin/ImportDataView.vue'
 import Tickets from '@/views/admin/Tickets.vue'
 import { useUserStore } from '@/stores/userStore.ts'
+import AdminLayout from '@/components/layouts/AdminLayout.vue'
+import AdminSettingsView from '@/views/admin/AdminSettingsView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -21,6 +23,7 @@ export const router = createRouter({
         { path: 'tickets', component: Tickets, name: 'Tickets' },
         { path: 'link-monitoring', component: LinkMonitoring, name: 'LinkMonitoring' },
         { path: 'import-data', component: ImportDataViewAdmin, name: 'ImportDataAdmin' },
+        { path: 'settings', component: AdminSettingsView, name: 'AdminSettings' },
       ],
     },
   ],
