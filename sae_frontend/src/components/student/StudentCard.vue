@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import Alerts from '~icons/material-symbols/warning-rounded'
 
 const props = defineProps({
   variant: String, //'banner' or 'sidebar'
   selectedCard: Number,
   type: String, // 'student', 'groups', 'subject'
+  inDifficulty: Boolean,
 })
 
 const isSelected = defineModel<boolean>()
@@ -81,6 +83,11 @@ const currentConfig = computed(() => typeMap.value[props.type || 'student'])
       </div>
     </div>
 
-    <p v-if="props.variant === 'banner'" class="text-sm">Moyenne : to compute</p>
+    <div v-if="props.variant === 'banner'" class="flex flex-col items-end">
+      <p class="text-sm">Moyenne : to compute</p>
+      <div v-if="inDifficulty" class="m-2 w-8 h-8 rounded-md flex items-center justify-center bg-red-secondary">
+      <Alerts class="text-red-primary"/>
+      </div>
+    </div>
   </div>
 </template>
