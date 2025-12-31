@@ -1,77 +1,39 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import DashBoardAdmin from "@/views/admin/DashBoardAdmin.vue";
-import Parameters from "@/views/admin/Parameters.vue";
-import UserAccessView from "@/views/admin/UserAccessView.vue";
-import LinkMonitoring from "@/views/admin/LinkMonitoring.vue";
-import ImportDataViewAdmin from "@/views/admin/ImportDataView.vue";
-import Tickets from "@/views/admin/Tickets.vue";
+import DashBoardAdmin from '@/views/admin/DashBoardAdmin.vue'
+import Parameters from '@/views/admin/Parameters.vue'
+import UserAccessView from '@/views/admin/UserAccessView.vue'
+import LinkMonitoring from '@/views/admin/LinkMonitoring.vue'
+import ImportDataViewAdmin from '@/views/admin/ImportDataView.vue'
+import Tickets from '@/views/admin/Tickets.vue'
+import { useUserStore } from '@/stores/userStore.ts'
 
-
-const routes = [
-  {
-    path: '/',
-    redirect: '/secretariat/dashboard'
-  },
-  {
-    path: '/secretariat/dashboard',
-    name: 'Dashboard',
-    //component: DashBoardSecretariat
-  },
-  {
-    path: '/secretariat/student-follow',
-    name: 'StudentFollow',
-    //component: StudentFollow
-  },
-  {
-    path: '/secretariat/student-file',
-    name: 'StudentFile',
-    //component: StudentFile
-  },
-  {
-    path: '/secretariat/absence-management',
-    name: 'AbsenceManagement',
-    //component: AbsenceManagement
-  },
-  {
-    path: '/secretariat/import',
-    name: 'ImportData',
-    //component: ImportDataView
-  },
-  {
-    path: '/admin/dashboard',
-    name: 'DashboardAdmin',
-    component: DashBoardAdmin
-  },
-  {
-    path: '/admin/parameters',
-    name: 'Parameters',
-    component: Parameters
-  },
-  {
-    path: '/admin/user-access',
-    name: 'UserAccess',
-    component: UserAccessView
-  },
-  {
-    path: '/admin/tickets',
-    name: 'Tickets',
-    component: Tickets
-  },
-  {
-    path: '/admin/link-monitoring',
-    name: 'LinkMonitoring',
-    component: LinkMonitoring
-  },
-  {
-    path: '/admin/import-data',
-    name: 'ImportDataAdmin',
-    component: ImportDataViewAdmin
-  }
-]
-
-const router = createRouter({
+export const router = createRouter({
   history: createWebHistory(),
-  routes
+  routes: [
+    {
+      path: '/admin',
+      component: AdminLayout,
+      children: [
+        { path: '', redirect: '/admin/dashboard' },
+        { path: 'dashboard', component: DashBoardAdmin, name: 'DashboardAdmin' },
+        { path: 'parameters', component: Parameters, name: 'Parameters' },
+        { path: 'user-access', component: UserAccessView, name: 'UserAccess' },
+        { path: 'tickets', component: Tickets, name: 'Tickets' },
+        { path: 'link-monitoring', component: LinkMonitoring, name: 'LinkMonitoring' },
+        { path: 'import-data', component: ImportDataViewAdmin, name: 'ImportDataAdmin' },
+      ],
+    },
+  ],
 })
 
-export default router
+router.beforeEach((to) => {
+  const userStore = useUserStore()
+
+  if (to.path.startsWith('/admin') && userStore.role !== 'admin') {
+    return '/student/surveys'
+  }
+
+  if (to.path.startsWith('/student') && userStore.role !== 'student') {
+    return '/admin/surveys'
+  }
+})
