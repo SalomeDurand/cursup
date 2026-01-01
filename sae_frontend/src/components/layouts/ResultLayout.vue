@@ -7,8 +7,8 @@ import gradeCardComponent from '../gradeCardComponent.vue';
 import resultDropDown from '../resultDropDown.vue';
 
 const tabNavItems = [
-  { label: 'Notes', href: '#'},
-  { label: 'Annotations', href: '#'},
+  { label: 'Notes', href: '#'}, //put notes link in the href
+  { label: 'Annotations', href: '#'}, //put annotations link in the href
 ]
 
 const dropDownItems = [
