@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import ChevronRight from '~icons/material-symbols/chevron-right'
 
 const props = defineProps({
   options: {
@@ -32,7 +33,7 @@ const selectOption = (option: { label: string }) => {
       class="inline-flex items-center justify-between w-full rounded-md border border-gray-primary-text bg-white px-4 py-2 text-sm text-gray-secondary-text hover:bg-gray-light-bg"
     >
       <span>{{ selectedOption?.label || props.placeholder }}</span>
-      <span class="ml-2 text-gray-primary-text" :class="{ 'rotate-180': isOpen }">▼</span>
+      <ChevronRight class="ml-2 text-gray-primary-text" :class="{ 'rotate-90': isOpen }" />
     </button>
 
     <div

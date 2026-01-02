@@ -4,6 +4,11 @@ export default {
     "./index.html",
     "./src/**/*.{vue,js,ts,jsx,tsx}",
   ],
+  safelist: [
+    'text-red-primary',
+    'text-orange-primary',
+    'text-green-primary',
+  ],
   theme: {
     extend: {
       colors: {
