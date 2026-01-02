@@ -1,7 +1,9 @@
-<script setup>
+<script setup lang="ts">
 import {ref, watch} from 'vue';
 import Edit from '~icons/material-symbols/edit-square'
 import Delete from '~icons/material-symbols/delete-outline'
+import AccessModal from "@/views/admin/modal/AccessModal.vue";
+const showPasswordModal = ref(false);
 
 const props = defineProps({
   data: {type: Array, required: true},
@@ -62,7 +64,7 @@ watch(() => props.data, (newData) => {
               <span
                 :class="[
                   'px-3 py-1 rounded-md text-sm font-medium inline-block',
-                  user.status === 'Actif' ? 'bg-green-50 text-green-primary' : 'bg-orange-50 text-orange-primary'
+                  user.status === 'Actif' ? 'bg-green-secondary text-green-primary' : 'bg-orange-light text-orange-primary'
                 ]"
               >
                 {{ user.status }}
@@ -76,9 +78,16 @@ watch(() => props.data, (newData) => {
           <td class="px-6 py-4">
             <div class="flex items-center justify-end gap-2">
               <button
-                class="p-2 text-gray-primary-text hover:text-blue-primary rounded-full">
-                <Edit/>
+                @click="showPasswordModal = true"
+                class="p-2 text-gray-primary-text hover:text-blue-primary rounded-full"
+              >
+                <Edit />
               </button>
+
+              <AccessModal
+                v-if="showPasswordModal"
+                @fermeture-popup="showPasswordModal = false"
+              />
               <button
                 class="p-2 text-gray-primary-text hover:text-red-primary rounded-full">
                 <Delete/>

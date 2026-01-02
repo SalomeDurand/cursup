@@ -2,6 +2,10 @@
 import ShieldIcon from '~icons/material-symbols/shield-lock-outline'
 import SettingsIcon from '~icons/material-symbols/settings-accessibility'
 import DatabaseIcon from '~icons/material-symbols/database'
+import PasswordModal from "@/views/admin/modal/PasswordModal.vue";
+import {ref} from "vue";
+
+const showPasswordModal = ref(false);
 </script>
 
 <template>
@@ -9,7 +13,7 @@ import DatabaseIcon from '~icons/material-symbols/database'
     <div
       class="w-full p-6 bg-white rounded-xl border border-gray-border flex flex-col gap-5">
       <div class="flex items-center gap-2 mb-2">
-        <ShieldIcon class="text-2xl text-gray-600"/>
+        <ShieldIcon class="text-2xl text-gray-primary-text"/>
         <h2 class="font-bold text-xl">Sécurité</h2>
       </div>
 
@@ -33,10 +37,19 @@ import DatabaseIcon from '~icons/material-symbols/database'
 
       <div class="flex items-center justify-between w-full">
         <span>Caractéristiques des mots de passe</span>
-        <button class="bg-blue-primary hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm w-48">
+
+        <button
+          @click="showPasswordModal = true"
+          class="bg-blue-primary hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm w-48"
+        >
           Modification
         </button>
       </div>
+
+      <PasswordModal
+        v-if="showPasswordModal"
+        @fermeture-popup="showPasswordModal = false"
+      />
 
       <div class="flex items-center justify-between w-full">
         <span>Durée de validité d’un mot de passe</span>
@@ -51,7 +64,7 @@ import DatabaseIcon from '~icons/material-symbols/database'
     <div
       class="w-full p-6 bg-white rounded-xl shadow-sm border border-gray-border flex flex-col gap-5">
       <div class="flex items-center gap-2 mb-2">
-          <SettingsIcon class="text-2xl text-gray-600"/>
+          <SettingsIcon class="text-2xl text-gray-primary-text"/>
           <h2 class="font-bold text-xl ">Contrôle d'accès</h2>
       </div>
 
@@ -86,7 +99,7 @@ import DatabaseIcon from '~icons/material-symbols/database'
       class="w-full p-6 bg-white rounded-xl shadow-sm border border-gray-border flex flex-col gap-5">
 
       <div class="flex items-center gap-2 mb-2">
-        <DatabaseIcon class="text-2xl text-gray-600"/>
+        <DatabaseIcon class="text-2xl text-gray-primary-text"/>
         <h2 class="font-bold text-xl ">Gestion des données</h2>
       </div>
 
