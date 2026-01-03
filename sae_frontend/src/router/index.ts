@@ -7,7 +7,6 @@ import AnswerForm from '@/components/survey/AnswerForm.vue'
 import SurveyOrchestrator from '@/components/survey/SurveyOrchestrator.vue'
 import { useUserStore } from '@/stores/userStore.ts'
 import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
-import teacherSettingsView from '@/views/teacherViews/teacherSettingsView.vue'
 import teacherSubjectView from '@/views/teacherViews/teacherSubjectView.vue'
 import TeacherLayout from '@/components/layouts/TeacherLayout.vue'
 import HeadTeacherStudentsView from '@/views/headTeacherViews/HeadTeacherStudentsView.vue'
@@ -18,6 +17,7 @@ import HeadTeacherAlertsView from '@/views/headTeacherViews/HeadTeacherAlertsVie
 import HeadTeacherSurveyView from '@/views/headTeacherViews/HeadTeacherSurveyView.vue'
 import HeadTeacherSettingsView from '@/views/headTeacherViews/HeadTeacherSettingsView.vue'
 import HeadTeacherLayout from '@/components/layouts/HeadTeacherLayout.vue'
+import settingsView from '@/components/settingsView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -43,7 +43,7 @@ export const router = createRouter({
         { path: '', redirect: 'students' },
         { path: 'students', component: teacherStudentsView },
         { path: 'subjects', component: teacherSubjectView },
-        { path: 'settings', component: teacherSettingsView },
+        { path: 'settings', component: settingsView },
       ],
     },
 
