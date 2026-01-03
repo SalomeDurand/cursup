@@ -62,18 +62,18 @@ const submitTicket = () => {
           <div class="flex gap-4 mb-4">
             <div class="flex-1">
               <label class="text-sm text-gray-secondary-text">Nom</label>
-              <input 
-                type="text" 
-                v-model="userInfo.nom" 
+              <input
+                type="text"
+                v-model="userInfo.nom"
                 disabled
                 class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
               />
             </div>
             <div class="flex-1">
               <label class="text-sm text-gray-secondary-text">Prénom</label>
-              <input 
-                type="text" 
-                v-model="userInfo.prenom" 
+              <input
+                type="text"
+                v-model="userInfo.prenom"
                 disabled
                 class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
               />
@@ -82,9 +82,9 @@ const submitTicket = () => {
 
           <div class="mb-4">
             <label class="text-sm text-gray-secondary-text">Date de naissance</label>
-            <input 
-              type="text" 
-              v-model="userInfo.dateNaissance" 
+            <input
+              type="text"
+              v-model="userInfo.dateNaissance"
               disabled
               class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
             />
@@ -93,15 +93,15 @@ const submitTicket = () => {
           <div class="mb-4">
             <label class="text-sm text-gray-secondary-text">E-mail</label>
             <div class="flex items-center gap-2">
-              <input 
-                type="text" 
-                :value="displayedEmail" 
+              <input
+                type="text"
+                :value="displayedEmail"
                 disabled
                 class="flex-1 mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
               />
-              <component 
-                :is="isEmailVisible ? VisibilityOff : Visibility" 
-                class="w-5 h-5 text-gray-primary-text cursor-pointer" 
+              <component
+                :is="isEmailVisible ? VisibilityOff : Visibility"
+                class="w-5 h-5 text-gray-primary-text cursor-pointer"
                 @click="toggleEmailVisibility"
               />
             </div>
@@ -110,9 +110,9 @@ const submitTicket = () => {
 
           <div class="mb-4">
             <label class="text-sm text-gray-secondary-text">Mot de passe</label>
-            <input 
-              type="password" 
-              v-model="userInfo.motDePasse" 
+            <input
+              type="password"
+              v-model="userInfo.motDePasse"
               disabled
               class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
             />
@@ -123,21 +123,21 @@ const submitTicket = () => {
 
       <slot name="ticketForm">
         <div class="bg-white rounded-lg p-6 flex-1">
-          <h2 class="text-base font-medium mb-4 underline">Demande de ticket</h2>
+          <h2 class="text-base font-medium mb-4">Demande de ticket</h2>
 
           <div class="flex gap-4 mb-4">
             <div class="flex-1">
               <label class="text-sm text-gray-secondary-text">Nom</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 v-model="ticketForm.nom"
                 class="w-full mt-1 px-3 py-2 border border-gray-border rounded-md text-sm"
               />
             </div>
             <div class="flex-1">
               <label class="text-sm text-gray-secondary-text">Prénom</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 v-model="ticketForm.prenom"
                 class="w-full mt-1 px-3 py-2 border border-gray-border rounded-md text-sm"
               />
@@ -153,14 +153,14 @@ const submitTicket = () => {
 
           <div class="mb-4">
             <label class="text-sm text-gray-secondary-text">Demande</label>
-            <textarea 
+            <textarea
               v-model="ticketForm.demande"
               rows="4"
               class="w-full mt-1 px-3 py-2 border border-gray-border rounded-md text-sm resize-none"
             ></textarea>
           </div>
 
-          <button 
+          <button
             @click="submitTicket"
             class="px-4 py-2 bg-blue-primary text-white rounded-md text-sm hover:bg-blue-dark transition-colors"
           >
