@@ -366,7 +366,7 @@ const getStatusColor = (status: string): string => {
 </script>
 
 <template>
-  <div class="flex gap-4">
+  <div class="flex gap-4 h-screen">
     <SutdentPanelComponent>
       <template v-slot:title>
         <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Mes étudiants</h2>
@@ -382,13 +382,14 @@ const getStatusColor = (status: string): string => {
       </template>
     </SutdentPanelComponent>
 
-    <div class="flex flex-col w-screen gap-4">
-      <StudentCard variant="banner" :selectedCard="selectedCard" type="student" />
-      <div class="flex gap-4">
-        <ResultsLayout
-          v-model:activeIndex="activeIndex"
-          :tabs-order="['parcours', 'annotations', 'notes', 'projets']"
-        >
+    <div class="flex flex-col flex-1 pr-2">
+      <div class="pr-8">
+      <StudentCard variant="banner" :selectedCard="selectedCard" type="student"/>
+      </div>
+      <ResultsLayout
+        v-model:activeIndex="activeIndex"
+        :tabs-order="['parcours', 'annotations', 'notes', 'projets']"
+      >
           <template #tabNavComponent>
             <TabNav
               v-for="(item, index) in tabNavItems"
@@ -438,7 +439,7 @@ const getStatusColor = (status: string): string => {
               />
             </div>
           </template>
-          <template #tab-projects>
+          <template #tab-projets>
             <h2 class="text-lg font-semibold mb-4">Projets</h2>
 
             <div class="space-y-3">
@@ -483,5 +484,4 @@ const getStatusColor = (status: string): string => {
         </ResultsLayout>
       </div>
     </div>
-  </div>
 </template>
