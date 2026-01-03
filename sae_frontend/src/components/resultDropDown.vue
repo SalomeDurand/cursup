@@ -5,20 +5,20 @@ import ChevronRight from '~icons/material-symbols/chevron-right'
 const props = defineProps({
   label: {
     type: String,
-    required: true
+    required: true,
   },
   note: {
     type: Number,
-    required: false
+    required: false,
   },
   status: {
     type: String,
-    required: false
+    required: false,
   },
   noteColor: {
     type: String,
-    default: 'text-gray-primary-text'
-  }
+    default: 'text-gray-primary-text',
+  },
 })
 
 const mode = computed<'note' | 'status' | 'none'>(() => {
@@ -39,7 +39,20 @@ const getNoteColor = (note: number): string => {
   return 'text-green-primary'
 }
 
-const noteColor = computed(() => getNoteColor(props.note))
+type ProjetStatus = 'Validé' | 'En cours' | 'Non commencé'
+
+const getProjectStatusColor = (status: ProjetStatus): string => {
+  switch (status) {
+    case 'Validé':
+      return 'text-green-primary'
+    case 'En cours':
+      return 'text-orange-primary'
+    case 'Non commencé':
+      return 'text-gray-secondary-text'
+    default:
+      return 'text-gray-secondary-text'
+  }
+}
 </script>
 
 <template>
@@ -50,13 +63,12 @@ const noteColor = computed(() => getNoteColor(props.note))
     >
       <span class="text-sm text-gray-secondary-text">{{ props.label }}</span>
       <div class="flex items-center gap-3">
-        <span v-if="mode === 'note'" class="text-sm font-medium" :class="noteColor">{{ props.note }}/20</span>
-        <span
-          v-else
-          class="text-sm font-medium"
+        <span v-if="mode === 'note'" class="text-sm font-medium" :class="getNoteColor(props.note as number)"
+          >{{ props.note }}/20</span
         >
-      {{ status }}
-    </span>
+        <span v-else class="text-sm font-medium" :class="getProjectStatusColor(props.status as ProjetStatus)">
+          {{ status }}
+        </span>
         <ChevronRight
           class="w-4 h-4 text-gray-primary-text transition-transform"
           :class="{ 'rotate-90': isOpen }"
