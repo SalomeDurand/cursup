@@ -15,7 +15,6 @@ import HeadTeacherGroupsView from '@/views/headTeacherViews/HeadTeacherGroupsVie
 import HeadTeacherStatsView from '@/views/headTeacherViews/HeadTeacherStatsView.vue'
 import HeadTeacherAlertsView from '@/views/headTeacherViews/HeadTeacherAlertsView.vue'
 import HeadTeacherSurveyView from '@/views/headTeacherViews/HeadTeacherSurveyView.vue'
-import HeadTeacherSettingsView from '@/views/headTeacherViews/HeadTeacherSettingsView.vue'
 import HeadTeacherLayout from '@/components/layouts/HeadTeacherLayout.vue'
 import settingsView from '@/components/settingsView.vue'
 
@@ -43,7 +42,9 @@ export const router = createRouter({
         { path: '', redirect: 'students' },
         { path: 'students', component: teacherStudentsView },
         { path: 'subjects', component: teacherSubjectView },
-        { path: 'settings', component: settingsView,
+        {
+          path: 'settings',
+          component: settingsView,
           meta: {
             header: {
               hasSearch: false,
@@ -149,7 +150,15 @@ export const router = createRouter({
             },
           },
         },
-        { path: 'settings', component: HeadTeacherSettingsView },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
       ],
     },
 
