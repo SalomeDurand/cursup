@@ -9,12 +9,22 @@ const props = defineProps({
   },
   note: {
     type: Number,
-    required: true
+    required: false
+  },
+  status: {
+    type: String,
+    required: false
   },
   noteColor: {
     type: String,
     default: 'text-gray-primary-text'
   }
+})
+
+const mode = computed<'note' | 'status' | 'none'>(() => {
+  if (props.note !== undefined) return 'note'
+  if (props.status !== undefined) return 'status'
+  return 'none'
 })
 
 const isOpen = ref(false)
@@ -30,7 +40,6 @@ const getNoteColor = (note: number): string => {
 }
 
 const noteColor = computed(() => getNoteColor(props.note))
-
 </script>
 
 <template>
@@ -41,8 +50,17 @@ const noteColor = computed(() => getNoteColor(props.note))
     >
       <span class="text-sm text-gray-secondary-text">{{ props.label }}</span>
       <div class="flex items-center gap-3">
-        <span class="text-sm font-medium" :class="noteColor">{{ props.note }}/20</span>
-        <ChevronRight class="w-4 h-4 text-gray-primary-text transition-transform" :class="{ 'rotate-90': isOpen }" />
+        <span v-if="mode === 'note'" class="text-sm font-medium" :class="noteColor">{{ props.note }}/20</span>
+        <span
+          v-else
+          class="text-sm font-medium"
+        >
+      {{ status }}
+    </span>
+        <ChevronRight
+          class="w-4 h-4 text-gray-primary-text transition-transform"
+          :class="{ 'rotate-90': isOpen }"
+        />
       </div>
     </button>
 

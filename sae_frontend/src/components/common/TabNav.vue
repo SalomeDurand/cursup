@@ -16,9 +16,9 @@ const onClick = (e: Event) => {
 </script>
 <template>
   <a
-    class="inline-flex border-b-2 px-1 py-3.5 text-base font-medium transition-colors"
-    :class="isActive 
-      ? 'border-blue-primary text-blue-primary' 
+    class="inline-flex border-b-2 px-1 pt-3.5 pb-1 text-base font-medium transition-colors"
+    :class="isActive
+      ? 'border-blue-primary text-blue-primary'
       : 'border-transparent text-gray-secondary-text hover:border-blue-primary hover:text-blue-primary'"
     :href="props.href"
     @click="onClick"
