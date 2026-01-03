@@ -43,7 +43,15 @@ export const router = createRouter({
         { path: '', redirect: 'students' },
         { path: 'students', component: teacherStudentsView },
         { path: 'subjects', component: teacherSubjectView },
-        { path: 'settings', component: settingsView },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              hasSearch: false,
+            },
+          },
+        },
       ],
     },
 
@@ -114,7 +122,15 @@ export const router = createRouter({
             },
           },
         },
-        { path: 'settings', component: HeadTeacherSettingsView },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
       ],
     },
 
@@ -139,6 +155,6 @@ router.beforeEach((to) => {
   }
 
   if (to.path.startsWith('/student') && userStore.role !== 'student') {
-    return '/admin/surveys'
+    return '/headteacher/surveys'
   }
 })
