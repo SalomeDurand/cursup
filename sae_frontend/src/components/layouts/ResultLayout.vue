@@ -15,22 +15,16 @@ const dropDownItems = [
 ]
 */
 
-type TabKey =
-  | 'parcours'
-  | 'annotations'
-  | 'notes'
-  | 'projets'
+type TabKey = string
 
 const props = defineProps<{
   tabsOrder?: TabKey[]
 }>()
 
-const tabs = computed<TabKey[]>(() =>
-  props.tabsOrder ?? ['notes', 'annotations']
-)
+const tabs = computed<string[]>(() => props.tabsOrder ?? ['notes', 'annotations'])
 
-const tabIndexMap = computed<Record<TabKey, number>>(() =>
-  Object.fromEntries(tabs.value.map((t, i) => [t, i])) as Record<TabKey, number>
+const tabIndexMap = computed<Record<string, number>>(() =>
+  Object.fromEntries(tabs.value.map((t, i) => [t, i]))
 )
 
 const activeIndex = defineModel<number>('activeIndex', {
@@ -66,33 +60,8 @@ const setActive = (index: number) => {
           </div>
         </div>
         <slot name="mainElement">
-          <div
-            v-show="activeIndex === tabIndexMap.parcours"
-            class="p-4 bg-white rounded-md mx-4 mb-4"
-          >
-            <slot name="tab-parcours"></slot>
-          </div>
-          <div
-            v-show="activeIndex === tabIndexMap.notes"
-            class="p-4 space-y-6 bg-white rounded-md mx-4 mb-4"
-          >
-            <slot name="tab-notes">
-            </slot>
-          </div>
-
-          <div
-            v-show="activeIndex === tabIndexMap.annotations"
-            class="p-4 space-y-6 bg-white rounded-md mx-4 mb-4"
-          >
-            <slot name="tab-annotations">
-            </slot>
-          </div>
-          <div
-            v-show="activeIndex === tabIndexMap.projets"
-            class="p-4 bg-white rounded-md mx-4 mb-4"
-          >
-            <slot name="tab-projects">
-            </slot>
+          <div v-for="tab in tabs" :key="tab" v-show="activeIndex === tabIndexMap[tab]" class="p-4 bg-white rounded-md mx-4 mb-4">
+            <slot :name="'tab-' + tab"></slot>
           </div>
         </slot>
       </div>
