@@ -1,0 +1,179 @@
+<!-- filepath: c:\Users\nicolas_\Desktop\iut\sae_anne_3\sae_frontend\src\components\settingsView.vue -->
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import DropDown from './dropDown.vue'
+import Visibility from '~icons/material-symbols/visibility'
+import VisibilityOff from '~icons/material-symbols/visibility-off'
+
+const userInfo = ref({
+  nom: 'Thivent',
+  prenom: 'Lucas',
+  dateNaissance: '24/12/2005',
+  email: 'lucas.thivent@gmail.com',
+  motDePasse: '****************'
+})
+
+const isEmailVisible = ref(false)
+
+const maskedEmail = computed(() => {
+  const email = userInfo.value.email
+  const [local, domain] = email.split('@')
+  const maskedLocal = local[0] + '*'.repeat(local.length - 1)
+  const maskedDomain = domain[0] + '*'.repeat(domain.length - 1)
+  return `${maskedLocal}@${maskedDomain}`
+})
+
+const displayedEmail = computed(() => {
+  return isEmailVisible.value ? userInfo.value.email : maskedEmail.value
+})
+
+const toggleEmailVisibility = () => {
+  isEmailVisible.value = !isEmailVisible.value
+}
+
+const ticketForm = ref({
+  nom: '',
+  prenom: '',
+  objet: '',
+  demande: ''
+})
+
+const objetOptions = [
+  { label: 'Demande de modification' },
+  { label: 'Autre' }
+]
+
+const submitTicket = () => {
+  console.log('Ticket envoyé:', ticketForm.value)
+}
+</script>
+
+<template>
+  <div class="flex-1 overflow-auto bg-gray-light-bg p-6">
+    <slot name="title">
+      <h1 class="text-xl font-semibold mb-6">Mes paramètres</h1>
+    </slot>
+
+    <div class="flex gap-6">
+      <slot name="userInfo">
+        <div class="bg-white rounded-lg p-6 flex-1">
+          <h2 class="text-base font-medium mb-4">Mes informations</h2>
+
+          <div class="flex gap-4 mb-4">
+            <div class="flex-1">
+              <label class="text-sm text-gray-secondary-text">Nom</label>
+              <input 
+                type="text" 
+                v-model="userInfo.nom" 
+                disabled
+                class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
+              />
+            </div>
+            <div class="flex-1">
+              <label class="text-sm text-gray-secondary-text">Prénom</label>
+              <input 
+                type="text" 
+                v-model="userInfo.prenom" 
+                disabled
+                class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
+              />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="text-sm text-gray-secondary-text">Date de naissance</label>
+            <input 
+              type="text" 
+              v-model="userInfo.dateNaissance" 
+              disabled
+              class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
+            />
+          </div>
+
+          <div class="mb-4">
+            <label class="text-sm text-gray-secondary-text">E-mail</label>
+            <div class="flex items-center gap-2">
+              <input 
+                type="text" 
+                :value="displayedEmail" 
+                disabled
+                class="flex-1 mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
+              />
+              <component 
+                :is="isEmailVisible ? VisibilityOff : Visibility" 
+                class="w-5 h-5 text-gray-primary-text cursor-pointer" 
+                @click="toggleEmailVisibility"
+              />
+            </div>
+            <a href="#" class="text-xs text-blue-primary hover:underline">Modifier votre e-mail ↗</a>
+          </div>
+
+          <div class="mb-4">
+            <label class="text-sm text-gray-secondary-text">Mot de passe</label>
+            <input 
+              type="password" 
+              v-model="userInfo.motDePasse" 
+              disabled
+              class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
+            />
+            <a href="#" class="text-xs text-blue-primary hover:underline">Modifier votre mot de passe ↗</a>
+          </div>
+        </div>
+      </slot>
+
+      <slot name="ticketForm">
+        <div class="bg-white rounded-lg p-6 flex-1">
+          <h2 class="text-base font-medium mb-4 underline">Demande de ticket</h2>
+
+          <div class="flex gap-4 mb-4">
+            <div class="flex-1">
+              <label class="text-sm text-gray-secondary-text">Nom</label>
+              <input 
+                type="text" 
+                v-model="ticketForm.nom"
+                class="w-full mt-1 px-3 py-2 border border-gray-border rounded-md text-sm"
+              />
+            </div>
+            <div class="flex-1">
+              <label class="text-sm text-gray-secondary-text">Prénom</label>
+              <input 
+                type="text" 
+                v-model="ticketForm.prenom"
+                class="w-full mt-1 px-3 py-2 border border-gray-border rounded-md text-sm"
+              />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="text-sm text-gray-secondary-text">Objet</label>
+            <div class="mt-1">
+              <DropDown :options="objetOptions" placeholder="Sélectionner un objet" />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="text-sm text-gray-secondary-text">Demande</label>
+            <textarea 
+              v-model="ticketForm.demande"
+              rows="4"
+              class="w-full mt-1 px-3 py-2 border border-gray-border rounded-md text-sm resize-none"
+            ></textarea>
+          </div>
+
+          <button 
+            @click="submitTicket"
+            class="px-4 py-2 bg-blue-primary text-white rounded-md text-sm hover:bg-blue-dark transition-colors"
+          >
+            Envoyer
+          </button>
+        </div>
+      </slot>
+    </div>
+
+    <slot name="footer">
+      <a href="#" class="inline-block mt-6 text-sm text-blue-primary hover:underline">
+        Voir les mentions légales de l'application ↗
+      </a>
+    </slot>
+  </div>
+</template>
