@@ -1,19 +1,30 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import Alerts from '~icons/material-symbols/warning-rounded'
+import { computed } from 'vue'
 
 const props = defineProps({
   variant: String, //'banner' or 'sidebar'
   selectedCard: Number,
   type: String, // 'student', 'groups', 'subject'
   inDifficulty: Boolean,
+  subjectLabel: {
+    type: String,
+    default: undefined
+  },
 })
 
 const isSelected = defineModel<boolean>()
 
+const emit = defineEmits<{
+  (e: 'select-subject', label: string): void
+}>()
+
 const handleClick = () => {
   if (props.variant === 'banner') return
   isSelected.value = true
+  if (props.type === 'subject' && props.subjectLabel) {
+    emit('select-subject', props.subjectLabel)
+  }
 }
 
 const typeMap = computed<
@@ -44,7 +55,7 @@ const typeMap = computed<
   },
   subject: {
     hasAvatar: false,
-    label: 'Mathématiques',
+    label: props.subjectLabel || 'Mathématiques',
     detailLabel: 'Groupes TBD',
     details: 'Étudiants : 21',
   },
@@ -52,6 +63,7 @@ const typeMap = computed<
 
 const currentConfig = computed(() => typeMap.value[props.type || 'student'])
 </script>
+
 <template>
   <div
     @click="handleClick"

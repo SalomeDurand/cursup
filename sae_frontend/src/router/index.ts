@@ -7,7 +7,6 @@ import AnswerForm from '@/components/survey/AnswerForm.vue'
 import SurveyOrchestrator from '@/components/survey/SurveyOrchestrator.vue'
 import { useUserStore } from '@/stores/userStore.ts'
 import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
-import teacherSettingsView from '@/views/teacherViews/teacherSettingsView.vue'
 import teacherSubjectView from '@/views/teacherViews/teacherSubjectView.vue'
 import TeacherLayout from '@/components/layouts/TeacherLayout.vue'
 import HeadTeacherStudentsView from '@/views/headTeacherViews/HeadTeacherStudentsView.vue'
@@ -16,8 +15,8 @@ import HeadTeacherGroupsView from '@/views/headTeacherViews/HeadTeacherGroupsVie
 import HeadTeacherStatsView from '@/views/headTeacherViews/HeadTeacherStatsView.vue'
 import HeadTeacherAlertsView from '@/views/headTeacherViews/HeadTeacherAlertsView.vue'
 import HeadTeacherSurveyView from '@/views/headTeacherViews/HeadTeacherSurveyView.vue'
-import HeadTeacherSettingsView from '@/views/headTeacherViews/HeadTeacherSettingsView.vue'
 import HeadTeacherLayout from '@/components/layouts/HeadTeacherLayout.vue'
+import settingsView from '@/components/settingsView.vue'
 import alumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
 import alumniExperiencesView from '@/views/alumniViews/AlumniExperiencesView.vue'
 import alumniSettingsView from '@/views/alumniViews/AlumniSettingsView.vue'
@@ -47,7 +46,15 @@ export const router = createRouter({
         { path: '', redirect: 'students' },
         { path: 'students', component: teacherStudentsView },
         { path: 'subjects', component: teacherSubjectView },
-        { path: 'settings', component: teacherSettingsView },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              hasSearch: false,
+            },
+          },
+        },
       ],
     },
 
@@ -189,11 +196,11 @@ export const router = createRouter({
         },
         {
           path: 'settings',
-          component: HeadTeacherSettingsView,
+          component: settingsView,
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: false,
+              hasSearch: true,
             },
           },
         },
@@ -221,6 +228,6 @@ router.beforeEach((to) => {
   }
 
   if (to.path.startsWith('/student') && userStore.role !== 'student') {
-    return '/admin/surveys'
+    return '/headteacher/surveys'
   }
 })
