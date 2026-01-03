@@ -7,7 +7,6 @@ import AnswerForm from '@/components/survey/AnswerForm.vue'
 import SurveyOrchestrator from '@/components/survey/SurveyOrchestrator.vue'
 import { useUserStore } from '@/stores/userStore.ts'
 import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
-import teacherSettingsView from '@/views/teacherViews/teacherSettingsView.vue'
 import teacherSubjectView from '@/views/teacherViews/teacherSubjectView.vue'
 import TeacherLayout from '@/components/layouts/TeacherLayout.vue'
 import HeadTeacherStudentsView from '@/views/headTeacherViews/HeadTeacherStudentsView.vue'
@@ -18,6 +17,7 @@ import HeadTeacherAlertsView from '@/views/headTeacherViews/HeadTeacherAlertsVie
 import HeadTeacherSurveyView from '@/views/headTeacherViews/HeadTeacherSurveyView.vue'
 import HeadTeacherSettingsView from '@/views/headTeacherViews/HeadTeacherSettingsView.vue'
 import HeadTeacherLayout from '@/components/layouts/HeadTeacherLayout.vue'
+import settingsView from '@/components/settingsView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -43,7 +43,13 @@ export const router = createRouter({
         { path: '', redirect: 'students' },
         { path: 'students', component: teacherStudentsView },
         { path: 'subjects', component: teacherSubjectView },
-        { path: 'settings', component: teacherSettingsView },
+        { path: 'settings', component: settingsView,
+          meta: {
+            header: {
+              hasSearch: false,
+            },
+          },
+        },
       ],
     },
 
@@ -64,19 +70,28 @@ export const router = createRouter({
             },
           },
         },
-        { path: 'students', component: HeadTeacherStudentsView, meta: {
+        {
+          path: 'students',
+          component: HeadTeacherStudentsView,
+          meta: {
             header: {
               hasSearch: true,
             },
           },
         },
-        { path: 'groups', component: HeadTeacherGroupsView, meta: {
+        {
+          path: 'groups',
+          component: HeadTeacherGroupsView,
+          meta: {
             header: {
               hasSearch: true,
             },
           },
         },
-        { path: 'stats', component: HeadTeacherStatsView, meta: {
+        {
+          path: 'stats',
+          component: HeadTeacherStatsView,
+          meta: {
             header: {
               hasSearch: true,
             },
@@ -86,29 +101,49 @@ export const router = createRouter({
           path: 'surveys',
           component: HeadTeacherSurveyView,
           children: [
-            { path: '', component: SurveyListAdmin, meta: {
+            {
+              path: '',
+              component: SurveyListAdmin,
+              meta: {
                 header: {
                   hasSearch: true,
                 },
-              }, },
-            { path: 'new', component: SurveyEditor, meta: {
+              },
+            },
+            {
+              path: 'new',
+              component: SurveyEditor,
+              meta: {
                 header: {
                   hasSearch: true,
                 },
-              }, },
-            { path: ':id/edit', component: SurveyEditor, props: true, meta: {
+              },
+            },
+            {
+              path: ':id/edit',
+              component: SurveyEditor,
+              props: true,
+              meta: {
                 header: {
                   hasSearch: true,
                 },
-              }, },
-            { path: 'results', component: SurveyResult, meta: {
-  header: {
-    hasSearch: true,
-  },
-}, },
+              },
+            },
+            {
+              path: 'results',
+              component: SurveyResult,
+              meta: {
+                header: {
+                  hasSearch: true,
+                },
+              },
+            },
           ],
         },
-        { path: 'alerts', component: HeadTeacherAlertsView, meta: {
+        {
+          path: 'alerts',
+          component: HeadTeacherAlertsView,
+          meta: {
             header: {
               hasSearch: true,
             },
@@ -139,6 +174,6 @@ router.beforeEach((to) => {
   }
 
   if (to.path.startsWith('/student') && userStore.role !== 'student') {
-    return '/admin/surveys'
+    return '/headteacher/surveys'
   }
 })
