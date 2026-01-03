@@ -80,7 +80,8 @@ type Projet = {
   status: ProjetStatus
   description: string
   dueDate: string
-  note?: number
+  note?: number,
+  niveau: string
 }
 
 type Annotation = {
@@ -105,75 +106,31 @@ const studentsData: StudentData[] = [
       {
         label: 'Lycée',
         items: [
-          {
-            établissement: 'Lycée Victor Hugo',
-            adresse: '12 rue de la République, Paris',
-            diplôme: 'Baccalauréat',
-            mention: 'Très bien',
-            année: 2020,
-          },
+          { établissement: 'Lycée Victor Hugo', adresse: '12 rue de la République, Paris', diplôme: 'Baccalauréat', mention: 'Très bien', année: 2020 },
         ],
       },
       {
         label: 'Études supérieures',
         items: [
-          {
-            établissement: 'Université de Lyon',
-            option: 'Informatique',
-            mention: 'Bien',
-            année: 2023,
-          },
-          {
-            établissement: 'École Polytechnique',
-            option: 'Data Science',
-            mention: 'Très bien',
-            année: 2024,
-          },
+          { établissement: 'Université de Lyon', option: 'Informatique', mention: 'Bien', année: 2023 },
+          { établissement: 'École Polytechnique', option: 'Data Science', mention: 'Très bien', année: 2024 },
         ],
       },
     ],
     projets: [
-      {
-        label: 'Application web',
-        status: 'Validé',
-        description: 'Projet full-stack réalisé en équipe',
-        dueDate: '15/01/2025',
-        note: 16,
-      },
-      {
-        label: 'Projet IA',
-        status: 'En cours',
-        description: 'Implémentation d’un modèle de classification',
-        dueDate: '30/06/2025',
-      },
+      { label: 'Application web', status: 'Validé', description: 'Projet full-stack réalisé en équipe', dueDate: '15/01/2025', note: 16, niveau: 'BUT 2' },
+      { label: 'Projet IA', status: 'En cours', description: 'Implémentation d’un modèle de classification', dueDate: '30/06/2025', niveau: 'BUT 3' },
     ],
     annotations: [
-      {
-        author: 'Prof A',
-        content: 'Bon travail sur le projet final.',
-        type: 'positive',
-        date: '12/01/2025',
-      },
-      {
-        author: 'Prof B',
-        content: 'Participation active en cours.',
-        type: 'positive',
-        date: '08/02/2025',
-      },
+      { author: 'Prof A', content: 'Bon travail sur le projet final.', type: 'positive', date: '12/01/2025' },
+      { author: 'Prof B', content: 'Participation active en cours.', type: 'positive', date: '08/02/2025' },
     ],
     ueData: [
       {
         ueLabel: 'UE1 - Programmation',
         ueStatus: 'valid',
         subjects: [
-          {
-            label: 'Mathématiques',
-            note: 15,
-            evaluations: [
-              { label: 'Évaluation n° 1', note: 20 },
-              { label: 'Évaluation n° 2', note: 10 },
-            ],
-          },
+          { label: 'Mathématiques', note: 15, evaluations: [{ label: 'Évaluation n° 1', note: 20 }, { label: 'Évaluation n° 2', note: 10 }] },
           { label: 'Physique', note: 12, evaluations: [{ label: 'Évaluation n° 1', note: 12 }] },
         ],
       },
@@ -192,35 +149,18 @@ const studentsData: StudentData[] = [
       {
         label: 'Lycée',
         items: [
-          {
-            établissement: 'Lycée Montesquieu',
-            adresse: '45 rue Victor Hugo, Lyon',
-            diplôme: 'Bac S',
-            mention: 'Bien',
-            année: 2019,
-          },
+          { établissement: 'Lycée Montesquieu', adresse: '45 rue Victor Hugo, Lyon', diplôme: 'Bac S', mention: 'Bien', année: 2019 },
         ],
       },
       {
         label: 'Études supérieures',
         items: [
-          {
-            établissement: 'Université Grenoble',
-            option: 'Mathématiques',
-            mention: 'Bien',
-            année: 2022,
-          },
+          { établissement: 'Université Grenoble', option: 'Mathématiques', mention: 'Bien', année: 2022 },
         ],
       },
     ],
     projets: [
-      {
-        label: 'Projet API web',
-        status: 'Validé',
-        description: 'Projet API web réalisé en équipe',
-        dueDate: '15/01/2025',
-        note: 16,
-      },
+      { label: 'Projet API web', status: 'Validé', description: 'Projet API web réalisé en équipe', dueDate: '15/01/2025', note: 16, niveau: 'BUT 2' },
     ],
     annotations: [
       { author: 'Prof C', content: 'Très sérieux.', type: 'positive', date: '01/02/2025' },
@@ -230,11 +170,7 @@ const studentsData: StudentData[] = [
         ueLabel: 'UE1 - Statistiques',
         ueStatus: 'valid',
         subjects: [
-          {
-            label: 'Statistiques',
-            note: 16,
-            evaluations: [{ label: 'Évaluation n° 1', note: 16 }],
-          },
+          { label: 'Statistiques', note: 16, evaluations: [{ label: 'Évaluation n° 1', note: 16 }] },
         ],
       },
     ],
@@ -245,41 +181,19 @@ const studentsData: StudentData[] = [
       {
         label: 'Lycée',
         items: [
-          {
-            établissement: 'Lycée Jean Jaurès',
-            adresse: '1 avenue de la Liberté, Toulouse',
-            diplôme: 'Bac ES',
-            mention: 'Assez bien',
-            année: 2018,
-          },
+          { établissement: 'Lycée Jean Jaurès', adresse: '1 avenue de la Liberté, Toulouse', diplôme: 'Bac ES', mention: 'Assez bien', année: 2018 },
         ],
       },
       {
         label: 'Études supérieures',
         items: [
-          {
-            établissement: 'Université Toulouse',
-            option: 'Économie',
-            mention: 'Bien',
-            année: 2021,
-          },
+          { établissement: 'Université Toulouse', option: 'Économie', mention: 'Bien', année: 2021 },
         ],
       },
     ],
     projets: [
-      {
-        label: 'Application web',
-        status: 'Validé',
-        description: 'Projet full-stack réalisé en équipe',
-        dueDate: '15/01/2025',
-        note: 16,
-      },
-      {
-        label: 'Projet IA',
-        status: 'En cours',
-        description: 'Implémentation d’un modèle de classification',
-        dueDate: '30/06/2025',
-      },
+      { label: 'Application web', status: 'Validé', description: 'Projet full-stack réalisé en équipe', dueDate: '15/01/2025', note: 16, niveau: 'BUT 1' },
+      { label: 'Projet IA', status: 'En cours', description: 'Implémentation d’un modèle de classification', dueDate: '30/06/2025', niveau: 'BUT 2' },
     ],
     annotations: [
       { author: 'Prof D', content: 'Bonne participation.', type: 'positive', date: '05/03/2025' },
@@ -289,11 +203,7 @@ const studentsData: StudentData[] = [
         ueLabel: 'UE1 - Économie',
         ueStatus: 'pending',
         subjects: [
-          {
-            label: 'Microéconomie',
-            note: 14,
-            evaluations: [{ label: 'Évaluation n° 1', note: 14 }],
-          },
+          { label: 'Microéconomie', note: 14, evaluations: [{ label: 'Évaluation n° 1', note: 14 }] },
         ],
       },
     ],
@@ -304,42 +214,19 @@ const studentsData: StudentData[] = [
       {
         label: 'Lycée',
         items: [
-          {
-            établissement: 'Lycée Condorcet',
-            adresse: '10 rue Lafayette, Lille',
-            diplôme: 'Bac L',
-            mention: 'Bien',
-            année: 2017,
-          },
+          { établissement: 'Lycée Condorcet', adresse: '10 rue Lafayette, Lille', diplôme: 'Bac L', mention: 'Bien', année: 2017 },
         ],
       },
       {
         label: 'Études supérieures',
         items: [
-          {
-            établissement: 'Université Lille',
-            option: 'Lettres Modernes',
-            mention: 'Bien',
-            année: 2020,
-          },
+          { établissement: 'Université Lille', option: 'Lettres Modernes', mention: 'Bien', année: 2020 },
         ],
       },
     ],
     projets: [
-      {
-        label: 'Projet API web',
-        status: 'Validé',
-        description: 'Projet API REST avec authentification et gestion des rôles.',
-        dueDate: '15/01/2025',
-        note: 16,
-      },
-      {
-        label: 'Projet Front-end Vue',
-        status: 'Validé',
-        description: 'Application SPA réalisée avec Vue 3 et Tailwind CSS.',
-        dueDate: '28/02/2025',
-        note: 18,
-      },
+      { label: 'Projet API web', status: 'Validé', description: 'Projet API REST avec authentification et gestion des rôles.', dueDate: '15/01/2025', note: 16, niveau: 'BUT 1' },
+      { label: 'Projet Front-end Vue', status: 'Validé', description: 'Application SPA réalisée avec Vue 3 et Tailwind CSS.', dueDate: '28/02/2025', note: 18, niveau: 'BUT 2' },
     ],
     annotations: [
       { author: 'Prof E', content: 'Doit s’améliorer en rédaction.', type: '', date: '10/04/2025' },
@@ -360,59 +247,29 @@ const studentsData: StudentData[] = [
       {
         label: 'Lycée',
         items: [
-          {
-            établissement: 'Lycée Louis Pasteur',
-            adresse: '20 rue Pasteur, Marseille',
-            diplôme: 'Bac S',
-            mention: 'Très bien',
-            année: 2020,
-          },
+          { établissement: 'Lycée Louis Pasteur', adresse: '20 rue Pasteur, Marseille', diplôme: 'Bac S', mention: 'Très bien', année: 2020 },
         ],
       },
       {
         label: 'Études supérieures',
         items: [
-          {
-            établissement: 'Université Aix-Marseille',
-            option: 'Chimie',
-            mention: 'Très bien',
-            année: 2023,
-          },
+          { établissement: 'Université Aix-Marseille', option: 'Chimie', mention: 'Très bien', année: 2023 },
         ],
       },
     ],
     projets: [
-      {
-        label: 'Projet Base de données',
-        status: 'En cours',
-        description: 'Conception d’une base relationnelle et requêtes SQL avancées.',
-        dueDate: '30/04/2025',
-      },
-      {
-        label: 'Projet Intelligence Artificielle',
-        status: 'En cours',
-        description: 'Implémentation d’un modèle de classification supervisée.',
-        dueDate: '15/06/2025',
-      },
+      { label: 'Projet Base de données', status: 'En cours', description: 'Conception d’une base relationnelle et requêtes SQL avancées.', dueDate: '30/04/2025', niveau: 'BUT 2' },
+      { label: 'Projet Intelligence Artificielle', status: 'En cours', description: 'Implémentation d’un modèle de classification supervisée.', dueDate: '15/06/2025', niveau: 'BUT 3' },
     ],
     annotations: [
-      {
-        author: 'Prof F',
-        content: 'Excellent esprit scientifique.',
-        type: 'positive',
-        date: '15/05/2025',
-      },
+      { author: 'Prof F', content: 'Excellent esprit scientifique.', type: 'positive', date: '15/05/2025' },
     ],
     ueData: [
       {
         ueLabel: 'UE1 - Chimie',
         ueStatus: 'valid',
         subjects: [
-          {
-            label: 'Chimie générale',
-            note: 18,
-            evaluations: [{ label: 'Évaluation n° 1', note: 18 }],
-          },
+          { label: 'Chimie générale', note: 18, evaluations: [{ label: 'Évaluation n° 1', note: 18 }] },
         ],
       },
     ],
@@ -430,6 +287,25 @@ const getStatusColor = (status: string): string => {
   if (status === 'invalid') return 'text-red-primary'
   return 'text-orange-primary'
 }
+
+const projectsByLevel = computed(() => {
+  const byLevel: Record<string, Projet[]> = {}
+
+  selectedStudentData.value.projets.forEach((projet) => {
+    let level = projet.niveau
+    if (!level && projet.dueDate) {
+      const year = Number(projet.dueDate.split('/')[2])
+      level = `BUT ${year - 2022}`
+    }
+
+    if (!byLevel[level]) byLevel[level] = []
+    byLevel[level].push(projet)
+  })
+
+  return Object.entries(byLevel)
+    .map(([level, projets]) => ({ level, projets }))
+    .sort((a, b) => a.level.localeCompare(b.level))
+})
 </script>
 
 <template>
@@ -507,36 +383,40 @@ const getStatusColor = (status: string): string => {
           </div>
         </template>
         <template #tab-projets>
-          <h2 class="text-lg font-semibold mb-4">Projets</h2>
-
-          <div class="space-y-3">
-            <ResultDropDown
-              v-for="(projet, index) in selectedStudentData.projets"
-              :key="index"
-              :label="projet.label"
-              :status="projet.status"
+          <div class="space-y-4">
+            <div
+              v-for="levelBlock in projectsByLevel"
+              :key="levelBlock.level"
+              class="p-4"
             >
-              <div
-                class="pl-2 space-y-1 text-sm"
-              >
-                <p>
-                  <span class="font-medium">Date de rendu :</span>
-                  {{ projet.dueDate }}
-                </p>
+              <h3 class="font-semibold mb-2 text-gray-secondary-text">{{ levelBlock.level }}</h3>
 
-                <p v-if="projet.note !== undefined">
-                  <span class="font-medium">Note :</span>
-                  {{ projet.note }}/20
-                </p>
+              <div class="space-y-3">
+                <ResultDropDown
+                  v-for="(projet, index) in levelBlock.projets"
+                  :key="index"
+                  :label="projet.label"
+                  :status="projet.status"
+                >
+                  <div class="pl-2 space-y-1 text-sm">
+                    <p>
+                      <span class="font-medium">Date de rendu :</span> {{ projet.dueDate }}
+                    </p>
 
-                <p>
-                  <span class="font-medium">Description :</span>
-                  {{ projet.description }}
-                </p>
+                    <p v-if="projet.note !== undefined">
+                      <span class="font-medium">Note :</span> {{ projet.note }}/20
+                    </p>
+
+                    <p>
+                      <span class="font-medium">Description :</span> {{ projet.description }}
+                    </p>
+                  </div>
+                </ResultDropDown>
               </div>
-            </ResultDropDown>
+            </div>
           </div>
         </template>
+
         <template #tab-parcours>
           <h2 class="text-lg font-semibold mb-4">Parcours académique</h2>
           <div class="space-y-3">
