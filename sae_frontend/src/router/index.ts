@@ -10,6 +10,7 @@ import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
 import teacherSettingsView from '@/views/teacherViews/teacherSettingsView.vue'
 import teacherSubjectView from '@/views/teacherViews/teacherSubjectView.vue'
 import TeacherLayout from '@/components/layouts/TeacherLayout.vue'
+import settingsView from '@/components/settingsView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -35,7 +36,7 @@ export const router = createRouter({
         { path: '', redirect: 'students' },
         { path: 'students', component: teacherStudentsView },
         { path: 'subjects', component: teacherSubjectView },
-        { path: 'settings', component: teacherSettingsView },
+        { path: 'settings', component: settingsView },
       ],
     },
 
