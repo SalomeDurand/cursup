@@ -60,7 +60,7 @@ function addQuestion(type: Question['type']) {
     required: false,
     options:
       type === 'radio' || type === 'checkbox'
-        ? ['Option 1', 'Option 2']
+        ? ['', '']
         : undefined,
   }
 
