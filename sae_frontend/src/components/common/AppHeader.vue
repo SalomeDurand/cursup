@@ -9,7 +9,13 @@
 <template>
   <header class="w-full flex items-center justify-between p-4 bg-white border-b sticky top-0 left-0 z-10">
     <div class="flex flex-col items-start gap-2">
-      <p class="text-base"><slot name="description"></slot></p>
+      <h2 v-if="$slots.title" class="font-bold text-[22px] my-1 tracking-tight">
+        <slot name="title" />
+      </h2>
+
+      <p v-if="$slots.description">
+        <slot name="description" />
+      </p>
     </div>
 
     <div v-if="props.hasSearch" class="flex-1 flex justify-center">
