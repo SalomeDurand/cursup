@@ -88,11 +88,11 @@ export const router = createRouter({
         },
         {
           path: 'settings',
-          component: alumniSettingsView,
+          component: settingsView,
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: false,
+              hasSearch: true,
             },
           },
         },
