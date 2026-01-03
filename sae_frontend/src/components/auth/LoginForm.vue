@@ -12,7 +12,7 @@ const togglePasswordVisibility = () => {
 
 <template>
   <div class="relative min-h-screen flex items-center justify-center bg-gray-light-bg">
-    <img class="absolute top-4 left-4 w-64 h-64" src="../../assets/logo_wite.png" /> <!-- change src with logo_black -->
+    <img class="absolute top-4 left-4 w-64 h-64" src="../../assets/logo_black.png" />
 
     <div class="flex flex-col gap-4 w-[350px] p-6 rounded-lg shadow-md bg-white ">
 
@@ -21,13 +21,13 @@ const togglePasswordVisibility = () => {
 
       <label><slot name="second_label">Mot de passe</slot></label>
       <div class="relative">
-        <input 
+        <input
           :type="isPasswordVisible ? 'text' : 'password'"
           class="w-full bg-transparent border border-gray-light-bg rounded-md px-3 py-2 pr-10 transition duration-300 focus:outline-none focus:border-gray-primary-text hover:border-gray-primary-text shadow-sm"
         />
-        <component 
-          :is="isPasswordVisible ? VisibilityOff : Visibility" 
-          class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-primary-text cursor-pointer" 
+        <component
+          :is="isPasswordVisible ? VisibilityOff : Visibility"
+          class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-primary-text cursor-pointer"
           @click="togglePasswordVisibility"
         />
       </div>
@@ -44,5 +44,5 @@ const togglePasswordVisibility = () => {
   </div>
 </template>
 <!-- To call this View for login and can changer slot to turn into change passeword or email:
- <LoginForm> <template v-slot:first_label>E-mail</template> <template v-slot:second_label>Mot de passe</template><template v-slot:password_lost>Mot de passe oublié</template><template v-slot:button>Se connecter</template> </LoginForm> 
+ <LoginForm> <template v-slot:first_label>E-mail</template> <template v-slot:second_label>Mot de passe</template><template v-slot:password_lost>Mot de passe oublié</template><template v-slot:button>Se connecter</template> </LoginForm>
 -->

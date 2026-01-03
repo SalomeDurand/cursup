@@ -9,6 +9,7 @@ import StudentCard from './components/student/StudentCard.vue'
 
 import { computed, ref } from 'vue'
 import SutdentPanelComponent from '@/components/student/sutdentPanelComponent.vue'
+import LoginForm from '@/components/auth/LoginForm.vue'
 
 const navItems = [
   { label: 'Dashboard', href: '/dashboard', icon: Dashboard },
