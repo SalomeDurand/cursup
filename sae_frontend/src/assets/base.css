@@ -17,7 +17,6 @@
     --color-red-secondary: 254 226 226;
     --color-yellow-primary: 202 138 4;
     --color-yellow-secondary: 254 249 195;
-    --color-green-primary: 22 163 7;
     --color-green-secondary: 220 252 231;
     --color-blue-dark: 17 24 39;
     --color-gray-primary-text: 107 114 128;
@@ -26,7 +25,7 @@
     --color-gray-border: 176 176 176;
     --color-white: 255 255 255;
     --color-orange-primary: 234 88 12;
-    --color-orange-light: 255 237 213;  
+    --color-orange-light: 255 237 213;
     --color-green-primary: 22 163 74;
     --color-green-light: 220 252 231;
   }
