@@ -2,8 +2,8 @@
 import ShieldIcon from '~icons/material-symbols/shield-lock-outline'
 import SettingsIcon from '~icons/material-symbols/settings-accessibility'
 import DatabaseIcon from '~icons/material-symbols/database'
-import PasswordModal from "@/views/admin/modal/PasswordModal.vue";
 import {ref} from "vue";
+import PasswordModal from "@/components/admin/PasswordModal.vue";
 
 const showPasswordModal = ref(false);
 </script>
@@ -44,12 +44,9 @@ const showPasswordModal = ref(false);
         >
           Modification
         </button>
-      </div>
 
-      <PasswordModal
-        v-if="showPasswordModal"
-        @fermeture-popup="showPasswordModal = false"
-      />
+        <PasswordModal v-if="showPasswordModal" @close="showPasswordModal = false" />
+      </div>
 
       <div class="flex items-center justify-between w-full">
         <span>Durée de validité d’un mot de passe</span>
