@@ -111,7 +111,7 @@ const historyItems = ref([
             </button>
             <button
               class="px-3 py-1.5 text-xs bg-blue-primary text-white rounded-md hover:bg-blue-700">
-              Re-télécharger
+              Téléchargement
             </button>
           </div>
         </div>
