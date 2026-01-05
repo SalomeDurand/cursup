@@ -19,7 +19,6 @@ import HeadTeacherLayout from '@/components/layouts/HeadTeacherLayout.vue'
 import settingsView from '@/components/settingsView.vue'
 import alumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
 import alumniExperiencesView from '@/views/alumniViews/AlumniExperiencesView.vue'
-import alumniSettingsView from '@/views/alumniViews/AlumniSettingsView.vue'
 import alumniLayout from '@/components/layouts/AlumniLayout.vue'
 
 export const router = createRouter({
@@ -200,7 +199,7 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: true,
+              hasSearch: false,
             },
           },
         },
