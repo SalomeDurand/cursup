@@ -17,6 +17,10 @@ import HeadTeacherAlertsView from '@/views/headTeacherViews/HeadTeacherAlertsVie
 import HeadTeacherSurveyView from '@/views/headTeacherViews/HeadTeacherSurveyView.vue'
 import HeadTeacherLayout from '@/components/layouts/HeadTeacherLayout.vue'
 import settingsView from '@/components/settingsView.vue'
+import alumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
+import alumniExperiencesView from '@/views/alumniViews/AlumniExperiencesView.vue'
+import alumniSettingsView from '@/views/alumniViews/AlumniSettingsView.vue'
+import alumniLayout from '@/components/layouts/AlumniLayout.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -48,6 +52,46 @@ export const router = createRouter({
           meta: {
             header: {
               hasSearch: false,
+            },
+          },
+        },
+      ],
+    },
+
+    //alumni routes
+    {
+      path: '/alumni',
+      component: alumniLayout,
+      children: [
+        { path: '', redirect: 'dashboard' },
+        {
+          path: 'dashboard',
+          component: alumniDashboardView,
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'experiences',
+          component: alumniExperiencesView,
+          meta: {
+            header: {
+              title: 'Expériences professionnelles',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: true,
             },
           },
         },
@@ -155,6 +199,7 @@ export const router = createRouter({
           component: settingsView,
           meta: {
             header: {
+              title: 'Paramètres',
               hasSearch: true,
             },
           },
