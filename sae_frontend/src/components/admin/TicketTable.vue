@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import {ref, watch} from 'vue';
 import Check from '~icons/material-symbols/check-rounded';
 import Progress from '~icons/material-symbols/progress-activity';
@@ -71,7 +71,7 @@ const toggleDetails = (id) => {
 
       <tbody class="divide-y divide-gray-border">
       <template v-for="item in localData" :key="item.id">
-        <tr class="hover:bg-gray-50 cursor-pointer">
+        <tr class="cursor-pointer">
           <td class="pl-6 pr-10 py-4 font-medium text-sm whitespace-nowrap">#{{ item.id }}</td>
           <td class="px-4 py-4 min-w-[170px] max-w-[250px]">
             {{ item.objet }}
@@ -81,7 +81,7 @@ const toggleDetails = (id) => {
           </td>
           <td class="px-4 py-4 whitespace-nowrap">
               <span
-                :class="['inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-medium', getStatusConfig(item.status).container]">
+                :class="['inline-flex items-center gap-1.5 px-9 py-1 rounded-md text-sm font-medium', getStatusConfig(item.status).container]">
                 <component :is="getStatusConfig(item.status).icon"
                            :class="['text-lg', { 'animate-spin': getStatusConfig(item.status).spin }]"/>
                 {{ item.status }}
@@ -105,7 +105,7 @@ const toggleDetails = (id) => {
                 <Delete v-else/>
               </button>
               <button @click.stop="toggleDetails(item.id)"
-                      class="p-1.5 text-gray-400 hover:text-orange-primary"
+                      class="p-1.5 text-gray-primary-text hover:text-orange-primary"
                       :class="{ 'rotate-90 text-orange-primary': item.detailVisible }">
                 <ChevronRight class="text-xl"/>
               </button>

@@ -55,10 +55,12 @@ const myData = [
 </script>
 
 <template>
+  <div class="p-6 flex flex-col gap-6 min-h-screen">
 
-    <div class="flex items-center justify-between w-full px-0 py-8">
-      <h1 class="text-2xl font-bold">Accès</h1>
-      <select class="border rounded p-2">
+    <div class="flex items-center justify-between">
+      <h1 class="text-xl font-bold ">Accès</h1>
+
+      <select class="border border-gray-border rounded-lg px-3 py-1.5 text-sm outline-none bg-white shadow-sm">
         <option value="admin">Administrateur</option>
         <option value="student">Etudiant</option>
         <option value="educational_manager">Responsable pédagogique</option>
@@ -67,7 +69,8 @@ const myData = [
       </select>
     </div>
 
-  <div class="min-h-screen">
-    <UserRoleTable :data="myData"/>
+    <div class="w-full">
+      <UserRoleTable :data="myData"/>
+    </div>
   </div>
 </template>

@@ -45,10 +45,10 @@ watch(() => props.data, (newData) => {
 </script>
 
 <template>
-  <div class="w-full border border-gray-border">
-    <table class="w-full text-left rounded-sm">
+  <div class="flex flex-col border border-gray-border rounded-xl bg-white">
+    <table class="w-full text-left table-auto border-collapse">
       <thead>
-      <tr class="border-b border-gray-border bg-white">
+      <tr class="border-b border-gray-border">
         <th v-for="header in headers" :key="header.key"
             class="px-6 py-4 text-sm font-semibold uppercase">
           {{ header.label }}
