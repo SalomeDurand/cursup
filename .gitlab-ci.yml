@@ -23,6 +23,7 @@ backend:
   only:
     - main
     - dev
+    - feature/add_CI
     - merge_requests
 
 # ================= FRONTEND =================
@@ -43,6 +44,7 @@ frontend:
   only:
     - main
     - dev
+    - feature/add_CI
     - merge_requests
   needs:
     - backend
