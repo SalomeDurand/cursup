@@ -15,13 +15,11 @@ import HeadTeacherGroupsView from '@/views/headTeacherViews/HeadTeacherGroupsVie
 import HeadTeacherStatsView from '@/views/headTeacherViews/HeadTeacherStatsView.vue'
 import HeadTeacherAlertsView from '@/views/headTeacherViews/HeadTeacherAlertsView.vue'
 import HeadTeacherSurveyView from '@/views/headTeacherViews/HeadTeacherSurveyView.vue'
-import HeadTeacherSettingsView from '@/views/headTeacherViews/HeadTeacherSettingsView.vue'
 import HeadTeacherLayout from '@/components/layouts/HeadTeacherLayout.vue'
+import settingsView from '@/components/settingsView.vue'
 import alumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
 import alumniExperiencesView from '@/views/alumniViews/AlumniExperiencesView.vue'
-import alumniSettingsView from '@/views/alumniViews/AlumniSettingsView.vue'
 import alumniLayout from '@/components/layouts/AlumniLayout.vue'
-import settingsView from '@/components/settingsView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -198,15 +196,6 @@ export const router = createRouter({
         {
           path: 'settings',
           component: settingsView,
-          meta: {
-            header: {
-              hasSearch: true,
-            },
-          },
-        },
-        {
-          path: 'settings',
-          component: HeadTeacherSettingsView,
           meta: {
             header: {
               title: 'Paramètres',
