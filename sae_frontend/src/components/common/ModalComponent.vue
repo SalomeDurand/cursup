@@ -108,7 +108,7 @@ onUnmounted(() => {
             </div>
 
             <!-- Footer -->
-            <div v-if="$slots.footer" class="flex items-center justify-end gap-3 p-6 border-t bg-gray-light-bg rounded-b-lg">
+            <div v-if="$slots.footer" class="flex items-center justify-center gap-3 p-6 border-t bg-gray-light-bg rounded-b-lg">
               <slot name="footer" />
             </div>
           </div>
