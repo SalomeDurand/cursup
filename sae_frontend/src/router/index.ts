@@ -7,7 +7,6 @@ import AnswerForm from '@/components/survey/AnswerForm.vue'
 import SurveyOrchestrator from '@/components/survey/SurveyOrchestrator.vue'
 import { useUserStore } from '@/stores/userStore.ts'
 import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
-import teacherSettingsView from '@/views/teacherViews/teacherSettingsView.vue'
 import teacherSubjectView from '@/views/teacherViews/teacherSubjectView.vue'
 import TeacherLayout from '@/components/layouts/TeacherLayout.vue'
 import HeadTeacherStudentsView from '@/views/headTeacherViews/HeadTeacherStudentsView.vue'
@@ -16,8 +15,11 @@ import HeadTeacherGroupsView from '@/views/headTeacherViews/HeadTeacherGroupsVie
 import HeadTeacherStatsView from '@/views/headTeacherViews/HeadTeacherStatsView.vue'
 import HeadTeacherAlertsView from '@/views/headTeacherViews/HeadTeacherAlertsView.vue'
 import HeadTeacherSurveyView from '@/views/headTeacherViews/HeadTeacherSurveyView.vue'
-import HeadTeacherSettingsView from '@/views/headTeacherViews/HeadTeacherSettingsView.vue'
 import HeadTeacherLayout from '@/components/layouts/HeadTeacherLayout.vue'
+import settingsView from '@/components/settingsView.vue'
+import alumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
+import alumniExperiencesView from '@/views/alumniViews/AlumniExperiencesView.vue'
+import alumniLayout from '@/components/layouts/AlumniLayout.vue'
 import DashBoardAdmin from '@/views/admin/DashBoardAdmin.vue'
 import Parameters from '@/views/admin/Parameters.vue'
 import UserAccessView from '@/views/admin/UserAccessView.vue'
@@ -67,7 +69,55 @@ export const router = createRouter({
         { path: '', redirect: 'students' },
         { path: 'students', component: teacherStudentsView },
         { path: 'subjects', component: teacherSubjectView },
-        { path: 'settings', component: teacherSettingsView },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              hasSearch: false,
+            },
+          },
+        },
+      ],
+    },
+
+    //alumni routes
+    {
+      path: '/alumni',
+      component: alumniLayout,
+      children: [
+        { path: '', redirect: 'dashboard' },
+        {
+          path: 'dashboard',
+          component: alumniDashboardView,
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'experiences',
+          component: alumniExperiencesView,
+          meta: {
+            header: {
+              title: 'Expériences professionnelles',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: true,
+            },
+          },
+        },
       ],
     },
 
@@ -88,19 +138,28 @@ export const router = createRouter({
             },
           },
         },
-        { path: 'students', component: HeadTeacherStudentsView, meta: {
+        {
+          path: 'students',
+          component: HeadTeacherStudentsView,
+          meta: {
             header: {
               hasSearch: true,
             },
           },
         },
-        { path: 'groups', component: HeadTeacherGroupsView, meta: {
+        {
+          path: 'groups',
+          component: HeadTeacherGroupsView,
+          meta: {
             header: {
               hasSearch: true,
             },
           },
         },
-        { path: 'stats', component: HeadTeacherStatsView, meta: {
+        {
+          path: 'stats',
+          component: HeadTeacherStatsView,
+          meta: {
             header: {
               hasSearch: true,
             },
@@ -110,35 +169,64 @@ export const router = createRouter({
           path: 'surveys',
           component: HeadTeacherSurveyView,
           children: [
-            { path: '', component: SurveyListAdmin, meta: {
+            {
+              path: '',
+              component: SurveyListAdmin,
+              meta: {
                 header: {
                   hasSearch: true,
                 },
-              }, },
-            { path: 'new', component: SurveyEditor, meta: {
+              },
+            },
+            {
+              path: 'new',
+              component: SurveyEditor,
+              meta: {
                 header: {
                   hasSearch: true,
                 },
-              }, },
-            { path: ':id/edit', component: SurveyEditor, props: true, meta: {
+              },
+            },
+            {
+              path: ':id/edit',
+              component: SurveyEditor,
+              props: true,
+              meta: {
                 header: {
                   hasSearch: true,
                 },
-              }, },
-            { path: 'results', component: SurveyResult, meta: {
-  header: {
-    hasSearch: true,
-  },
-}, },
+              },
+            },
+            {
+              path: 'results',
+              component: SurveyResult,
+              meta: {
+                header: {
+                  hasSearch: true,
+                },
+              },
+            },
           ],
         },
-        { path: 'alerts', component: HeadTeacherAlertsView, meta: {
+        {
+          path: 'alerts',
+          component: HeadTeacherAlertsView,
+          meta: {
             header: {
               hasSearch: true,
             },
           },
         },
-        { path: 'settings', component: HeadTeacherSettingsView },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: false,
+            },
+          },
+        },
       ],
     },
 
@@ -163,6 +251,6 @@ router.beforeEach((to) => {
   }
 
   if (to.path.startsWith('/student') && userStore.role !== 'student') {
-    return '/admin/surveys'
+    return '/headteacher/surveys'
   }
 })
