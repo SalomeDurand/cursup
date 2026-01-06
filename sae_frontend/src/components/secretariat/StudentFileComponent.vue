@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import Edit from '~icons/material-symbols/edit-square-outline'
 import ChevronDown from '~icons/material-symbols/expand-more'
 import StudentCard from "@/components/student/StudentCard.vue";
+import SutdentPanelComponent from "@/components/student/sutdentPanelComponent.vue";
 
 interface InfoField {
   label: string;
@@ -24,7 +25,6 @@ interface Props {
   };
 }
 
-// 4. On applique les types aux props
 const props = defineProps<Props>();
 
 const showGeneral = ref(true);
@@ -45,12 +45,23 @@ const saveEdit = () => {
 <template>
   <div class="flex flex-row gap-8 p-8 min-h-screen items-start">
 
-    <div class="w-72 flex-shrink-0 sticky top-8">
-      <h1 class="text-2xl font-bold mb-6 tracking-tight">Étudiants</h1>
-      <div class="flex flex-col gap-3">
-        <StudentCard v-for="i in 8" :key="i" type="student" variant="sidebar" :selectedCard="12345"/>
-      </div>
-    </div>
+      <SutdentPanelComponent>
+        <template v-slot:title>
+          <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Mes étudiants</h2>
+        </template>
+
+        <template v-slot:content>
+          <div class="flex flex-col">
+            <StudentCard
+              v-for="i in 8"
+              :key="i"
+              type="student"
+              variant="sidebar"
+              :selectedCard="12345"
+            />
+          </div>
+        </template>
+      </SutdentPanelComponent>
 
     <div class="flex-1 flex flex-col gap-8 max-w-[1200px]">
 
