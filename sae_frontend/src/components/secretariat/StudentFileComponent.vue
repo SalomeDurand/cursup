@@ -34,7 +34,12 @@ const editingSection = ref<string | null>(null);
 const toggleExperience = (id: number) => {
   openExperienceId.value = openExperienceId.value === id ? null : id;
 };
+const selectedStudentId = ref<number | null>(null);
 
+const studentModel = (id: number) => ({
+  get value() { return selectedStudentId.value === id },
+  set value(val: boolean) { if (val) selectedStudentId.value = id }
+});
 const startEdit = (section: string) => editingSection.value = section;
 const cancelEdit = () => editingSection.value = null;
 const saveEdit = () => {
@@ -43,7 +48,7 @@ const saveEdit = () => {
 </script>
 
 <template>
-  <div class="flex flex-row gap-8 p-8 min-h-screen items-start">
+  <div class="flex flex-row gap-8 p-4 min-h-screen items-start bg-white">
 
       <SutdentPanelComponent>
         <template v-slot:title>
@@ -57,7 +62,8 @@ const saveEdit = () => {
               :key="i"
               type="student"
               variant="sidebar"
-              :selectedCard="12345"
+              :selectedCard="i"
+              v-model="studentModel(i).value"
             />
           </div>
         </template>
