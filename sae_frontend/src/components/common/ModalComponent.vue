@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { watch, onMounted, onUnmounted } from 'vue'
 
-type ModalSize = 'sm' | 'md' | 'lg' | 'xl'
+type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'xxxxl'
 
 interface Props {
   isOpen: boolean
@@ -22,7 +22,8 @@ const sizeClasses: Record<ModalSize, string> = {
   sm: 'max-w-sm',
   md: 'max-w-md',
   lg: 'max-w-lg',
-  xl: 'max-w-xl'
+  xl: 'max-w-xl',
+  xxxxl: 'max-w-4xl',
 }
 
 const closeModal = () => {
@@ -72,7 +73,7 @@ onUnmounted(() => {
     >
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4"
         @click="handleBackdropClick"
       >
         <Transition
@@ -108,7 +109,7 @@ onUnmounted(() => {
             </div>
 
             <!-- Footer -->
-            <div v-if="$slots.footer" class="flex items-center justify-end gap-3 p-6 border-t bg-gray-light-bg rounded-b-lg">
+            <div v-if="$slots.footer" class="flex items-center justify-center gap-3 p-6 border-t bg-gray-light-bg rounded-b-lg">
               <slot name="footer" />
             </div>
           </div>

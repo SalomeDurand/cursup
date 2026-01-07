@@ -1,0 +1,46 @@
+<script setup lang="ts">
+
+import ImportData from "@/components/admin/ImportData.vue";
+import ActivityInfo from "@/components/admin/ActivityInfo.vue";
+import Check from '~icons/material-symbols/check-rounded'
+import Warning from '~icons/material-symbols/warning'
+
+const RecentActivity = [
+  {title: "Mise à jour x", desc: "Données synchronisées", icon: Check, color: "text-green-primary", bg: "bg-green-light"},
+  {title: "Export réussi", desc: "Fichier prêt", icon: Check, color: "text-green-primary", bg: "bg-green-light"},
+  {title: "Export non réussi", desc: "Fichier au format incorrect", icon: Warning, color: "text-orange-primary", bg: "bg-orange-light"},
+];
+</script>
+
+<template>
+  <div>
+    <h1 class="font-bold text-xl p-6">Importation du temps de suivi des temps de travail</h1>
+    <ImportData format="CSV, XLSX (max. 10Mo)"></ImportData>
+  </div>
+  <div>
+    <h1 class="font-bold text-xl p-6">Intégration des stages et alternances avec suivi par tuteur</h1>
+    <ImportData format="CSV, XLSX (max. 10Mo)"></ImportData>
+  </div>
+  <div>
+    <h1 class="font-bold text-xl p-6">Importation des projets réalisés</h1>
+    <ImportData format="CSV, XLSX (max. 10Mo)"></ImportData>
+  </div>
+  <h1 class="font-bold text-xl p-6">Import récents</h1>
+
+  <div
+    class="m-2 w-full p-5 bg-white  rounded-lg shadow-md flex flex-col justify-center items-start gap-4 border border-gray-border">
+    <div v-for="activity in RecentActivity" :key="activity.title">
+      <ActivityInfo
+        :title="activity.title"
+        :description="activity.desc"
+        :icon="activity.icon"
+        :icon-class="activity.color"
+        :bg-class="activity.bg"
+      />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+
+</style>

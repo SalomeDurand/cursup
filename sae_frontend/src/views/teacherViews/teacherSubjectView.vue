@@ -6,6 +6,7 @@ import TabNav from '@/components/common/TabNav.vue'
 import ResultsLayout from '@/components/layouts/ResultLayout.vue'
 import ResultDropDown from '@/components/resultDropDown.vue'
 import GradeCardComponent from '@/components/student/gradeCardComponent.vue'
+import ChartComponent from '@/components/charts/ChartComponent.vue'
 
 const tabNavItems = [
   { label: 'Étudiants', href: '#' },
@@ -28,9 +29,9 @@ const selectedCard = computed(() => activeCard.value)
 const selectedSubjectLabel = ref<string | undefined>(undefined)
 const allSubjects = computed(() => {
   const subjects = new Set<string>()
-  groupsData.forEach(group => {
-    group.students.forEach(student => {
-      student.subjects.forEach(subject => {
+  groupsData.forEach((group) => {
+    group.students.forEach((student) => {
+      student.subjects.forEach((subject) => {
         subjects.add(subject.label)
       })
     })
@@ -62,16 +63,40 @@ const groupsData: Group[] = [
         id: 0,
         name: 'Alice',
         subjects: [
-          { label: 'Math', evaluations: [{ label: 'Évaluation n°1', note: 11 }, { label: 'Évaluation n°2', note: 13 }] },
-          { label: 'Physique', evaluations: [{ label: 'Évaluation n°1', note: 14 }, { label: 'Évaluation n°2', note: 12 }] },
+          {
+            label: 'Math',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 11 },
+              { label: 'Évaluation n°2', note: 13 },
+            ],
+          },
+          {
+            label: 'Physique',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 14 },
+              { label: 'Évaluation n°2', note: 12 },
+            ],
+          },
         ],
       },
       {
         id: 1,
         name: 'Bob',
         subjects: [
-          { label: 'Math', evaluations: [{ label: 'Évaluation n°1', note: 15 }, { label: 'Évaluation n°2', note: 12 }] },
-          { label: 'Physique', evaluations: [{ label: 'Évaluation n°1', note: 10 }, { label: 'Évaluation n°2', note: 16 }] },
+          {
+            label: 'Math',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 15 },
+              { label: 'Évaluation n°2', note: 12 },
+            ],
+          },
+          {
+            label: 'Physique',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 10 },
+              { label: 'Évaluation n°2', note: 16 },
+            ],
+          },
         ],
       },
     ],
@@ -84,16 +109,40 @@ const groupsData: Group[] = [
         id: 2,
         name: 'Charlie',
         subjects: [
-          { label: 'Math', evaluations: [{ label: 'Évaluation n°1', note: 13 }, { label: 'Évaluation n°2', note: 15 }] },
-          { label: 'Physique', evaluations: [{ label: 'Évaluation n°1', note: 12 }, { label: 'Évaluation n°2', note: 14 }] },
+          {
+            label: 'Math',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 13 },
+              { label: 'Évaluation n°2', note: 15 },
+            ],
+          },
+          {
+            label: 'Physique',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 12 },
+              { label: 'Évaluation n°2', note: 14 },
+            ],
+          },
         ],
       },
       {
         id: 3,
         name: 'David',
         subjects: [
-          { label: 'Math', evaluations: [{ label: 'Évaluation n°1', note: 10 }, { label: 'Évaluation n°2', note: 9 }] },
-          { label: 'Physique', evaluations: [{ label: 'Évaluation n°1', note: 15 }, { label: 'Évaluation n°2', note: 13 }] },
+          {
+            label: 'Math',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 10 },
+              { label: 'Évaluation n°2', note: 9 },
+            ],
+          },
+          {
+            label: 'Physique',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 15 },
+              { label: 'Évaluation n°2', note: 13 },
+            ],
+          },
         ],
       },
     ],
@@ -101,12 +150,12 @@ const groupsData: Group[] = [
 ]
 
 const subjectsStats = computed(() => {
-  return groupsData.map(group => {
+  return groupsData.map((group) => {
     const groupStats: Record<string, number[]> = {}
 
-    group.students.forEach(student => {
-      student.subjects.forEach(subject => {
-        subject.evaluations.forEach(evalItem => {
+    group.students.forEach((student) => {
+      student.subjects.forEach((subject) => {
+        subject.evaluations.forEach((evalItem) => {
           if (!groupStats[subject.label]) groupStats[subject.label] = []
           groupStats[subject.label].push(evalItem.note)
         })
@@ -120,7 +169,7 @@ const subjectsStats = computed(() => {
         moyenne: (notes.reduce((a, b) => a + b, 0) / notes.length).toFixed(2),
         min: Math.min(...notes),
         max: Math.max(...notes),
-      }))
+      })),
     }
   })
 })
@@ -129,7 +178,7 @@ const cardStates = ref<Record<number, boolean>>({})
 
 const handleSelectSubject = (label: string, index: number) => {
   selectedSubjectLabel.value = label
-  Object.keys(cardStates.value).forEach(key => {
+  Object.keys(cardStates.value).forEach((key) => {
     cardStates.value[Number(key)] = Number(key) === index
   })
   setActiveCard(index)
@@ -189,7 +238,9 @@ const handleSelectSubject = (label: string, index: number) => {
                   {{ student.name }}
                 </li>
                 <p class="my-2 pt-2 text-sm font-semibold text-gray-primary-text">
-                  Total : {{ group.students.length }} élève<span v-if="group.students.length > 1">s</span>
+                  Total : {{ group.students.length }} élève<span v-if="group.students.length > 1"
+                    >s</span
+                  >
                 </p>
               </ul>
             </ResultDropDown>
@@ -200,11 +251,7 @@ const handleSelectSubject = (label: string, index: number) => {
           <h2 class="text-lg font-semibold mb-4">Notes par matière</h2>
 
           <div class="space-y-2">
-            <ResultDropDown
-              v-for="group in groupsData"
-              :key="group.id"
-              :label="group.label"
-            >
+            <ResultDropDown v-for="group in groupsData" :key="group.id" :label="group.label">
               <div
                 class="grid gap-2"
                 :class="group.students.length > 10 ? 'grid-cols-2' : 'grid-cols-1'"
@@ -216,7 +263,9 @@ const handleSelectSubject = (label: string, index: number) => {
                 >
                   <div class="flex flex-col gap-2">
                     <div
-                      v-for="subject in student.subjects.filter(s => !selectedSubjectLabel || s.label === selectedSubjectLabel)"
+                      v-for="subject in student.subjects.filter(
+                        (s) => !selectedSubjectLabel || s.label === selectedSubjectLabel,
+                      )"
                       :key="subject.label"
                     >
                       <GradeCardComponent
@@ -227,7 +276,9 @@ const handleSelectSubject = (label: string, index: number) => {
                         class="mr-2"
                       />
                     </div>
-                    <button class="block px-3 py-1 rounded-md bg-blue-primary text-white text-sm self-start">
+                    <button
+                      class="block px-3 py-1 rounded-md bg-blue-primary text-white text-sm self-start"
+                    >
                       Ajouter une note
                     </button>
                   </div>
@@ -239,15 +290,63 @@ const handleSelectSubject = (label: string, index: number) => {
 
         <template #tab-stats>
           <h2 class="text-lg font-semibold mb-4">Statistiques par matière</h2>
-          <div class="space-y-2">
-            <ResultDropDown v-for="groupStat in subjectsStats" :key="groupStat.groupLabel" :label="groupStat.groupLabel">
+          <div v-if="activeIndex === 2" class="space-y-2">
+            <ResultDropDown
+              v-for="groupStat in subjectsStats"
+              :key="groupStat.groupLabel"
+              :label="groupStat.groupLabel"
+            >
               <div class="space-y-3">
-                <div v-for="subject in groupStat.subjects.filter(s => !selectedSubjectLabel || s.label === selectedSubjectLabel)" :key="subject.label" class="pl-2">
-                  <ul class="pl-4 text-sm text-gray-secondary-text space-y-1">
-                    <li>Moyenne : {{ subject.moyenne }}</li>
-                    <li>Minimum : {{ subject.min }}</li>
-                    <li>Maximum : {{ subject.max }}</li>
-                  </ul>
+                <div
+                  v-for="subject in groupStat.subjects.filter(
+                    (s) => !selectedSubjectLabel || s.label === selectedSubjectLabel,
+                  )"
+                  :key="subject.label"
+                  class="pl-2"
+                >
+                  <div class="flex pl-4 text-sm text-gray-secondary-text space-y-1">
+                    <ChartComponent
+                      type="pie"
+                      :data="{
+                        labels: ['Minimum', 'Moyenne', 'Maximum'],
+                        datasets: [
+                          {
+                            data: [subject.min, Number(subject.moyenne), subject.max],
+                            backgroundColor: ['#22c55e', '#3b82f6', '#ef4444'],
+                          },
+                        ],
+                      }"
+                    />
+                    <ChartComponent
+                      type="bar"
+                      :data="{
+                        labels: ['Minimum', 'Maximum'],
+                        datasets: [
+                          {
+                            label: 'Notes',
+                            data: [subject.min, subject.max],
+                            backgroundColor: ['#22c55e', '#ef4444'],
+                          },
+                          {
+                            label: 'Moyenne',
+                            data: [Number(subject.moyenne), Number(subject.moyenne)],
+                            type: 'line',
+                            borderColor: '#3b82f6',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                          },
+                        ],
+                      }"
+                      :options="{
+                        scales: {
+                          y: {
+                            beginAtZero: true,
+                            max: 20,
+                          },
+                        },
+                      }"
+                    />
+                  </div>
                 </div>
               </div>
             </ResultDropDown>
