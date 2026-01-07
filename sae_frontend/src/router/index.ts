@@ -3,7 +3,6 @@ import SurveyListAdmin from '@/components/survey/SurveyListAdmin.vue'
 import SurveyEditor from '@/components/survey/SurveyEditor.vue'
 import SurveyResult from '@/components/survey/SurveyResult.vue'
 import SurveyListStudent from '@/components/survey/SurveyListStudent.vue'
-import AnswerForm from '@/components/survey/AnswerForm.vue'
 import SurveyOrchestrator from '@/components/survey/SurveyOrchestrator.vue'
 import { useUserStore } from '@/stores/userStore.ts'
 import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
@@ -25,6 +24,25 @@ import DirectorDashboardView from '@/views/directorViews/DirectorDashboardView.v
 import DirectorStudentView from '@/views/directorViews/DirectorStudentView.vue'
 import DirectorCohortView from '@/views/directorViews/DirectorCohortView.vue'
 import DirectorSurveyView from '@/views/directorViews/DirectorSurveyView.vue'
+import StudentLayout from '@/components/layouts/StudentLayout.vue'
+import StudentDashboardView from '@/views/studentViews/studentDashboardView.vue'
+import StudentResultView from '@/views/studentViews/studentResultView.vue'
+import StudentBackgroundView from '@/views/studentViews/studentBackgroundView.vue'
+import StudentSurveyView from '@/views/studentViews/studentSurveyView.vue'
+import StudentProjectView from '@/views/studentViews/studentProjectView.vue'
+import SecretariatLayout from "@/components/layouts/SecretariatLayout.vue";
+import DashBoardSecretariat from "@/views/secretariat/DashBoardSecretariat.vue";
+import ImportDataView from "@/views/secretariat/ImportDataView.vue";
+import AbsenceManagement from "@/views/secretariat/AbsenceManagement.vue";
+import StudentFile from "@/views/secretariat/StudentFile.vue";
+import StudentFollow from "@/views/secretariat/StudentFollow.vue";
+import DashBoardAdmin from '@/views/admin/DashBoardAdmin.vue'
+import Parameters from '@/views/admin/Parameters.vue'
+import UserAccessView from '@/views/admin/UserAccessView.vue'
+import LinkMonitoring from '@/views/admin/LinkMonitoring.vue'
+import ImportDataViewAdmin from '@/views/admin/ImportDataView.vue'
+import Tickets from '@/views/admin/Tickets.vue'
+import AdminLayout from '@/components/layouts/AdminLayout.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -39,6 +57,95 @@ export const router = createRouter({
         { path: 'surveys/new', component: SurveyEditor, name: 'AdminSurveyNew' },
         { path: 'surveys/:id/edit', component: SurveyEditor, props: true, name: 'AdminSurveyEdit' },
         { path: 'surveys/results', component: SurveyResult, name: 'AdminSurveyResults' },
+      ],
+    },
+
+    {
+      path: '/secretariat',
+      component: SecretariatLayout,
+      children: [
+        { path: '', redirect: 'dashboard' },
+        {
+          path: 'dashboard',
+          component: DashBoardSecretariat,
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'student-follow',
+          component: StudentFollow,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'student-file',
+          component: StudentFile,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'absence-management',
+          component: AbsenceManagement,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'import',
+          component: ImportDataView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: false,
+            },
+          },
+        },
+      ],
+    },
+    //admin routes
+    {
+      path: '/admin',
+      component: AdminLayout,
+      children: [
+        { path: '', redirect: '/admin/dashboard' },
+        { path: 'dashboard', component: DashBoardAdmin, name: 'DashboardAdmin' },
+        { path: 'parameters', component: Parameters, name: 'Parameters' },
+        { path: 'user-access', component: UserAccessView, name: 'UserAccess' },
+        { path: 'tickets', component: Tickets, name: 'Tickets' },
+        { path: 'link-monitoring', component: LinkMonitoring, name: 'LinkMonitoring' },
+        { path: 'import-data', component: ImportDataViewAdmin, name: 'ImportDataAdmin' },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: false,
+            },
+          },
+        },
       ],
     },
 
@@ -211,14 +318,75 @@ export const router = createRouter({
       ],
     },
 
-    // Student routes for survey (temporary)
+    // Student routes
     {
       path: '/student',
-      component: SurveyOrchestrator,
+      component: StudentLayout,
       children: [
-        { path: '', redirect: '/student/surveys' },
-        { path: 'surveys', component: SurveyListStudent, name: 'StudentSurveyList' },
-        { path: 'surveys/:id/answer', component: AnswerForm, props: true, name: 'StudentAnswer' },
+        {
+          path: 'dashboard',
+          component: StudentDashboardView,
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'results',
+          component: StudentResultView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'background',
+          component: StudentBackgroundView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'surveys',
+          component: StudentSurveyView,
+          children: [
+            {
+              path: '',
+              component: SurveyListStudent,
+              meta: {
+                header: {
+                  hasSearch: true,
+                },
+              },
+            },
+          ],
+        },
+        {
+          path: 'projects',
+          component: StudentProjectView,
+          meta: {
+            header: {
+              title: 'Mes projets',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: false,
+            },
+          },
+        },
       ],
     },
 
