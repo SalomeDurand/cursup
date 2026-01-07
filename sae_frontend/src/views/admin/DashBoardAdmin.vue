@@ -23,10 +23,10 @@ const RecentIssue = [
 <template>
   <div class="grid grid-cols-4 p-2">
 
-    <QuickInfoCard title="Nombre d'utilisateur" data="4000" :icon="Person" color="blue"/>
+    <QuickInfoCard title="Nombre d'utilisateurs" data="4000" :icon="Person" color="blue"/>
     <QuickInfoCard title="Session active" data="98" :icon="Signal" color="green"/>
     <QuickInfoCard title="Nombre d’imports" data="67" :icon="Download" color="yellow"/>
-    <QuickInfoCard title="Nombre de tickets" data="4000" :icon="Tickets" color="red"/>
+    <QuickInfoCard title="Nombre de tickets" data="4 000" :icon="Tickets" color="red"/>
 
     <div
       class="col-span-2 m-2 p-5 bg-white rounded-lg shadow-md flex flex-col justify-center items-start gap-4 border border-gray-border">

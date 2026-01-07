@@ -24,7 +24,6 @@ export default {
         'orange-primary': 'rgb(var(--color-orange-primary) / <alpha-value>)',
         'orange-light': 'rgb(var(--color-orange-light) / <alpha-value>)',
         'green-light': 'rgb(var(--color-green-light) / <alpha-value>)',
-        'gray-background': 'rgb(var(--grey-background) / <alpha-value>)',
       },
     },
   },
