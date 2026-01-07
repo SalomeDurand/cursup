@@ -367,7 +367,7 @@ export const router = createRouter({
           component: StudentProjectView,
           meta: {
             header: {
-              title: 'Mes Projets',
+              title: 'Mes projets',
               hasSearch: false,
             },
           },
@@ -378,7 +378,7 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: true,
+              hasSearch: false,
             },
           },
         },
