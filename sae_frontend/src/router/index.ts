@@ -19,6 +19,11 @@ import settingsView from '@/components/settingsView.vue'
 import alumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
 import alumniExperiencesView from '@/views/alumniViews/AlumniExperiencesView.vue'
 import alumniLayout from '@/components/layouts/AlumniLayout.vue'
+import DirectorLayout from '@/components/layouts/DirectorLayout.vue'
+import DirectorDashboardView from '@/views/directorViews/DirectorDashboardView.vue'
+import DirectorStudentView from '@/views/directorViews/DirectorStudentView.vue'
+import DirectorCohortView from '@/views/directorViews/DirectorCohortView.vue'
+import DirectorSurveyView from '@/views/directorViews/DirectorSurveyView.vue'
 import StudentLayout from '@/components/layouts/StudentLayout.vue'
 import StudentDashboardView from '@/views/studentViews/studentDashboardView.vue'
 import StudentResultView from '@/views/studentViews/studentResultView.vue'
@@ -368,6 +373,62 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Mes projets',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: false,
+            },
+          },
+        },
+      ],
+    },
+
+    {
+      path: '/director',
+      component: DirectorLayout,
+      children: [
+        { path: '', redirect: 'dashboard' },
+        {
+          path: 'dashboard',
+          component: DirectorDashboardView,
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'students',
+          component: DirectorStudentView,
+          meta: {
+            header: {
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'cohorts',
+          component: DirectorCohortView,
+          meta: {
+            header: {
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'surveys',
+          component: SurveyResult,
+          meta: {
+            header: {
               hasSearch: false,
             },
           },
