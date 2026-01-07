@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import Annotation from "@/components/common/Annotation.vue";
 import {ref} from "vue";
 import ExpandMore from '~icons/material-symbols/expand-more-rounded'
 import BaseUser from '~icons/material-symbols/man'
+import Annotation from "@/components/student/Annotation.vue";
 
 const isOpen = ref(false)
 

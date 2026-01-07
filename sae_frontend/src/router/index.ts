@@ -20,6 +20,12 @@ import settingsView from '@/components/settingsView.vue'
 import alumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
 import alumniExperiencesView from '@/views/alumniViews/AlumniExperiencesView.vue'
 import alumniLayout from '@/components/layouts/AlumniLayout.vue'
+import SecretariatLayout from "@/components/layouts/SecretariatLayout.vue";
+import DashBoardSecretariat from "@/views/secretariat/DashBoardSecretariat.vue";
+import ImportDataView from "@/views/secretariat/ImportDataView.vue";
+import AbsenceManagement from "@/views/secretariat/AbsenceManagement.vue";
+import StudentFile from "@/views/secretariat/StudentFile.vue";
+import StudentFollow from "@/views/secretariat/StudentFollow.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -37,6 +43,34 @@ export const router = createRouter({
       ],
     },
 
+    {
+      path: '/secretariat',
+      component: SecretariatLayout, // C'est ici que se trouve ton code avec la Sidebar
+      children: [
+        { path: '', redirect: 'dashboard' },
+        {
+          path: 'dashboard',
+          component: DashBoardSecretariat,
+          meta: { header: { title: 'Tableau de Bord' } }
+        },
+        {
+          path: 'student-follow',
+          component: StudentFollow
+        },
+        {
+          path: 'student-file',
+          component: StudentFile
+        },
+        {
+          path: 'absence-management',
+          component: AbsenceManagement
+        },
+        {
+          path: 'import',
+          component: ImportDataView
+        },
+      ],
+    },
     //teacher routes
     {
       path: '/teacher',
