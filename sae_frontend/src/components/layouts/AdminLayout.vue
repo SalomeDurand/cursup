@@ -8,7 +8,8 @@ import Setting from '~icons/material-symbols/settings'
 import Dashboard from '~icons/material-symbols/dashboard'
 import Storage from '~icons/material-symbols/storage-rounded'
 import Link from '~icons/material-symbols/link'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 const navItems = [
   { label: 'Tableau de bord', href: '/admin/dashboard', icon: Dashboard },
@@ -25,6 +26,12 @@ const activeIndex = ref(0)
 const setActive = (index: number) => {
   activeIndex.value = index
 }
+
+const route = useRoute()
+const header = computed(() => {
+  const matched = route.matched
+  return matched[matched.length - 1]?.meta?.header
+})
 </script>
 
 <template>
@@ -44,7 +51,11 @@ const setActive = (index: number) => {
     </AppSidebar>
 
     <div class="flex-1 flex flex-col overflow-hidden">
-      <AppHeader has-search="true" />
+      <AppHeader v-if="header" :hasSearch="header.hasSearch">
+        <template #title>{{ header.title }}</template>
+        <template #description>{{ header.description }}</template>
+        <template #user_name>John Doe</template>
+      </AppHeader>
       <div class="flex-1 overflow-auto bg-gray-100">
         <router-view />
       </div>
