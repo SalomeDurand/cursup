@@ -426,7 +426,7 @@ export const router = createRouter({
         },
         {
           path: 'surveys',
-          component: DirectorSurveyView,
+          component: SurveyResult,
           meta: {
             header: {
               hasSearch: false,
