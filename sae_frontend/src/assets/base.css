@@ -13,24 +13,25 @@
   :root {
     --color-blue-primary: 37 99 235;
     --color-blue-secondary: 219 234 254;
+    --color-blue-dark: 17 24 39;
     --color-red-primary: 220 38 38;
     --color-red-secondary: 254 226 226;
-    --color-blue-dark: 17 24 39;
+    --color-yellow-primary: 202 138 4;
+    --color-yellow-secondary: 254 249 195;
+    --color-green-secondary: 220 252 231;
     --color-gray-primary-text: 107 114 128;
     --color-gray-secondary-text: 75 85 99;
     --color-white: 255 255 255;
-    --grey-background: 243 246 250;
     --color-orange-primary: 234 88 12;
     --color-orange-light: 255 237 213;
     --color-green-primary: 22 163 74;
     --color-green-light: 220 252 231;
+    --grey-background: 243 246 250;
     --color-gray-border: 204 204 204;
-    --color-yellow-primary: 202 138 4;
-    --color-yellow-secondary: 254 249 195;
   }
 
-  body {
-    font-family: 'Inter', sans-serif;
-  }
+body {
+  font-family: 'Inter', sans-serif;
+}
 
 }

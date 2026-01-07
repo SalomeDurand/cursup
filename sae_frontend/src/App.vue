@@ -1,6 +1,4 @@
-<script setup lang="ts">
-import MainView from "@/views/secretariat/MainView.vue";
-</script>
+<script setup lang="ts"></script>
 <template>
-  <MainView></MainView>
+  <router-view />
 </template>
