@@ -47,7 +47,7 @@ defineOptions({
 </script>
 
 <template>
-  <div>
+  <div  class="w-full h-full relative">
     <canvas ref="chartCanvas"></canvas>
   </div>
 </template>

@@ -20,6 +20,11 @@ import settingsView from '@/components/settingsView.vue'
 import alumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
 import alumniExperiencesView from '@/views/alumniViews/AlumniExperiencesView.vue'
 import alumniLayout from '@/components/layouts/AlumniLayout.vue'
+import DirectorLayout from '@/components/layouts/DirectorLayout.vue'
+import DirectorDashboardView from '@/views/directorViews/DirectorDashboardView.vue'
+import DirectorStudentView from '@/views/directorViews/DirectorStudentView.vue'
+import DirectorCohortView from '@/views/directorViews/DirectorCohortView.vue'
+import DirectorSurveyView from '@/views/directorViews/DirectorSurveyView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -214,6 +219,62 @@ export const router = createRouter({
         { path: '', redirect: '/student/surveys' },
         { path: 'surveys', component: SurveyListStudent, name: 'StudentSurveyList' },
         { path: 'surveys/:id/answer', component: AnswerForm, props: true, name: 'StudentAnswer' },
+      ],
+    },
+
+    {
+      path: '/director',
+      component: DirectorLayout,
+      children: [
+        { path: '', redirect: 'dashboard' },
+        {
+          path: 'dashboard',
+          component: DirectorDashboardView,
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'students',
+          component: DirectorStudentView,
+          meta: {
+            header: {
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'cohorts',
+          component: DirectorCohortView,
+          meta: {
+            header: {
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'surveys',
+          component: DirectorSurveyView,
+          meta: {
+            header: {
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: false,
+            },
+          },
+        },
       ],
     },
   ],
