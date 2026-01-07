@@ -1,0 +1,131 @@
+<script setup lang="ts">
+import { type Component } from 'vue'
+import CheckCircle from '~icons/material-symbols/check-circle'
+import Cancel from '~icons/material-symbols/cancel'
+import HourglassEmpty from '~icons/material-symbols/hourglass-empty'
+
+const ueStatusData = [
+  { label: 'S5 UE1 - Programmation', status: 'invalid' },
+  { label: 'S5 UE2 - Base de données', status: 'valid' },
+  { label: 'S5 UE1 - Réseaux', status: 'pending' }
+]
+
+const recentAnnotations = [
+  {
+    author: 'Mme. Dufour - Management S5',
+    content: 'Blabla une annotation sur un projet'
+  },
+  {
+    author: 'M. Dubois - Angular S5',
+    content: 'Blabla une annotation'
+  }
+]
+
+const recentCampaigns = [
+  {
+    title: 'Campagne balbla',
+    description: 'Blabla une campagne de bla bal blabalbla bla bla'
+  },
+  {
+    title: 'Autre Campagne',
+    description: 'Blabla une Campagne blabla'
+  }
+]
+
+const recentGrades = [
+  { note: 15, subject: 'Autre balbla' },
+  { note: 6, subject: 'Mathématiques' },
+  { note: 10, subject: 'Autre' }
+]
+
+const getStatusIcon = (status: string): Component => {
+  if (status === 'valid') return CheckCircle
+  if (status === 'invalid') return Cancel
+  return HourglassEmpty
+}
+
+const getStatusColor = (status: string): string => {
+  if (status === 'valid') return 'text-green-primary'
+  if (status === 'invalid') return 'text-red-primary'
+  return 'text-orange-primary'
+}
+
+const getNoteColor = (note: number): string => {
+  if (note < 10) return 'text-red-primary'
+  if (note === 10) return 'text-orange-primary'
+  return 'text-green-primary'
+}
+</script>
+
+<template>
+  <div class="p-6 bg-gray-light-bg min-h-screen">
+    <div class="grid grid-cols-2 gap-6">
+      
+      <div class="bg-white rounded-lg p-4">
+        <h2 class="text-base font-semibold mb-4">Statut des UE en cours</h2>
+        <div class="space-y-3">
+          <div 
+            v-for="(ue, index) in ueStatusData" 
+            :key="index"
+            class="flex items-center gap-2"
+          >
+            <component 
+              :is="getStatusIcon(ue.status)" 
+              :class="getStatusColor(ue.status)" 
+              class="w-5 h-5" 
+            />
+            <span class="text-sm text-gray-secondary-text">{{ ue.label }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg p-4">
+        <h2 class="text-base font-semibold mb-4">Annotations récentes</h2>
+        <div class="space-y-3">
+          <div 
+            v-for="(annotation, index) in recentAnnotations" 
+            :key="index"
+            class="border-l-4 border-blue-primary bg-blue-secondary p-3"
+          >
+            <p class="text-sm font-medium text-gray-secondary-text">{{ annotation.author }}</p>
+            <p class="text-sm text-gray-primary-text">{{ annotation.content }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg p-4">
+        <h2 class="text-base font-semibold mb-4">Dernières campagnes</h2>
+        <div class="space-y-3">
+          <div 
+            v-for="(campaign, index) in recentCampaigns" 
+            :key="index"
+            class="border-l-4 border-blue-primary bg-blue-secondary p-3"
+          >
+            <p class="text-sm font-medium text-gray-secondary-text">{{ campaign.title }}</p>
+            <p class="text-sm text-gray-primary-text">{{ campaign.description }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg p-4">
+        <h2 class="text-base font-semibold mb-4">Dernières notes</h2>
+        <div class="space-y-3">
+          <div 
+            v-for="(grade, index) in recentGrades" 
+            :key="index"
+            class="flex items-center gap-4"
+          >
+            <span class="text-base font-semibold" :class="getNoteColor(grade.note)">
+              {{ grade.note.toString().padStart(2, '0') }}/20
+            </span>
+            <span class="text-sm text-gray-secondary-text">{{ grade.subject }}</span>
+          </div>
+        </div>
+        <a href="results" class="inline-block mt-4 text-sm text-blue-primary hover:underline">
+          Voir toutes les notes ↗
+        </a>
+      </div>
+
+    </div>
+  </div>
+</template>

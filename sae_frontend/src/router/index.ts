@@ -3,7 +3,6 @@ import SurveyListAdmin from '@/components/survey/SurveyListAdmin.vue'
 import SurveyEditor from '@/components/survey/SurveyEditor.vue'
 import SurveyResult from '@/components/survey/SurveyResult.vue'
 import SurveyListStudent from '@/components/survey/SurveyListStudent.vue'
-import AnswerForm from '@/components/survey/AnswerForm.vue'
 import SurveyOrchestrator from '@/components/survey/SurveyOrchestrator.vue'
 import { useUserStore } from '@/stores/userStore.ts'
 import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
@@ -20,6 +19,12 @@ import settingsView from '@/components/settingsView.vue'
 import alumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
 import alumniExperiencesView from '@/views/alumniViews/AlumniExperiencesView.vue'
 import alumniLayout from '@/components/layouts/AlumniLayout.vue'
+import StudentLayout from '@/components/layouts/StudentLayout.vue'
+import StudentDashboardView from '@/views/studentViews/studentDashboardView.vue'
+import StudentResultView from '@/views/studentViews/studentResultView.vue'
+import StudentBackgroundView from '@/views/studentViews/studentBackgroundView.vue'
+import StudentSurveyView from '@/views/studentViews/studentSurveyView.vue'
+import StudentProjectView from '@/views/studentViews/studentProjectView.vue'
 import SecretariatLayout from "@/components/layouts/SecretariatLayout.vue";
 import DashBoardSecretariat from "@/views/secretariat/DashBoardSecretariat.vue";
 import ImportDataView from "@/views/secretariat/ImportDataView.vue";
@@ -308,14 +313,75 @@ export const router = createRouter({
       ],
     },
 
-    // Student routes for survey (temporary)
+    // Student routes
     {
       path: '/student',
-      component: SurveyOrchestrator,
+      component: StudentLayout,
       children: [
-        { path: '', redirect: '/student/surveys' },
-        { path: 'surveys', component: SurveyListStudent, name: 'StudentSurveyList' },
-        { path: 'surveys/:id/answer', component: AnswerForm, props: true, name: 'StudentAnswer' },
+        {
+          path: 'dashboard',
+          component: StudentDashboardView,
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'results',
+          component: StudentResultView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'background',
+          component: StudentBackgroundView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'surveys',
+          component: StudentSurveyView,
+          children: [
+            {
+              path: '',
+              component: SurveyListStudent,
+              meta: {
+                header: {
+                  hasSearch: true,
+                },
+              },
+            },
+          ],
+        },
+        {
+          path: 'projects',
+          component: StudentProjectView,
+          meta: {
+            header: {
+              title: 'Mes projets',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: false,
+            },
+          },
+        },
       ],
     },
   ],
