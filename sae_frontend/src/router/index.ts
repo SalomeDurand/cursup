@@ -52,29 +52,65 @@ export const router = createRouter({
 
     {
       path: '/secretariat',
-      component: SecretariatLayout, // C'est ici que se trouve ton code avec la Sidebar
+      component: SecretariatLayout,
       children: [
         { path: '', redirect: 'dashboard' },
         {
           path: 'dashboard',
           component: DashBoardSecretariat,
-          meta: { header: { title: 'Tableau de Bord' } }
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
         },
         {
           path: 'student-follow',
-          component: StudentFollow
+          component: StudentFollow,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
         },
         {
           path: 'student-file',
-          component: StudentFile
+          component: StudentFile,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
         },
         {
           path: 'absence-management',
-          component: AbsenceManagement
+          component: AbsenceManagement,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
         },
         {
           path: 'import',
-          component: ImportDataView
+          component: ImportDataView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: false,
+            },
+          },
         },
       ],
     },

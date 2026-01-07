@@ -48,8 +48,7 @@ const saveEdit = () => {
 </script>
 
 <template>
-  <div class="flex flex-row gap-8 p-4 min-h-screen items-start bg-white">
-
+  <div class="flex gap-4 h-screen">
       <SutdentPanelComponent>
         <template v-slot:title>
           <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Mes étudiants</h2>
@@ -69,7 +68,7 @@ const saveEdit = () => {
         </template>
       </SutdentPanelComponent>
 
-    <div class="flex-1 flex flex-col gap-8 max-w-[1200px]">
+    <div class="flex-1 flex flex-col gap-4 max-w-[1200px] m-2">
 
       <div class="relative p-6 bg-white rounded-lg shadow-sm border border-gray-border">
         <div class="flex justify-between items-center border-b pb-3 mb-6">
