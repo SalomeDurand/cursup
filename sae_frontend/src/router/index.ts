@@ -20,6 +20,12 @@ import settingsView from '@/components/settingsView.vue'
 import alumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
 import alumniExperiencesView from '@/views/alumniViews/AlumniExperiencesView.vue'
 import alumniLayout from '@/components/layouts/AlumniLayout.vue'
+import SecretariatLayout from "@/components/layouts/SecretariatLayout.vue";
+import DashBoardSecretariat from "@/views/secretariat/DashBoardSecretariat.vue";
+import ImportDataView from "@/views/secretariat/ImportDataView.vue";
+import AbsenceManagement from "@/views/secretariat/AbsenceManagement.vue";
+import StudentFile from "@/views/secretariat/StudentFile.vue";
+import StudentFollow from "@/views/secretariat/StudentFollow.vue";
 import DashBoardAdmin from '@/views/admin/DashBoardAdmin.vue'
 import Parameters from '@/views/admin/Parameters.vue'
 import UserAccessView from '@/views/admin/UserAccessView.vue'
@@ -44,6 +50,70 @@ export const router = createRouter({
       ],
     },
 
+    {
+      path: '/secretariat',
+      component: SecretariatLayout,
+      children: [
+        { path: '', redirect: 'dashboard' },
+        {
+          path: 'dashboard',
+          component: DashBoardSecretariat,
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'student-follow',
+          component: StudentFollow,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'student-file',
+          component: StudentFile,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'absence-management',
+          component: AbsenceManagement,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'import',
+          component: ImportDataView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'settings',
+          component: settingsView,
+          meta: {
+            header: {
+              title: 'Paramètres',
+              hasSearch: false,
+            },
+          },
+        },
+      ],
+    },
     //admin routes
     {
       path: '/admin',
