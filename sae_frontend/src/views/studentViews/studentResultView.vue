@@ -8,7 +8,7 @@ import resultDropDown from '@/components/resultDropDown.vue';
 import CheckCircle from '~icons/material-symbols/check-circle'
 import Cancel from '~icons/material-symbols/cancel'
 import HourglassEmpty from '~icons/material-symbols/hourglass-empty'
-import Annotation from '@/components/student/Annotation.vue';
+import AnnotationComponent from '@/components/student/AnnotationComponent.vue';
 
 const tabNavItems = [
   { label: 'Notes'},
@@ -26,24 +26,24 @@ const ueData = [
     ueLabel: 'UE1 - Programmation',
     ueStatus: 'valid',
     subjects: [
-      { 
-        label: 'Mathématiques', 
-        note: 15, 
+      {
+        label: 'Mathématiques',
+        note: 15,
         evaluations: [
           { label: 'Évaluation n°1', note: 20 },
           { label: 'Évaluation n°2', note: 10 }
         ]
       },
-      { 
-        label: 'Autre', 
-        note: 10, 
+      {
+        label: 'Autre',
+        note: 10,
         evaluations: [
           { label: 'Évaluation n°2', note: 10 }
         ]
       },
-      { 
-        label: 'Autre', 
-        note: 6, 
+      {
+        label: 'Autre',
+        note: 6,
         evaluations: [{ label: 'Évaluation n°2', note: 6 }]
       }
     ]
@@ -52,16 +52,16 @@ const ueData = [
     ueLabel: 'UE2 - Programmation',
     ueStatus: 'invalid',
     subjects: [
-      { 
-        label: 'Autre', 
-        note: 10, 
+      {
+        label: 'Autre',
+        note: 10,
         evaluations: [
           { label: 'Évaluation n°2', note: 10 }
         ]
       },
-      { 
-        label: 'Autre', 
-        note: 6, 
+      {
+        label: 'Autre',
+        note: 6,
         evaluations: [
           { label: 'Évaluation n°2', note: 6 }
         ]
@@ -72,23 +72,23 @@ const ueData = [
     ueLabel: 'UE3 - Programmation',
     ueStatus: 'pending',
     subjects: [
-      { 
-        label: 'Autre', 
-        note: 15, 
+      {
+        label: 'Autre',
+        note: 15,
         evaluations: [
           { label: 'Évaluation n°2', note: 15 }
         ]
       },
-      { 
-        label: 'Autre', 
-        note: 6, 
+      {
+        label: 'Autre',
+        note: 6,
         evaluations: [
           { label: 'Évaluation n°2', note: 6 }
         ]
       },
-      { 
-        label: 'Autre', 
-        note: 15, 
+      {
+        label: 'Autre',
+        note: 15,
         evaluations: [
           { label: 'Évaluation n°2', note: 15 }
         ]
@@ -153,31 +153,31 @@ const setActive = (index: number) => {
     <slot name="mainElement">
         <div v-show="activeIndex === 0" class="p-4 space-y-6 bg-white rounded-md mx-4 mb-4">
         <h2 class="text-lg font-semibold">Notes</h2>
-        
+
         <div v-for="(ue, ueIndex) in ueData" :key="ueIndex" class="space-y-2">
             <h3 class="text-sm font-medium text-gray-secondary-text flex items-center gap-2">
             {{ ue.ueLabel }}
             <component :is="getStatusIcon(ue.ueStatus)" :class="getStatusColor(ue.ueStatus)" class="w-5 h-5" />
             </h3>
-            
-            <resultDropDown 
-            v-for="(subject, index) in ue.subjects" 
+
+            <resultDropDown
+            v-for="(subject, index) in ue.subjects"
             :key="index"
-            :label="subject.label" 
+            :label="subject.label"
             :note="subject.note"
             >
-            <gradeCardComponent 
-                v-for="(evaluation, evalIndex) in subject.evaluations" 
+            <gradeCardComponent
+                v-for="(evaluation, evalIndex) in subject.evaluations"
                 :key="evalIndex"
-                :label="evaluation.label" 
-                :note="evaluation.note" 
+                :label="evaluation.label"
+                :note="evaluation.note"
             />
             </resultDropDown>
         </div>
         </div>
         <div v-show="activeIndex === 1" class="p-4 space-y-6 bg-white rounded-md mx-4 mb-4">
         <h2 class="text-lg font-semibold">Annotations</h2>
-        <Annotation 
+        <AnnotationComponent
           v-for="(annotation, index) in annotationsData"
           :key="index"
           :type="annotation.type"

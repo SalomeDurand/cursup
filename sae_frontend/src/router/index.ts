@@ -23,7 +23,6 @@ import DirectorLayout from '@/components/layouts/DirectorLayout.vue'
 import DirectorDashboardView from '@/views/directorViews/DirectorDashboardView.vue'
 import DirectorStudentView from '@/views/directorViews/DirectorStudentView.vue'
 import DirectorCohortView from '@/views/directorViews/DirectorCohortView.vue'
-import DirectorSurveyView from '@/views/directorViews/DirectorSurveyView.vue'
 import StudentLayout from '@/components/layouts/StudentLayout.vue'
 import StudentDashboardView from '@/views/studentViews/studentDashboardView.vue'
 import StudentResultView from '@/views/studentViews/studentResultView.vue'
@@ -37,7 +36,7 @@ import AbsenceManagement from "@/views/secretariat/AbsenceManagement.vue";
 import StudentFile from "@/views/secretariat/StudentFile.vue";
 import StudentFollow from "@/views/secretariat/StudentFollow.vue";
 import DashBoardAdmin from '@/views/admin/DashBoardAdmin.vue'
-import Parameters from '@/views/admin/Parameters.vue'
+import ParametersView from '@/views/admin/ParametersView.vue'
 import UserAccessView from '@/views/admin/UserAccessView.vue'
 import LinkMonitoring from '@/views/admin/LinkMonitoring.vue'
 import ImportDataViewAdmin from '@/views/admin/ImportDataView.vue'
@@ -131,7 +130,7 @@ export const router = createRouter({
       children: [
         { path: '', redirect: '/admin/dashboard' },
         { path: 'dashboard', component: DashBoardAdmin, name: 'DashboardAdmin' },
-        { path: 'parameters', component: Parameters, name: 'Parameters' },
+        { path: 'parameters', component: ParametersView, name: 'Parameters' },
         { path: 'user-access', component: UserAccessView, name: 'UserAccess' },
         { path: 'tickets', component: Tickets, name: 'Tickets' },
         { path: 'link-monitoring', component: LinkMonitoring, name: 'LinkMonitoring' },
