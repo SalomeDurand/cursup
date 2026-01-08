@@ -40,7 +40,7 @@ import ParametersView from '@/views/admin/ParametersView.vue'
 import UserAccessView from '@/views/admin/UserAccessView.vue'
 import LinkMonitoring from '@/views/admin/LinkMonitoring.vue'
 import ImportDataViewAdmin from '@/views/admin/ImportDataView.vue'
-import Tickets from '@/views/admin/Tickets.vue'
+import TicketsView from '@/views/admin/TicketsView.vue'
 import AdminLayout from '@/components/layouts/AdminLayout.vue'
 
 export const router = createRouter({
@@ -132,7 +132,7 @@ export const router = createRouter({
         { path: 'dashboard', component: DashBoardAdmin, name: 'DashboardAdmin' },
         { path: 'parameters', component: ParametersView, name: 'Parameters' },
         { path: 'user-access', component: UserAccessView, name: 'UserAccess' },
-        { path: 'tickets', component: Tickets, name: 'Tickets' },
+        { path: 'tickets', component: TicketsView, name: 'Tickets' },
         { path: 'link-monitoring', component: LinkMonitoring, name: 'LinkMonitoring' },
         { path: 'import-data', component: ImportDataViewAdmin, name: 'ImportDataAdmin' },
         {

@@ -95,7 +95,7 @@ type StudentData = {
   id: number
   parcours: ParcoursSection[]
   projets: Projet[]
-  annotations: AnnotationComponent[]
+  annotations: Annotation[]
   ueData: UE[]
 }
 
