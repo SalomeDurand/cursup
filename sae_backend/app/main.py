@@ -18,23 +18,26 @@ FAKE_USERS_DB = {
         last_name="Dupont",
         first_name="Jean",
         email="jean.dupont@test.com",
-        password="$2b$12$6uQkI6Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2",  # Hachage de "pass123"
-        roles=["user", "admin"]
+        password=(
+            "$2b$12$6uQkI6Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X"
+            "5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2"
+        ),  # Hachage de "pass123"
+        roles=["user", "admin"],
     )
 }
 
 
-def get_user_by_number(user_number: str) :
+def get_user_by_number(user_number: str):
     """Simule la récupération d'un utilisateur depuis la base de données."""
     return FAKE_USERS_DB.get(user_number)
-
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
 def authenticate_user(user_number: str, password: str):
-    """Vérifie les identifiants utilisateur en utilisant le user_number (str)."""
+    """Vérifie les identifiants utilisateur en utilisant
+    le user_number (str)."""
     user = get_user_by_user_number(user_number)
     if user and verify_password(password, user.password):
         return user
@@ -42,6 +45,7 @@ def authenticate_user(user_number: str, password: str):
 
 
 # --- Dans main.py ---
+
 
 def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
     """Décode et valide le token pour obtenir l'utilisateur actuel (via ID)."""
@@ -63,7 +67,7 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
     except ValueError:
         raise credentials_exception
 
-    user = get_user_by_number("p2301778")
+    user = get_user_by_number(user_id)
     if user is None:
         raise credentials_exception
     return user
@@ -79,6 +83,7 @@ def get_user_by_user_number(number: str):
 
 # --- Dans main.py ---
 
+
 @app.post("/token", response_model=Token)
 async def login_for_access_token(form_data: UserLogin):
     """Route pour échanger le user_number/mot de passe contre un JWT."""
@@ -90,13 +95,11 @@ async def login_for_access_token(form_data: UserLogin):
             detail="Identifiants incorrects",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    access_token = create_access_token(
-        data={"sub": user.email, "roles": user.roles}
-    )
+    access_token = create_access_token(data={"sub": user.email, "roles": user.roles})
     return {"access_token": access_token, "token_type": "bearer"}
 
 
-## 🔒 Route Protégée
+# Route Protégée
 @app.get("/users/me")
 async def read_users_me(current_user: User = Depends(get_current_user)):
     """Route protégée qui retourne l'utilisateur actuellement connecté."""
@@ -106,20 +109,23 @@ async def read_users_me(current_user: User = Depends(get_current_user)):
         "email": current_user.email,
         "first_name": current_user.first_name,
         "roles": current_user.roles,
-        "message": "Ceci est une route protégée par JWT!"
+        "message": "Ceci est une route protégée par JWT!",
     }
-
 
 
 def check_admin_role(current_user: User = Depends(get_current_user)):
     if "admin" not in current_user.roles:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Accès refusé. Nécessite le rôle 'admin'."
+            detail="Accès refusé. Nécessite le rôle 'admin'.",
         )
     return current_user
 
 
 @app.get("/admin/status")
 async def get_admin_status(user: User = Depends(check_admin_role)):
-    return {"status": "OK", "user_email": user.email, "message": "Accès administrateur accordé."}
+    return {
+        "status": "OK",
+        "user_email": user.email,
+        "message": "Accès administrateur accordé.",
+    }
