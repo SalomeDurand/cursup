@@ -14,8 +14,8 @@ interface Header {
   sortable?: boolean;
 }
 
-interface Item {
-  id: number;
+export interface Item {
+  id: string;
   objet: string;
   demandeur: string;
   status: 'Résolu' | 'Avertissement' | 'En attente' | 'En cours';
@@ -66,7 +66,7 @@ const getStatusConfig = (status: Item['status']) => {
   }
 };
 
-const toggleDetails = (id: number) => {
+const toggleDetails = (id: string) => {
   const item = localData.value.find(i => i.id === id);
   if (item) {
     item.detailVisible = !item.detailVisible;

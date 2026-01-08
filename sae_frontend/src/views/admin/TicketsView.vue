@@ -6,8 +6,9 @@ import Tickets from '~icons/material-symbols/sticky-note-2-rounded';
 import Check from '~icons/material-symbols/check-rounded'
 import Warning from '~icons/material-symbols/warning'
 import QuickInfoCard from "@/components/QuickInfoCard.vue";
+import type { Item } from '@/components/admin/TicketTable.vue';
 
-const initialData = ref([
+const initialData = ref<Item[]>([
   {
     id: '00001',
     objet: 'vjjfvkdf',
@@ -15,8 +16,6 @@ const initialData = ref([
     status: 'Résolu',
     priorite: 'Faible',
     assigne: 'Dupont',
-    description: null,
-    groupeMatiere: null,
     detailVisible: false
   },
   {
