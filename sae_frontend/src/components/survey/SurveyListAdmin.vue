@@ -17,8 +17,10 @@ function handleEdit(survey: Survey) {
   emit('edit', survey)
 }
 
-function handleDelete(id: number) {
-  emit('delete', id)
+function handleDelete(id?: number) {
+  if (id !== undefined) {
+    emit('delete', id)
+  }
 }
 </script>
 

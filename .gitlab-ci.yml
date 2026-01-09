@@ -1,0 +1,63 @@
+stages:
+  - lint
+  - test
+  - build
+
+backend_lint:
+  stage: lint
+  image: python:3.11
+  before_script:
+    - python -m pip install --upgrade pip
+    - pip install -r sae_backend/requirements-dev.txt
+  script:
+    - black --check sae_backend
+    - flake8 sae_backend
+    - isort --check-only sae_backend
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*)$/
+
+backend_test:
+  stage: test
+  image: python:3.11
+  services:
+    - name: mariadb:10.11
+      alias: db
+  variables:
+    MARIADB_DATABASE: sae_test
+    MARIADB_USER: user_sae
+    MARIADB_PASSWORD: user_password
+    MARIADB_ROOT_PASSWORD: root_password
+    DATABASE_URL: mysql+pymysql://user_sae:user_password@db:3306/sae_test?charset=utf8mb4&ssl_disabled=true
+  before_script:
+    - apt-get update && apt-get install -y mariadb-client
+    - python -m pip install --upgrade pip
+    - pip install -r sae_backend/requirements-dev.txt
+  script:
+    - echo "Waiting for MariaDB..."
+    - for i in {1..30}; do mysqladmin ping -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --protocol=tcp --skip-ssl && break || sleep 2; done
+    - pytest sae_backend/tests
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*)$/
+  retry: 2
+
+frontend:
+  stage: build
+  image: node:20
+  cache:
+    key: frontend-${CI_COMMIT_REF_SLUG}
+    paths:
+      - sae_frontend/node_modules/
+  before_script:
+    - cd sae_frontend
+    - npm ci
+  script:
+    - npm run lint
+    - npm run test
+    - npm run build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*)$/
+  needs:
+    - backend_test

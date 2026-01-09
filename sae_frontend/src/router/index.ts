@@ -36,11 +36,11 @@ import AbsenceManagement from '@/views/secretariat/AbsenceManagement.vue'
 import StudentFile from '@/views/secretariat/StudentFile.vue'
 import StudentFollow from '@/views/secretariat/StudentFollow.vue'
 import DashBoardAdmin from '@/views/admin/DashBoardAdmin.vue'
-import Parameters from '@/views/admin/Parameters.vue'
+import ParametersView from '@/views/admin/ParametersView.vue'
 import UserAccessView from '@/views/admin/UserAccessView.vue'
 import LinkMonitoring from '@/views/admin/LinkMonitoring.vue'
 import ImportDataViewAdmin from '@/views/admin/ImportDataView.vue'
-import Tickets from '@/views/admin/Tickets.vue'
+import TicketsView from '@/views/admin/TicketsView.vue'
 import AdminLayout from '@/components/layouts/AdminLayout.vue'
 
 export const router = createRouter({
@@ -130,6 +130,12 @@ export const router = createRouter({
       component: AdminLayout,
       children: [
         { path: '', redirect: '/admin/dashboard' },
+        { path: 'dashboard', component: DashBoardAdmin, name: 'DashboardAdmin' },
+        { path: 'parameters', component: ParametersView, name: 'Parameters' },
+        { path: 'user-access', component: UserAccessView, name: 'UserAccess' },
+        { path: 'tickets', component: TicketsView, name: 'Tickets' },
+        { path: 'link-monitoring', component: LinkMonitoring, name: 'LinkMonitoring' },
+        { path: 'import-data', component: ImportDataViewAdmin, name: 'ImportDataAdmin' },
         {
           path: 'dashboard',
           component: DashBoardAdmin,
@@ -142,7 +148,7 @@ export const router = createRouter({
             },
           },
         },
-        { path: 'parameters', component: Parameters, name: 'Parameters',
+        { path: 'parameters', component: ParametersView, name: 'Parameters',
           meta: {
             header: {
               title: 'Paramètres de l\'application',
@@ -158,7 +164,7 @@ export const router = createRouter({
             },
           },
         },
-        { path: 'tickets', component: Tickets, name: 'Tickets',
+        { path: 'tickets', component: TicketsView, name: 'Tickets',
           meta: {
             header: {
               title: 'Tickets',
