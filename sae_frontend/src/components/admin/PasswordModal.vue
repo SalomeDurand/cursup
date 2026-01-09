@@ -1,33 +1,70 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import ModalComponent from '@/components/common/ModalComponent.vue'
 import Key from '~icons/material-symbols/key-vertical-outline'
 
+export interface PasswordConfig {
+  length: number
+  uppercase: boolean
+  lowercase: boolean
+  numbers: boolean
+  specialChars: boolean
+}
+
+interface Props {
+  initialConfig?: PasswordConfig
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  initialConfig: () => ({
+    length: 12,
+    uppercase: true,
+    lowercase: true,
+    numbers: true,
+    specialChars: true
+  })
+})
+
 const emit = defineEmits<{
-  (e: 'close', value: boolean): void
+  close: []
+  confirm: [config: PasswordConfig]
 }>()
 
 const isOpen = ref(true)
 
-function closeModal() {
-  isOpen.value = false
-  emit('close', false)
-}
+const passConfig = ref<PasswordConfig>({ ...props.initialConfig })
 
-const passConfig = ref({
-  length: 12,
-  uppercase: true,
-  lowercase: true,
-  numbers: true,
-  specialChars: true
+const isConfigValid = computed(() => {
+  return passConfig.value.uppercase ||
+    passConfig.value.lowercase ||
+    passConfig.value.numbers ||
+    passConfig.value.specialChars
 })
 
+function closeModal() {
+  isOpen.value = false
+  emit('close')
+}
+
+function confirmConfig() {
+  if (!isConfigValid.value) return
+
+  emit('confirm', { ...passConfig.value })
+  closeModal()
+}
+
 const passOpt = [
-  { id: 'uppercase', label: 'Lettres majuscules', sub: 'A-Z' },
-  { id: 'lowercase', label: 'Lettres minuscules', sub: 'a-z' },
-  { id: 'numbers', label: 'Chiffres', sub: '0-9' },
-  { id: 'specialChars', label: 'Caractères spéciaux', sub: '!@#$%^&*' }
-] as const
+  { id: 'uppercase' as const, label: 'Lettres majuscules', sub: 'A-Z' },
+  { id: 'lowercase' as const, label: 'Lettres minuscules', sub: 'a-z' },
+  { id: 'numbers' as const, label: 'Chiffres', sub: '0-9' },
+  { id: 'specialChars' as const, label: 'Caractères spéciaux', sub: '!@#$%^&*' }
+]
+
+defineExpose({
+  passConfig,
+  isConfigValid,
+  isOpen
+})
 </script>
 
 <template>
@@ -36,7 +73,6 @@ const passOpt = [
     size="md"
     @close="closeModal"
   >
-    <!-- HEADER -->
     <template #header>
       <div class="flex items-center gap-3">
         <Key class="w-6 h-6"/>
@@ -44,17 +80,17 @@ const passOpt = [
       </div>
     </template>
 
-    <!-- BODY -->
     <div class="mb-10">
-      <p class="text-sm font-bold mb-6">Nombre de caractère</p>
+      <p class="text-sm font-bold mb-6">Nombre de caractères</p>
 
       <div class="flex items-center gap-4">
         <input
           type="range"
-          v-model="passConfig.length"
+          v-model.number="passConfig.length"
           min="8"
           max="50"
           class="flex-grow h-1.5 bg-gray-200 rounded-xl appearance-none cursor-pointer"
+          aria-label="Longueur du mot de passe"
         />
         <span class="px-4 py-1 border border-gray-border rounded-xl text-sm font-bold bg-white">
           {{ passConfig.length }}
@@ -68,7 +104,7 @@ const passOpt = [
     </div>
 
     <div class="space-y-4">
-      <p class="text-sm font-bold mb-2">Types de caractère</p>
+      <p class="text-sm font-bold mb-2">Types de caractères</p>
 
       <div
         v-for="opt in passOpt"
@@ -85,6 +121,7 @@ const passOpt = [
             type="checkbox"
             v-model="passConfig[opt.id]"
             class="sr-only peer"
+            :aria-label="opt.label"
           />
           <div
             class="w-11 h-6 rounded-full bg-gray-300 peer-checked:bg-blue-primary
@@ -93,17 +130,24 @@ const passOpt = [
           />
         </label>
       </div>
+
+      <p
+        v-if="!isConfigValid"
+        class="text-sm text-red-500 mt-2"
+      >
+        Veuillez sélectionner au moins un type de caractère
+      </p>
     </div>
 
-    <!-- FOOTER -->
     <template #footer>
       <button
-        @click="closeModal"
-        class="bg-blue-primary text-white px-16 py-3 rounded-xl hover:bg-blue-700"
+        @click="confirmConfig"
+        :disabled="!isConfigValid"
+        class="bg-blue-primary text-white px-16 py-3 rounded-xl hover:bg-blue-700
+               transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed disabled:hover:bg-gray-300"
       >
-        Mise à jour
+        Mettre à jour
       </button>
     </template>
   </ModalComponent>
 </template>
-
