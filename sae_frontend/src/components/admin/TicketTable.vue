@@ -72,6 +72,11 @@ const toggleDetails = (id: string) => {
     item.detailVisible = !item.detailVisible;
   }
 };
+
+defineExpose({
+  localData,
+  toggleDetails
+});
 </script>
 
 <template>
