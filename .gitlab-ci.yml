@@ -1,30 +1,47 @@
 stages:
-  - backend
-  - frontend
+  - lint
+  - test
+  - build
 
-# ================= BACKEND =================
-backend:
-  stage: backend
+backend_lint:
+  stage: lint
   image: python:3.11
   before_script:
     - python -m pip install --upgrade pip
-    - pip install -r sae_backend/requirements.txt
-    - pip install pytest flake8 black
+    - pip install -r sae_backend/requirements-dev.txt
   script:
-    # Lint + format check
-    - black --check sae_backend/
-    - flake8 sae_backend/
-    # Tests FastAPI
-    - pytest sae_backend/tests
-  only:
-    - main
-    - dev
-    - feature/add_CI
-    - merge_requests
+    - black --check sae_backend
+    - flake8 sae_backend
+    - isort --check-only sae_backend
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*)$/
 
-# ================= FRONTEND =================
+backend_test:
+  stage: test
+  image: python:3.11
+  services:
+    - name: mariadb:10.11
+      alias: db
+  variables:
+    MARIADB_DATABASE: sae_test
+    MARIADB_USER: user_sae
+    MARIADB_PASSWORD: user_password
+    MARIADB_ROOT_PASSWORD: root_password
+    DATABASE_URL: mysql+pymysql://user_sae:user_password@db:3306/sae_test
+  before_script:
+    - python -m pip install --upgrade pip
+    - pip install -r sae_backend/requirements-dev.txt
+  script:
+    - until mysql -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" -e "SELECT 1"; do sleep 2; done
+    - pytest sae_backend/tests
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*)$/
+  retry: 2
+
 frontend:
-  stage: frontend
+  stage: build
   image: node:20
   cache:
     key: frontend-${CI_COMMIT_REF_SLUG}
@@ -34,13 +51,11 @@ frontend:
     - cd sae_frontend
     - npm ci
   script:
-    - npm run lint       # eslint
-    - npm run test       # vitest/jest
-    - npm run build      # build production
-  only:
-    - main
-    - dev
-    - feature/add_CI
-    - merge_requests
+    - npm run lint
+    - npm run test
+    - npm run build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*)$/
   needs:
-    - backend
+    - backend_test

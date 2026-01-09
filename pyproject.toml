@@ -4,6 +4,7 @@ target-version = ['py311']
 include = '\.pyi?$'        
 exclude = '''
 /(
+  venv
     \.git
   | \.hg
   | \.mypy_cache

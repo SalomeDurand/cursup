@@ -1,12 +1,11 @@
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
-from ...core.security import SECRET_KEY, ALGORITHM, verify_password
+
+from ...core.security import ALGORITHM, SECRET_KEY, create_access_token, verify_password
 from ...models.token import Token
 from ...models.user import User
 from ...models.user_login import UserLogin
-from ...core.security import create_access_token
-
 
 app = FastAPI()
 
