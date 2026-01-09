@@ -34,6 +34,12 @@ const activeIndex = defineModel<number>('activeIndex', {
 const setActive = (index: number) => {
   activeIndex.value = index
 }
+
+defineExpose({
+  tabs,
+  tabIndexMap,
+  setActive
+})
 </script>
 <template>
   <div class="flex h-screen">
