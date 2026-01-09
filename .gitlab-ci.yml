@@ -34,7 +34,8 @@ backend_test:
     - python -m pip install --upgrade pip
     - pip install -r sae_backend/requirements-dev.txt
   script:
-    - until mysqladmin ping -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --protocol=tcp >/dev/null 2>&1; do sleep 2; done
+    - echo "Waiting for MariaDB..."
+    - for i in {1..30}; do mysqladmin ping -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --protocol=tcp && break || sleep 2; done
     - pytest sae_backend/tests
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
