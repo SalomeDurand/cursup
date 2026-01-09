@@ -28,14 +28,14 @@ backend_test:
     MARIADB_USER: user_sae
     MARIADB_PASSWORD: user_password
     MARIADB_ROOT_PASSWORD: root_password
-    DATABASE_URL: mysql+pymysql://user_sae:user_password@db:3306/sae_test
+    DATABASE_URL: mysql+pymysql://user_sae:user_password@db:3306/sae_test?charset=utf8mb4&ssl_disabled=true
   before_script:
     - apt-get update && apt-get install -y mariadb-client
     - python -m pip install --upgrade pip
     - pip install -r sae_backend/requirements-dev.txt
   script:
     - echo "Waiting for MariaDB..."
-    - for i in {1..30}; do mysqladmin ping -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --protocol=tcp && break || sleep 2; done
+    - for i in {1..30}; do mysqladmin ping -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --protocol=tcp --skip-ssl && break || sleep 2; done
     - pytest sae_backend/tests
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
