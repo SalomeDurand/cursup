@@ -2,7 +2,7 @@
 import {ref} from "vue";
 import ExpandMore from '~icons/material-symbols/expand-more-rounded'
 import BaseUser from '~icons/material-symbols/man'
-import Annotation from "@/components/student/Annotation.vue";
+import AnnotationComponent from "@/components/student/AnnotationComponent.vue";
 
 const isOpen = ref(false)
 
@@ -117,7 +117,7 @@ const data = ref({
         </div>
 
         <div class="space-y-3">
-          <Annotation
+          <AnnotationComponent
             v-for="(note, index) in data.annotations"
             :key="index"
             :type="note.type"

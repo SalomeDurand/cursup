@@ -7,4 +7,3 @@ class Question:
     id: Optional[int]
     question_type: str
     question_content: str
-

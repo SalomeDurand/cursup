@@ -4,7 +4,7 @@ import { type Component, computed, ref } from 'vue'
 import SutdentPanelComponent from '@/components/student/sutdentPanelComponent.vue'
 import TabNav from '@/components/common/TabNav.vue'
 import ResultsLayout from '@/components/layouts/ResultLayout.vue'
-import Annotation from '@/components/student/Annotation.vue'
+import AnnotationComponent from '@/components/student/AnnotationComponent.vue'
 import ResultDropDown from '@/components/resultDropDown.vue'
 import GradeCardComponent from '@/components/student/gradeCardComponent.vue'
 import CheckCircle from '~icons/material-symbols/check-circle'
@@ -374,7 +374,7 @@ const projectsByLevel = computed(() => {
         <template #tab-annotations>
           <h2 class="text-lg font-semibold mb-4">Annotations</h2>
           <div v-for="(annotation, index) in selectedStudentData.annotations" :key="index">
-            <Annotation
+            <AnnotationComponent
               :label="annotation.content"
               :type="annotation.type"
               :author="annotation.author"

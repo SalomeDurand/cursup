@@ -1,6 +1,8 @@
-import mariadb
 import os
+
+import mariadb
 from dotenv import load_dotenv
+
 load_dotenv()
 
 try:

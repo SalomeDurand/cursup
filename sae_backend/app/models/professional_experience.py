@@ -1,6 +1,7 @@
 from dataclasses import dataclass
-from typing import Optional
 from datetime import date
+from typing import Optional
+
 
 @dataclass
 class ProfessionalExperience:

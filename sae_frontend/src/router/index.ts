@@ -23,25 +23,24 @@ import DirectorLayout from '@/components/layouts/DirectorLayout.vue'
 import DirectorDashboardView from '@/views/directorViews/DirectorDashboardView.vue'
 import DirectorStudentView from '@/views/directorViews/DirectorStudentView.vue'
 import DirectorCohortView from '@/views/directorViews/DirectorCohortView.vue'
-import DirectorSurveyView from '@/views/directorViews/DirectorSurveyView.vue'
 import StudentLayout from '@/components/layouts/StudentLayout.vue'
 import StudentDashboardView from '@/views/studentViews/studentDashboardView.vue'
 import StudentResultView from '@/views/studentViews/studentResultView.vue'
 import StudentBackgroundView from '@/views/studentViews/studentBackgroundView.vue'
 import StudentSurveyView from '@/views/studentViews/studentSurveyView.vue'
 import StudentProjectView from '@/views/studentViews/studentProjectView.vue'
-import SecretariatLayout from "@/components/layouts/SecretariatLayout.vue";
-import DashBoardSecretariat from "@/views/secretariat/DashBoardSecretariat.vue";
-import ImportDataView from "@/views/secretariat/ImportDataView.vue";
-import AbsenceManagement from "@/views/secretariat/AbsenceManagement.vue";
-import StudentFile from "@/views/secretariat/StudentFile.vue";
-import StudentFollow from "@/views/secretariat/StudentFollow.vue";
+import SecretariatLayout from '@/components/layouts/SecretariatLayout.vue'
+import DashBoardSecretariat from '@/views/secretariat/DashBoardSecretariat.vue'
+import ImportDataView from '@/views/secretariat/ImportDataView.vue'
+import AbsenceManagement from '@/views/secretariat/AbsenceManagement.vue'
+import StudentFile from '@/views/secretariat/StudentFile.vue'
+import StudentFollow from '@/views/secretariat/StudentFollow.vue'
 import DashBoardAdmin from '@/views/admin/DashBoardAdmin.vue'
-import Parameters from '@/views/admin/Parameters.vue'
+import ParametersView from '@/views/admin/ParametersView.vue'
 import UserAccessView from '@/views/admin/UserAccessView.vue'
 import LinkMonitoring from '@/views/admin/LinkMonitoring.vue'
 import ImportDataViewAdmin from '@/views/admin/ImportDataView.vue'
-import Tickets from '@/views/admin/Tickets.vue'
+import TicketsView from '@/views/admin/TicketsView.vue'
 import AdminLayout from '@/components/layouts/AdminLayout.vue'
 
 export const router = createRouter({
@@ -124,6 +123,7 @@ export const router = createRouter({
         },
       ],
     },
+
     //admin routes
     {
       path: '/admin',
@@ -131,11 +131,63 @@ export const router = createRouter({
       children: [
         { path: '', redirect: '/admin/dashboard' },
         { path: 'dashboard', component: DashBoardAdmin, name: 'DashboardAdmin' },
-        { path: 'parameters', component: Parameters, name: 'Parameters' },
+        { path: 'parameters', component: ParametersView, name: 'Parameters' },
         { path: 'user-access', component: UserAccessView, name: 'UserAccess' },
-        { path: 'tickets', component: Tickets, name: 'Tickets' },
+        { path: 'tickets', component: TicketsView, name: 'Tickets' },
         { path: 'link-monitoring', component: LinkMonitoring, name: 'LinkMonitoring' },
         { path: 'import-data', component: ImportDataViewAdmin, name: 'ImportDataAdmin' },
+        {
+          path: 'dashboard',
+          component: DashBoardAdmin,
+          name: 'DashboardAdmin',
+          meta: {
+            header: {
+              title: 'Tableau de bord',
+              description: 'Récapitulatif de vos activités et de vos données.',
+              hasSearch: false,
+            },
+          },
+        },
+        { path: 'parameters', component: ParametersView, name: 'Parameters',
+          meta: {
+            header: {
+              title: 'Paramètres de l\'application',
+              hasSearch: false,
+            },
+          },
+        },
+        { path: 'user-access', component: UserAccessView, name: 'UserAccess',
+          meta: {
+            header: {
+              title: 'Accès utilisateur',
+              hasSearch: false,
+            },
+          },
+        },
+        { path: 'tickets', component: TicketsView, name: 'Tickets',
+          meta: {
+            header: {
+              title: 'Tickets',
+              hasSearch: false,
+            },
+          },
+        },
+        { path: 'link-monitoring', component: LinkMonitoring, name: 'LinkMonitoring',
+          meta: {
+            header: {
+              title: 'Supervision des liens',
+              hasSearch: false,
+            },
+          },
+        },
+        { path: 'import-data', component: ImportDataViewAdmin, name: 'ImportDataAdmin',
+          meta: {
+            header: {
+              title: 'Import des données',
+              hasSearch: false,
+            },
+          },
+        },
         {
           path: 'settings',
           component: settingsView,
