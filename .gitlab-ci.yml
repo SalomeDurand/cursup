@@ -30,6 +30,7 @@ backend_test:
     MARIADB_ROOT_PASSWORD: root_password
     DATABASE_URL: mysql+pymysql://user_sae:user_password@db:3306/sae_test
   before_script:
+    - apt-get update && apt-get install -y default-mysql-client
     - python -m pip install --upgrade pip
     - pip install -r sae_backend/requirements-dev.txt
   script:
