@@ -2,7 +2,8 @@ import pandas as pd
 import re
 from typing import Any, Dict, List
 
-file_path = 'C:\\Users\\nicolas_\\Desktop\\iut\\sae_anne_3\\sae_backend\\app\\data\\SyntheseBUT1.xls'
+
+DEFAULT_FILE_PATH = 'C:\\Users\\nicolas_\\Desktop\\iut\\sae_anne_3\\sae_backend\\app\\data\\testExel2.xls'
 
 allowed_fields = ["n° etudiant", "nom", "prenom","email", "bac", "groupe", "abs"]
 regex = r"^.+-A6B(RS|RT)\d{3}$|^.+-A6BS\d{3}$|^.+-A6BUE\d{2}$|^.+-A6BR\d{4}$"
@@ -38,4 +39,7 @@ def parse_excel_to_objects(file_path: str, header_row: int = 0) -> List[Dict[str
     records = df.to_dict(orient="records")
     return records
 
-test = parse_excel_to_objects(file_path)
+
+if __name__ == "__main__":
+    data = parse_excel_to_objects(DEFAULT_FILE_PATH)
+    print(data)

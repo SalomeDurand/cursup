@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from fastapi.middleware.cors import CORSMiddleware
 
 from core.security import create_access_token
 from core.security import SECRET_KEY, ALGORITHM, verify_password
@@ -8,7 +9,36 @@ from models.user import User
 from models.user_login import UserLogin
 from jose import JWTError, jwt
 
-app = FastAPI()
+# Import des routers API
+from app.api.data.data_routes import router as data_router
+
+app = FastAPI(
+    title="SAE Backend API",
+    description="API pour la gestion des données étudiantes",
+    version="1.0.0"
+)
+
+# Configuration CORS pour permettre les requêtes du frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://localhost:3000"],  # URLs du frontend
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Inclure les routers
+app.include_router(data_router, prefix="/api")
+
+
+@app.get("/")
+async def root():
+    return {"message": "Bienvenue sur l'API SAE Backend"}
+
+
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
 
 
 FAKE_USERS_DB = {
