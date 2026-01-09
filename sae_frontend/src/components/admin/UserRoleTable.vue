@@ -42,6 +42,12 @@ const openAccessModal = (user: User) => {
 watch(() => props.data, (newData) => {
   initializeData(newData);
 }, {immediate: true});
+
+defineExpose({
+  localData,
+  showAccessModal,
+  selectedUser
+});
 </script>
 
 <template>
