@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@iconify-json/material-symbols": "^1.2.48",
+    "@testing-library/jest-dom": "^6.9.1",
     "@tsconfig/node22": "^22.0.2",
     "@types/node": "^22.19.3",
     "@vitejs/plugin-vue": "^6.0.1",
