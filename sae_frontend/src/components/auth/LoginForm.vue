@@ -1,12 +1,37 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import axios from 'axios'
 import Visibility from '~icons/material-symbols/visibility'
 import VisibilityOff from '~icons/material-symbols/visibility-off'
+import {useRouter} from "vue-router";
+import {useUserStore} from "@/stores/userStore.ts";
 
+const email = ref('')
+const password = ref('')
 const isPasswordVisible = ref(false)
+const errorMessage = ref('')
+
+const userStore = useUserStore()
+const router = useRouter()
 
 const togglePasswordVisibility = () => {
   isPasswordVisible.value = !isPasswordVisible.value
+}
+
+const handleLogin = async () => {
+    const formData = new FormData() // need for fast api OAuth2PasswordRequestForm
+    formData.append("username", email.value)
+    formData.append("password", password.value)
+
+    const response = await axios.post('http://localhost:8000/api/auth/login', formData)
+
+    userStore.login(response.data.access_token)
+
+    if (userStore.role == "admin") {
+      router.push('/admin/dashboard')
+    } else if (userStore.role == "student"){
+      router.push('/student/dashboard')
+    }
 }
 </script>
 
@@ -15,13 +40,13 @@ const togglePasswordVisibility = () => {
     <img class="absolute top-4 left-4 w-64 h-64" src="../../assets/logo_black.png" />
 
     <div class="flex flex-col gap-4 w-[350px] p-6 rounded-lg shadow-md bg-white ">
-
+      <p v-if="errorMessage" class="text-red-primary text-sm text-center">{{ errorMessage }}</p>
       <label><slot name="first_label">E-mail</slot></label>
-      <input class="w-full bg-transparent border border-gray-light-bg rounded-md px-3 py-2 transition duration-300 focus:outline-none focus:border-gray-primary-text hover:border-gray-primary-text shadow-sm"/>
+      <input v-model="email"  type="email" class="w-full bg-transparent border border-gray-light-bg rounded-md px-3 py-2 transition duration-300 focus:outline-none focus:border-gray-primary-text hover:border-gray-primary-text shadow-sm"/>
 
       <label><slot name="second_label">Mot de passe</slot></label>
       <div class="relative">
-        <input
+        <input v-model="password"
           :type="isPasswordVisible ? 'text' : 'password'"
           class="w-full bg-transparent border border-gray-light-bg rounded-md px-3 py-2 pr-10 transition duration-300 focus:outline-none focus:border-gray-primary-text hover:border-gray-primary-text shadow-sm"
         />
@@ -36,7 +61,7 @@ const togglePasswordVisibility = () => {
         <slot name="password_lost">Mot de passe oublié</slot>
       </label>
 
-      <button class="mt-2 bg-blue-secondary text-white py-2 rounded-md focus:bg-blue-primary hover:bg-blue-primary transition">
+      <button @click="handleLogin" class="mt-2 bg-blue-secondary text-white py-2 rounded-md focus:bg-blue-primary hover:bg-blue-primary transition">
         <slot name="button">Se connecter</slot>
       </button>
 
