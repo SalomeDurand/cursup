@@ -3,6 +3,12 @@ import { type Component } from 'vue'
 import CheckCircle from '~icons/material-symbols/check-circle'
 import Cancel from '~icons/material-symbols/cancel'
 import HourglassEmpty from '~icons/material-symbols/hourglass-empty'
+import { apiService } from '../../services/apiService'
+
+const health = await apiService.healthCheck()
+console.log('API Health:', health)
+const databack = await apiService.getData()
+console.log('API Data:', databack)
 
 const ueStatusData = [
   { label: 'S5 UE1 - Programmation', status: 'invalid' },

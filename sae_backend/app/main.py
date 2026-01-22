@@ -9,7 +9,6 @@ from models.user import User
 from models.user_login import UserLogin
 from jose import JWTError, jwt
 
-# Import des routers API
 from app.api.data.data_routes import router as data_router
 
 app = FastAPI(
@@ -18,7 +17,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Configuration CORS pour permettre les requêtes du frontend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://localhost:3000"],  # URLs du frontend
@@ -27,7 +25,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Inclure les routers
 app.include_router(data_router, prefix="/api")
 
 
@@ -71,8 +68,6 @@ def authenticate_user(user_number: str, password: str):
     return None
 
 
-# --- Dans main.py ---
-
 def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
     """Décode et valide le token pour obtenir l'utilisateur actuel (via ID)."""
     credentials_exception = HTTPException(
@@ -106,8 +101,6 @@ def get_user_by_user_number(number: str):
             return user
     return None
 
-
-# --- Dans main.py ---
 
 @app.post("/token", response_model=Token)
 async def login_for_access_token(form_data: UserLogin):
