@@ -31,6 +31,18 @@ const handleLogin = async () => {
       router.push('/admin/dashboard')
     } else if (userStore.role == "student"){
       router.push('/student/dashboard')
+    } else if (userStore.role == "director"){
+      router.push('/director/dashboard')
+    } else if (userStore.role == "secretariat"){
+      router.push('/secretariat/dashboard')
+    } else if (userStore.role == "teacher"){
+      router.push('/teacher/students')
+    } else if(userStore.role == "alumni"){
+      router.push('/alumni/dashboard')
+    } else if(userStore.role == "headteacher"){
+      router.push('/headteacher/dashboard')
+    } else {
+      router.push('/404')
     }
 }
 </script>

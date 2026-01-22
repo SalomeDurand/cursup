@@ -43,7 +43,8 @@ import ImportDataViewAdmin from '@/views/admin/ImportDataView.vue'
 import Tickets from '@/views/admin/Tickets.vue'
 import AdminLayout from '@/components/layouts/AdminLayout.vue'
 import LoginForm from "@/components/auth/LoginForm.vue";
-import forbidden from "@/views/forbidden.vue";
+import forbidden from "@/views/forbiddenView.vue";
+import notFound from "@/views/notFound.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -60,9 +61,14 @@ export const router = createRouter({
       component: forbidden
     },
     {
+      path: '/404',
+      name: 'Not Found',
+      component: notFound
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'NotFound',
-      component: forbidden
+      component: notFound
     },
     // Admin routes for surveys (temporary)
     {
@@ -81,9 +87,9 @@ export const router = createRouter({
     {
       path: '/secretariat',
       component: SecretariatLayout,
-      meta: { requiresRole: ['secretariat'] },
+      meta: { requiresRole: ['secretariat', 'admin'] },
       children: [
-        { path: '', redirect: 'dashboard' },
+        { path: '', redirect: '/secretariat/dashboard' },
         {
           path: 'dashboard',
           component: DashBoardSecretariat,
@@ -175,7 +181,7 @@ export const router = createRouter({
       component: TeacherLayout,
       meta: { requiresRole: ['admin', 'teacher'] },
       children: [
-        { path: '', redirect: 'students' },
+        { path: '', redirect: 'teacher/students' },
         { path: 'students', component: teacherStudentsView },
         { path: 'subjects', component: teacherSubjectView },
         {
@@ -196,7 +202,7 @@ export const router = createRouter({
       component: alumniLayout,
       meta: { requiresRole: ['admin', 'alumni'] },
       children: [
-        { path: '', redirect: 'dashboard' },
+        { path: '', redirect: '/alumni/dashboard' },
         {
           path: 'dashboard',
           component: alumniDashboardView,
@@ -237,7 +243,7 @@ export const router = createRouter({
       component: HeadTeacherLayout,
       meta: { requiresRole: ['admin', 'headteacher'] },
       children: [
-        { path: '', redirect: 'dashboard' },
+        { path: '', redirect: '/headteacher/dashboard' },
         {
           path: 'dashboard',
           component: HeadTeacherDashboardView,
@@ -347,6 +353,7 @@ export const router = createRouter({
       component: StudentLayout,
       meta: { requiresRole: ['admin', 'student'] },
       children: [
+        { path: '', redirect: '/student/dashboard' },
         {
           path: 'dashboard',
           component: StudentDashboardView,
@@ -419,7 +426,7 @@ export const router = createRouter({
       component: DirectorLayout,
       meta: { requiresRole: ['admin', 'director'] },
       children: [
-        { path: '', redirect: 'dashboard' },
+        { path: '', redirect: '/director/dashboard' },
         {
           path: 'dashboard',
           component: DirectorDashboardView,
@@ -486,7 +493,7 @@ router.beforeEach((to, from, next) => {
       return next({ name: 'Login' })
     }
     if (!requiredRoles.includes(userStore.role)) {
-      return next({ name: 'Forbidden' })
+      return next({ name: 'Forbidden', replace: true})
     }
   }
   next()
