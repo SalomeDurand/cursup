@@ -8,7 +8,7 @@ export interface StudentData {
   bac?: string
   groupe?: string
   abs?: number | string
-  [key: string]: unknown // Pour les colonnes dynamiques (notes, UE ...)
+  [key: string]: unknown // Pour les colonnes notes, UE ...
 }
 
 export interface HealthResponse {
@@ -80,10 +80,6 @@ export const apiService = {
     return fetchApi<RootResponse>('/')
   },
 
-  /**
-   * Récupère les données depuis le fichier Excel par défaut
-   * @param headerRow - Ligne d'en-tête (0-indexed), par défaut 0
-   */
   async getData(headerRow: number = 0): Promise<StudentData[]> {
     const params = new URLSearchParams()
     if (headerRow !== 0) {

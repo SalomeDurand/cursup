@@ -6,7 +6,6 @@ ou: uvicorn run:app --reload
 import sys
 import os
 
-# Ajouter le dossier app au path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'app'))
 
 from fastapi import FastAPI, HTTPException
@@ -15,7 +14,6 @@ from typing import Any, Dict, List, Optional
 from fastapi import Query, UploadFile, File
 import tempfile
 
-# Import des fonctions de fetchData
 from data.fetchData import parse_excel_to_objects, DEFAULT_FILE_PATH
 
 app = FastAPI(
@@ -24,7 +22,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Configuration CORS pour permettre les requêtes du frontend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://localhost:3000", "*"],
@@ -59,7 +56,6 @@ async def get_data(
     Si aucun chemin n'est fourni, utilise le fichier par défaut.
     """
     try:
-        # Utiliser le chemin par défaut si non fourni
         if file_path is None:
             file_path = DEFAULT_FILE_PATH
         
