@@ -24,6 +24,14 @@ const selectOption = (option: { label: string }) => {
   selectedOption.value = option
   isOpen.value = false
 }
+
+
+defineExpose({
+  isOpen,
+  selectedOption,
+  toggleDropdown,
+  selectOption,
+})
 </script>
 
 <template>
