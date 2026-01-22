@@ -3,8 +3,8 @@ import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 import SurveyOrchestrator from '@/components/survey/SurveyOrchestrator.vue'
 import { useSurveyStore, type Survey } from '@/stores/surveyStore'
 import { useRouter, useRoute } from 'vue-router'
+import type { ComponentPublicInstance } from 'vue'
 
-// Mocks
 const mockRouterPush = vi.fn()
 vi.mock('vue-router', () => ({
   useRouter: vi.fn(),
@@ -13,8 +13,17 @@ vi.mock('vue-router', () => ({
 
 vi.mock('@/stores/surveyStore')
 
-// Mock window.confirm
 global.confirm = vi.fn()
+
+interface SurveyOrchestratorInstance extends ComponentPublicInstance {
+  editSurvey: (survey: Survey) => void
+  createSurvey: () => void
+  viewResults: () => void
+  deleteSurvey: (id: number) => void
+  backToList: () => void
+  answerSurvey: (survey: Survey) => void
+  submitAnswers: (answers: Record<number, string | number | boolean>) => void
+}
 
 describe('SurveyOrchestrator.vue', () => {
   let store: {
@@ -42,9 +51,6 @@ describe('SurveyOrchestrator.vue', () => {
     ;(useRouter as unknown as Mock).mockReturnValue({ push: mockRouterPush })
   })
 
-  /* -------------------------------
-   * TEST ADMIN MODE - DETECTION
-   * ------------------------------- */
   describe('Admin mode detection', () => {
     it('detects admin mode when path starts with /headteacher', () => {
       ;(useRoute as unknown as Mock).mockReturnValue({
@@ -86,9 +92,6 @@ describe('SurveyOrchestrator.vue', () => {
     })
   })
 
-  /* -------------------------------
-   * TEST ACTIVE TAB DETECTION
-   * ------------------------------- */
   describe('Active tab detection', () => {
     it('sets list tab as active by default', () => {
       ;(useRoute as unknown as Mock).mockReturnValue({
@@ -184,9 +187,6 @@ describe('SurveyOrchestrator.vue', () => {
     })
   })
 
-  /* -------------------------------
-   * TEST ADMIN NAVIGATION
-   * ------------------------------- */
   describe('Admin navigation', () => {
     beforeEach(() => {
       ;(useRoute as unknown as Mock).mockReturnValue({
@@ -241,9 +241,6 @@ describe('SurveyOrchestrator.vue', () => {
     })
   })
 
-  /* -------------------------------
-   * TEST ADMIN EVENT HANDLERS
-   * ------------------------------- */
   describe('Admin event handlers - direct function calls', () => {
     beforeEach(() => {
       ;(useRoute as unknown as Mock).mockReturnValue({
@@ -254,30 +251,33 @@ describe('SurveyOrchestrator.vue', () => {
 
     it('navigates to edit page via editSurvey function', () => {
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).editSurvey(mockSurvey)
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.editSurvey(mockSurvey)
 
       expect(mockRouterPush).toHaveBeenCalledWith('/headteacher/surveys/1/edit')
     })
 
     it('navigates to new page via createSurvey function', () => {
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).createSurvey()
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.createSurvey()
 
       expect(mockRouterPush).toHaveBeenCalledWith('/headteacher/surveys/new')
     })
 
     it('navigates to results via viewResults function', () => {
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).viewResults()
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.viewResults()
 
       expect(mockRouterPush).toHaveBeenCalledWith('/headteacher/surveys/results')
     })
@@ -286,10 +286,11 @@ describe('SurveyOrchestrator.vue', () => {
       ;(global.confirm as Mock).mockReturnValue(true)
 
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).deleteSurvey(1)
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.deleteSurvey(1)
 
       expect(global.confirm).toHaveBeenCalledWith('Supprimer ce questionnaire ?')
       expect(store.deleteSurvey).toHaveBeenCalledWith(1)
@@ -299,10 +300,11 @@ describe('SurveyOrchestrator.vue', () => {
       ;(global.confirm as Mock).mockReturnValue(false)
 
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).deleteSurvey(1)
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.deleteSurvey(1)
 
       expect(global.confirm).toHaveBeenCalled()
       expect(store.deleteSurvey).not.toHaveBeenCalled()
@@ -310,18 +312,16 @@ describe('SurveyOrchestrator.vue', () => {
 
     it('navigates back to list via backToList function', () => {
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).backToList()
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.backToList()
 
       expect(mockRouterPush).toHaveBeenCalledWith('/headteacher/surveys')
     })
   })
 
-  /* -------------------------------
-   * TEST STUDENT EVENT HANDLERS
-   * ------------------------------- */
   describe('Student event handlers - direct function calls', () => {
     beforeEach(() => {
       ;(useRoute as unknown as Mock).mockReturnValue({
@@ -332,10 +332,11 @@ describe('SurveyOrchestrator.vue', () => {
 
     it('navigates to answer page via answerSurvey function', () => {
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).answerSurvey(mockSurvey)
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.answerSurvey(mockSurvey)
 
       expect(mockRouterPush).toHaveBeenCalledWith('/student/surveys/1/answer')
     })
@@ -351,10 +352,11 @@ describe('SurveyOrchestrator.vue', () => {
       })
 
       const mockAnswers = {
-          101: 'My answer',
-        }
+        101: 'My answer',
+      }
 
-      ;(wrapper.vm as any).submitAnswers(mockAnswers)
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.submitAnswers(mockAnswers)
 
       expect(store.submitAnswers).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -368,18 +370,16 @@ describe('SurveyOrchestrator.vue', () => {
 
     it('navigates back to student list via backToList function', () => {
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).backToList()
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.backToList()
 
       expect(mockRouterPush).toHaveBeenCalledWith('/student/surveys')
     })
   })
 
-  /* -------------------------------
-   * TEST BACK TO LIST FUNCTION
-   * ------------------------------- */
   describe('Back to list functionality', () => {
     it('navigates to admin list when in admin mode', () => {
       ;(useRoute as unknown as Mock).mockReturnValue({
@@ -388,10 +388,11 @@ describe('SurveyOrchestrator.vue', () => {
       })
 
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).backToList()
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.backToList()
 
       expect(mockRouterPush).toHaveBeenCalledWith('/headteacher/surveys')
     })
@@ -403,18 +404,16 @@ describe('SurveyOrchestrator.vue', () => {
       })
 
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).backToList()
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.backToList()
 
       expect(mockRouterPush).toHaveBeenCalledWith('/student/surveys')
     })
   })
 
-  /* -------------------------------
-   * TEST SUBMIT ANSWERS DATA
-   * ------------------------------- */
   describe('Submit answers data structure', () => {
     beforeEach(() => {
       ;(useRoute as unknown as Mock).mockReturnValue({
@@ -425,10 +424,11 @@ describe('SurveyOrchestrator.vue', () => {
 
     it('includes surveyId from route params', () => {
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).submitAnswers({ 101: 'answer' })
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.submitAnswers({ 101: 'answer' })
 
       expect(store.submitAnswers).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -439,10 +439,11 @@ describe('SurveyOrchestrator.vue', () => {
 
     it('includes submittedAt as Date object', () => {
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).submitAnswers({ 101: 'answer' })
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.submitAnswers({ 101: 'answer' })
 
       expect(store.submitAnswers).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -453,10 +454,11 @@ describe('SurveyOrchestrator.vue', () => {
 
     it('includes studentId 999', () => {
       const wrapper = mount(SurveyOrchestrator, {
-          global: { stubs: { RouterView: true } },
-        })
+        global: { stubs: { RouterView: true } },
+      })
 
-      ;(wrapper.vm as any).submitAnswers({ 101: 'answer' })
+      const vm = wrapper.vm as SurveyOrchestratorInstance
+      vm.submitAnswers({ 101: 'answer' })
 
       expect(store.submitAnswers).toHaveBeenCalledWith(
         expect.objectContaining({
