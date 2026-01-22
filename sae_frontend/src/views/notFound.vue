@@ -1,5 +1,12 @@
 <script setup lang="ts">
 import Error from '~icons/material-symbols/error-outline-rounded'
+import {useRouter} from "vue-router";
+
+const router = useRouter();
+
+const goBack = () => {
+  router.back();
+};
 </script>
 <template>
   <div class="min-h-screen bg-slate-50 flex items-center justify-center p-6">
@@ -26,12 +33,12 @@ import Error from '~icons/material-symbols/error-outline-rounded'
           Désolé, mais vous n'avez pas les autorisations nécessaires pour accéder à cette page ou à cette ressource.
         </p>
 
-        <router-link
-          to="/"
+        <button
+          @click="goBack"
           class="inline-block bg-red-secondary hover:bg-red-primary text-white font-bold py-4 px-8 rounded-lg transition-colors duration-200 shadow-lg uppercase tracking-wide text-sm"
         >
-          Retour à l'accueil
-        </router-link>
+          Retour à la page précédente
+        </button>
       </div>
 
     </div>
