@@ -3,7 +3,7 @@ import PDF from '~icons/material-symbols/picture-as-pdf'
 import Excel from '~icons/material-symbols/Description'
 import Settings from '~icons/material-symbols/settings'
 import Check from '~icons/material-symbols/check-circle'
-import ImportData from "@/components/secretariat/ImportData.vue";
+import ImportData from "@/components/admin/ImportData.vue";
 import ActivityInfo from "@/components/secretariat/ActivityInfo.vue";
 
 const RecentExport = [
