@@ -1,10 +1,16 @@
-from core.security import ALGORITHM, SECRET_KEY, create_access_token, verify_password
+from app.core.security import ALGORITHM, SECRET_KEY, create_access_token, verify_password
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
+from sqlalchemy import text
+
 from models.token import Token
 from models.user import User
 from models.user_login import UserLogin
+from sqlalchemy.orm import Session
+from app.core.database.database import SessionLocal, engine, get_db, test_db_tables
+from app.repository.user_repository import get_all_users
+from app.repository.annotation_repository import get_all_annotation
 
 app = FastAPI()
 
@@ -42,8 +48,6 @@ def authenticate_user(user_number: str, password: str):
     return None
 
 
-# --- Dans main.py ---
-
 
 def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
     """Décode et valide le token pour obtenir l'utilisateur actuel (via ID)."""
@@ -77,10 +81,6 @@ def get_user_by_user_number(number: str):
         if user.user_number == number:
             return user
     return None
-
-
-# --- Dans main.py ---
-
 
 @app.post("/token", response_model=Token)
 async def login_for_access_token(form_data: UserLogin):
@@ -127,3 +127,23 @@ async def get_admin_status(user: User = Depends(check_admin_role)):
         "user_email": user.email,
         "message": "Accès administrateur accordé.",
     }
+
+@app.get("/test-db")
+def test_db_connection(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+        return {"status": "success", "message": "Connexion à MariaDB réussie !"}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.get("/check-my-tables")
+def check_tables(db: Session = Depends(get_db)):
+    return test_db_tables(db)
+
+@app.get("/get_all_users")
+def read_users(db: Session = Depends(get_db)):
+    return get_all_users(db)
+
+@app.get("/get_all_annotation")
+def read_annotation(db: Session = Depends(get_db)):
+    return get_all_annotation(db)
