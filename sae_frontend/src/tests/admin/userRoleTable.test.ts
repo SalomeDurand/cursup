@@ -37,12 +37,12 @@ describe('UserTable.vue', () => {
       wrapper.unmount();
     }
   });
-  /*
+  /**
   it('initializes localData from props', () => {
 
     expect(wrapper.vm.localData.length).toBe(users.length);
     expect(wrapper.vm.localData[0].name).toBe('Alice');
-  });
+  }); **/
 
   it('renders table headers correctly', () => {
     const headers = wrapper.findAll('thead th');
@@ -67,7 +67,7 @@ describe('UserTable.vue', () => {
     expect(statusSpans[0].classes()).toContain('bg-green-secondary');
     expect(statusSpans[1].classes()).toContain('bg-orange-light');
   });
-
+  /**
   it('opens AccessModal when header Edit button is clicked', async () => {
     const actionHeaderButton = wrapper.find('thead th button');
     await actionHeaderButton.trigger('click');
@@ -97,6 +97,6 @@ describe('UserTable.vue', () => {
     wrapper.vm.showAccessModal = true;
     await wrapper.vm.$nextTick();
     expect(wrapper.findComponent(AccessModal).exists()).toBe(true);
-  }); */
+  }); **/
 });
 
