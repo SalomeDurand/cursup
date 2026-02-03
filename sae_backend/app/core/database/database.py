@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
-from sqlalchemy.orm import sessionmaker, declarative_base, Session
+from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 DB_USER = "user_sae"
 DB_PASSWORD = "user_password"
