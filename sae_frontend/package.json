@@ -14,7 +14,10 @@
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix",
     "test": "vitest run",
-    "format": "prettier --write src/"
+    "format": "prettier --write src/",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:components": "vue-docgen src/components --out docs/components.md"
   },
   "dependencies": {
     "chart.js": "^4.5.1",
@@ -49,7 +52,9 @@
     "unplugin-icons": "^22.5.0",
     "vite": "^7.0.6",
     "vite-plugin-vue-devtools": "^8.0.0",
+    "vitepress": "^1.6.4",
     "vitest": "^4.0.16",
+    "vue-docgen-cli": "^4.79.0",
     "vue-tsc": "^3.0.4"
   }
 }
