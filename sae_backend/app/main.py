@@ -1,3 +1,9 @@
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from jose import JWTError, jwt
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
 from core.database.database import get_db, test_db_tables
 from core.security import (
     ALGORITHM,
@@ -5,17 +11,11 @@ from core.security import (
     create_access_token,
     verify_password,
 )
-from repository.annotation_repository import get_all_annotation
-from repository.user_repository import get_all_users
-from fastapi import Depends, FastAPI, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
-from sqlalchemy import text
-from sqlalchemy.orm import Session
-
 from models.token import Token
 from models.user import User
 from models.user_login import UserLogin
+from repository.annotation_repository import get_all_annotation
+from repository.user_repository import get_all_users
 
 app = FastAPI()
 
