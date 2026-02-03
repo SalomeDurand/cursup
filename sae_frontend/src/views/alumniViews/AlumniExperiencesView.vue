@@ -10,6 +10,7 @@ type Experience = {
   skills: 'yes' | 'no'
   skillsDetails: string
   improvement: string
+  dateFin: string
 }
 
 const { addExperience } = useExperiences()
@@ -22,6 +23,7 @@ const experience = ref<Experience>({
   skills: 'yes',
   skillsDetails: '',
   improvement: '',
+  dateFin: ''
 })
 
 const submitForm = () => {
@@ -35,6 +37,7 @@ const submitForm = () => {
     skills: 'yes',
     skillsDetails: '',
     improvement: '',
+    dateFin: ''
   }
 }
 </script>
@@ -82,10 +85,9 @@ const submitForm = () => {
         </div>
       </div>
 
-      <div class="flex flex-col gap-1">
-        <label for="dateDebut" class="text-sm font-medium text-gray-secondary-text">
+      <div class="flex gap-4 w-full">
+        <label for="dateDebut" class="text-sm font-medium text-gray-secondary-text w-full">
           Date de début
-        </label>
         <input
           id="dateDebut"
           v-model="experience.dateDebut"
@@ -93,6 +95,17 @@ const submitForm = () => {
           class="w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           required
         />
+        </label>
+        <label for="dateFin" class="text-sm font-medium text-gray-secondary-text w-full">
+          Date de fin
+
+        <input
+          id="dateFin"
+          v-model="experience.dateFin"
+          type="date"
+          class="w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        </label>
       </div>
 
       <div class="flex flex-col gap-1">
