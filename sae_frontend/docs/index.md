@@ -1,10 +1,25 @@
-# Documentation du projet
+---
+# https://vitepress.dev/reference/default-theme-home-page
+layout: home
 
-Application de gestion des étudiants de l’IUT.
+hero:
+  name: "Cursup"
+  text: "A VitePress Site"
+  tagline: My great project tagline
+  actions:
+    - theme: brand
+      text: Markdown Examples
+      link: /markdown-examples
+    - theme: alt
+      text: API Examples
+      link: /api-examples
 
-## Technologies
-- Vue 3
-- Vite
-- Composition API
+features:
+  - title: Feature A
+    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
+  - title: Feature B
+    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
+  - title: Feature C
+    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
+---
 
-La documentation est générée automatiquement à partir des composants.

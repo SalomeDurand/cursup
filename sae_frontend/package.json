@@ -17,7 +17,7 @@
     "format": "prettier --write src/",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:components": "vue-docgen src/components --out docs/components.md"
+    "docs:preview": "vitepress preview docs"
   },
   "dependencies": {
     "chart.js": "^4.5.1",
@@ -52,7 +52,7 @@
     "unplugin-icons": "^22.5.0",
     "vite": "^7.0.6",
     "vite-plugin-vue-devtools": "^8.0.0",
-    "vitepress": "^1.6.4",
+    "vitepress": "^2.0.0-alpha.16",
     "vitest": "^4.0.16",
     "vue-docgen-cli": "^4.79.0",
     "vue-tsc": "^3.0.4"
