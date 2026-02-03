@@ -91,7 +91,7 @@ watch(() => props.data, (newData) => {
         </td>
         <td class="px-6 py-4">
           <div class="flex items-center -space-x-2">
-            <div v-for="(role, idx) in user.roles.slice(0, 3)" :key="idx" :title="role"
+            <div v-for="(role, idx) in user.roles?.slice(0, 3)" :key="idx"
                  class="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-600 uppercase shadow-sm">
               {{ role.substring(0, 2) }}
             </div>
