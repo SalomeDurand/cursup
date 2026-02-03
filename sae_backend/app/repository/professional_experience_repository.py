@@ -10,7 +10,8 @@ def get_all_professional_experience(db: Session):
 def create_experience(db: Session, company: str, job: str, start: str):
     db.execute(
         text(
-            "INSERT INTO ProfessionalExperience (company_name, job_title, start_date) VALUES (:c, :j, :s)"
+            "INSERT INTO ProfessionalExperience (company_name, job_title, start_date)"
+            " VALUES (:c, :j, :s)"
         ),
         {"c": company, "j": job, "s": start},
     )
@@ -20,7 +21,8 @@ def create_experience(db: Session, company: str, job: str, start: str):
 def update_experience(db: Session, id: int, company: str, job: str, start: str):
     db.execute(
         text(
-            "UPDATE ProfessionalExperience SET company_name=:c, job_title=:j, start_date=:s WHERE id=:id"
+            "UPDATE ProfessionalExperience SET company_name=:c, job_title=:j,"
+            " start_date=:s WHERE id=:id"
         ),
         {"c": company, "j": job, "s": start, "id": id},
     )

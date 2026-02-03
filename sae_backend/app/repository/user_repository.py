@@ -9,7 +9,8 @@ def get_all_users(db: Session):
 
 def create_user(db: Session, data: dict):
     query = text(
-        "INSERT INTO User (last_name, first_name, email, password, roles) VALUES (:last_name, :first_name, :email, :password, :roles)"
+        "INSERT INTO User (last_name, first_name, email, password, roles) "
+        "VALUES (:last_name, :first_name, :email, :password, :roles)"
     )
     db.execute(query, data)
     db.commit()
@@ -17,7 +18,8 @@ def create_user(db: Session, data: dict):
 
 def update_user(db: Session, id: int, data: dict):
     query = text(
-        "UPDATE User SET last_name=:last_name, first_name=:first_name, email=:email, password=:password, roles=:roles WHERE id=:id"
+        "UPDATE User SET last_name=:last_name, first_name=:first_name, "
+        "email=:email, password=:password, roles=:roles WHERE id=:id"
     )
     db.execute(query, {**data, "id": id})
     db.commit()

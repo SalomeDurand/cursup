@@ -9,7 +9,9 @@ def get_all_student(db: Session):
 
 def create_student(db: Session, data: dict):
     query = text(
-        "INSERT INTO Student (student_number, last_name, first_name, email, password, roles) VALUES (:student_number, :last_name, :first_name, :email, :password, :roles)"
+        "INSERT INTO Student (student_number, last_name, first_name, email, "
+        "password, roles)"
+        " VALUES (:student_number, :last_name, :first_name, :email, :password, :roles)"
     )
     db.execute(query, data)
     db.commit()
@@ -17,7 +19,9 @@ def create_student(db: Session, data: dict):
 
 def update_student(db: Session, id: int, data: dict):
     query = text(
-        "UPDATE Student SET student_number=:student_number, last_name=:last_name, first_name=:first_name, email=:email, password=:password, roles=:roles WHERE id=:id"
+        "UPDATE Student SET student_number=:student_number, last_name=:last_name,"
+        " first_name=:first_name, email=:email, password=:password, "
+        "roles=:roles WHERE id=:id"
     )
     db.execute(query, {**data, "id": id})
     db.commit()

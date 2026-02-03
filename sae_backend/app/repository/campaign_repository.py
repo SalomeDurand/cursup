@@ -10,7 +10,8 @@ def get_all_campaign(db: Session):
 def create_campaign(db: Session, name: str, start: str, end: str):
     db.execute(
         text(
-            "INSERT INTO Campaign (campaign_name, start_date, end_date) VALUES (:n, :s, :e)"
+            "INSERT INTO Campaign (campaign_name, start_date, end_date) VALUES "
+            "(:n, :s, :e)"
         ),
         {"n": name, "s": start, "e": end},
     )
@@ -20,7 +21,8 @@ def create_campaign(db: Session, name: str, start: str, end: str):
 def update_campaign(db: Session, id: int, name: str, start: str, end: str):
     db.execute(
         text(
-            "UPDATE Campaign SET campaign_name=:n, start_date=:s, end_date=:e WHERE id=:id"
+            "UPDATE Campaign SET campaign_name=:n, start_date=:s, end_date=:e"
+            " WHERE id=:id"
         ),
         {"n": name, "s": start, "e": end, "id": id},
     )
