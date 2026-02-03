@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-type Experience = {
+export type Experience = {
   poste: string
   entreprise: string
   dateDebut: string

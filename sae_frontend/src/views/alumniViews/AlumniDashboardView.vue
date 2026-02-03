@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ResultDropDown from '@/components/resultDropDown.vue'
 import { computed } from 'vue'
-import { useExperiences } from '@/stores/useExperiencesPro.ts'
+import { type Experience, useExperiences } from '@/stores/useExperiencesPro.ts'
 
 const { experiences } = useExperiences()
 
@@ -29,13 +29,6 @@ type Alternance = {
   dateFin: string
 }
 
-type Emploi = {
-  poste: string
-  entreprise: string
-  dateDébut: string
-  dateFin?: string
-}
-
 type ParcoursSection = {
   label: string
   items: ParcoursItem[]
@@ -45,7 +38,6 @@ type ParcoursProSection = {
   label: string
   stages?: Stage[]
   alternances?: Alternance[]
-  emplois?: Emploi[]
 }
 
 const selectedStudentData = {
@@ -117,12 +109,13 @@ const selectedStudentData = {
   ] as ParcoursProSection[],
 }
 
-const emploisFromForm = computed<Emploi[]>(() =>
+const emploisFromForm = computed<Experience[]>(() =>
   experiences.value.map((exp) => ({
     poste: exp.poste,
     entreprise: exp.entreprise,
-    dateDébut: exp.dateDebut,
+    dateDebut: exp.dateDebut,
     description: exp.description,
+    skills: exp.skills,
     skillsDetails: exp.skillsDetails,
     improvement: exp.improvement,
     dateFin: exp.dateFin,
@@ -186,10 +179,10 @@ const emploisFromForm = computed<Emploi[]>(() =>
             </p>
             <div v-for="(emploi, i) in emploisFromForm" :key="i">
               <p class="text-sm font-medium">{{ emploi.poste }} - {{ emploi.entreprise }}</p>
-              <p class="text-sm">Début : {{ emploi.dateDébut }}</p>
-              <p class="text-sm">Description : {{ emploi.description }}</p>
-              <p class="text-sm">Compétences : {{ emploi.skillsDetails }}</p>
-              <p class="text-sm">Points à améliorer : {{ emploi.improvement }}</p>
+              <p class="text-sm">Début : {{ emploi.dateDebut }}</p>
+              <p class="text-sm" v-if="emploi.description">Description : {{ emploi.description }}</p>
+              <p class="text-sm" v-if="emploi.skillsDetails">Compétences : {{ emploi.skillsDetails }}</p>
+              <p class="text-sm" v-if="emploi.improvement">Points à améliorer : {{ emploi.improvement }}</p>
               <p class="text-sm" v-if="emploi.dateFin">Fin : {{ emploi.dateFin }}</p>
             </div>
           </div>
