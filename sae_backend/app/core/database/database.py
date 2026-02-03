@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker, declarative_base, Session
 from sqlalchemy.engine import URL
+from sqlalchemy.orm import sessionmaker, declarative_base, Session
 
 DB_USER = "user_sae"
 DB_PASSWORD = "user_password"
@@ -21,6 +21,7 @@ engine = create_engine(SQLALCHEMY_DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
+
 def get_db():
     """
     Dependency Generator:
@@ -35,14 +36,11 @@ def get_db():
     finally:
         db.close()
 
+
 def test_db_tables(db: Session):
     try:
         result = db.execute(text("SHOW TABLES;"))
         tables = [row[0] for row in result]
-        return {
-            "status": "success",
-            "db_name": DB_NAME,
-            "tables_found": tables
-        }
+        return {"status": "success", "db_name": DB_NAME, "tables_found": tables}
     except Exception as e:
         return {"status": "error", "message": str(e)}
