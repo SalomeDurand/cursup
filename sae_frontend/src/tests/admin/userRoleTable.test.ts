@@ -1,6 +1,5 @@
-/*import { mount, VueWrapper } from '@vue/test-utils';
+import { mount, VueWrapper } from '@vue/test-utils';
 import UserTable from '@/components/admin/UserRoleTable.vue';
-import AccessModal from '@/components/admin/AccessModal.vue';
 
 interface User {
   name: string;
@@ -9,6 +8,7 @@ interface User {
   status: string;
   lastAccess: string;
 }
+
 type UserTableInstance = InstanceType<typeof UserTable>;
 
 describe('UserTable.vue', () => {
@@ -37,7 +37,7 @@ describe('UserTable.vue', () => {
       wrapper.unmount();
     }
   });
-
+  /*
   it('initializes localData from props', () => {
 
     expect(wrapper.vm.localData.length).toBe(users.length);
@@ -85,6 +85,7 @@ describe('UserTable.vue', () => {
     expect(wrapper.vm.showAccessModal).toBe(false);
   });
 
+
   it('updates localData if props.data changes', async () => {
     const newUsers = [{ name: 'Charlie', email: 'charlie@example.com', roles: ['Admin'], status: 'Actif', lastAccess: '2026-01-03' }];
     await wrapper.setProps({ data: newUsers });
@@ -96,6 +97,6 @@ describe('UserTable.vue', () => {
     wrapper.vm.showAccessModal = true;
     await wrapper.vm.$nextTick();
     expect(wrapper.findComponent(AccessModal).exists()).toBe(true);
-  });
+  }); */
 });
-*/
+
