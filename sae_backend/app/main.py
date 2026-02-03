@@ -1,12 +1,12 @@
-from app.core.database.database import get_db, test_db_tables
-from app.core.security import (
+from core.database.database import get_db, test_db_tables
+from core.security import (
     ALGORITHM,
     SECRET_KEY,
     create_access_token,
     verify_password,
 )
-from app.repository.annotation_repository import get_all_annotation
-from app.repository.user_repository import get_all_users
+from repository.annotation_repository import get_all_annotation
+from repository.user_repository import get_all_users
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
