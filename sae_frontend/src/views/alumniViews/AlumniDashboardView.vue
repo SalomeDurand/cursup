@@ -173,7 +173,7 @@ const emploisFromForm = computed<Experience[]>(() =>
             </div>
           </div>
 
-          <div>
+          <div v-if="section.label === 'Emplois post-BUT'">
             <p v-if="emploisFromForm.length === 0" class="text-center text-sm text-gray-400 italic">
               Aucune expérience ajoutée pour le moment.
             </p>
