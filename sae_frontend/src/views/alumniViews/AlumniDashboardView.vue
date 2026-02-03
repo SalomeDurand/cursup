@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import ResultDropDown from '@/components/resultDropDown.vue'
+import { computed } from 'vue'
+import { useExperiences } from '@/stores/useExperiencesPro.ts'
+
+const { experiences } = useExperiences()
 
 type ParcoursItem = {
   établissement?: string
@@ -108,22 +112,22 @@ const selectedStudentData = {
     },
     {
       label: 'Emplois post-BUT',
-      emplois: [
-        {
-          poste: 'Développeur full-stack',
-          entreprise: 'Airbus',
-          dateDébut: 'Septembre 2024',
-        },
-        {
-          poste: 'Data Analyst',
-          entreprise: 'BNP Paribas',
-          dateDébut: 'Octobre 2024',
-          dateFin: 'Décembre 2025',
-        },
-      ],
+      emplois: [],
     },
   ] as ParcoursProSection[],
 }
+
+const emploisFromForm = computed<Emploi[]>(() =>
+  experiences.value.map((exp) => ({
+    poste: exp.poste,
+    entreprise: exp.entreprise,
+    dateDébut: exp.dateDebut,
+    description: exp.description,
+    skillsDetails: exp.skillsDetails,
+    improvement: exp.improvement,
+    dateFin: exp.dateFin,
+  })),
+)
 </script>
 
 <template>
@@ -138,11 +142,11 @@ const selectedStudentData = {
         <div class="pl-2 space-y-2">
           <div v-for="(item, i) in section.items" :key="i">
             <p class="text-sm font-medium">{{ item.établissement }}</p>
-            <p class="text-sm " v-if="item.adresse">Adresse : {{ item.adresse }}</p>
-            <p class="text-sm " v-if="item.diplôme">Diplôme : {{ item.diplôme }}</p>
-            <p class="text-sm " v-if="item.option">Option : {{ item.option }}</p>
-            <p class="text-sm " v-if="item.mention">Mention : {{ item.mention }}</p>
-            <p class="text-sm ">Année : {{ item.année }}</p>
+            <p class="text-sm" v-if="item.adresse">Adresse : {{ item.adresse }}</p>
+            <p class="text-sm" v-if="item.diplôme">Diplôme : {{ item.diplôme }}</p>
+            <p class="text-sm" v-if="item.option">Option : {{ item.option }}</p>
+            <p class="text-sm" v-if="item.mention">Mention : {{ item.mention }}</p>
+            <p class="text-sm">Année : {{ item.année }}</p>
           </div>
         </div>
       </ResultDropDown>
@@ -157,28 +161,36 @@ const selectedStudentData = {
         :key="index"
         :label="section.label"
       >
-        <div class="pl-2 space-y-2">
+        <div class="pl-2 space-y-2 w-full">
           <div v-if="section.stages">
             <div v-for="(stage, i) in section.stages" :key="i">
-              <p class="text-sm font-medium">{{ stage.entreprise }} (Tuteur : {{ stage.tuteur }})</p>
-              <p class="text-sm ">Note : {{ stage.note }}/20</p>
-              <p class="text-sm ">Date : {{ stage.date }}</p>
+              <p class="text-sm font-medium">
+                {{ stage.entreprise }} (Tuteur : {{ stage.tuteur }})
+              </p>
+              <p class="text-sm">Note : {{ stage.note }}/20</p>
+              <p class="text-sm">Date : {{ stage.date }}</p>
             </div>
           </div>
 
           <div v-if="section.alternances">
             <div v-for="(alt, i) in section.alternances" :key="i">
               <p class="text-sm font-medium">{{ alt.entreprise }} (Tuteur : {{ alt.tuteur }})</p>
-              <p class="text-sm ">Durée : {{ alt.durée }}</p>
-              <p class="text-sm ">De {{ alt.dateDébut }} à {{ alt.dateFin }}</p>
+              <p class="text-sm">Durée : {{ alt.durée }}</p>
+              <p class="text-sm">De {{ alt.dateDébut }} à {{ alt.dateFin }}</p>
             </div>
           </div>
 
-          <div v-if="section.emplois">
-            <div v-for="(emploi, i) in section.emplois" :key="i">
+          <div>
+            <p v-if="emploisFromForm.length === 0" class="text-center text-sm text-gray-400 italic">
+              Aucune expérience ajoutée pour le moment.
+            </p>
+            <div v-for="(emploi, i) in emploisFromForm" :key="i">
               <p class="text-sm font-medium">{{ emploi.poste }} - {{ emploi.entreprise }}</p>
-              <p class="text-sm ">Début : {{ emploi.dateDébut }}</p>
-              <p class="text-sm " v-if="emploi.dateFin">Fin : {{ emploi.dateFin }}</p>
+              <p class="text-sm">Début : {{ emploi.dateDébut }}</p>
+              <p class="text-sm">Description : {{ emploi.description }}</p>
+              <p class="text-sm">Compétences : {{ emploi.skillsDetails }}</p>
+              <p class="text-sm">Points à améliorer : {{ emploi.improvement }}</p>
+              <p class="text-sm" v-if="emploi.dateFin">Fin : {{ emploi.dateFin }}</p>
             </div>
           </div>
         </div>
@@ -186,4 +198,3 @@ const selectedStudentData = {
     </div>
   </div>
 </template>
-

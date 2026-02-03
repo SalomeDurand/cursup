@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useExperiences } from '@/stores/useExperiencesPro.ts'
 
 type Experience = {
   poste: string
@@ -10,6 +11,8 @@ type Experience = {
   skillsDetails: string
   improvement: string
 }
+
+const { addExperience } = useExperiences()
 
 const experience = ref<Experience>({
   poste: '',
@@ -22,7 +25,17 @@ const experience = ref<Experience>({
 })
 
 const submitForm = () => {
-  console.log('Expérience ajoutée :', experience.value)
+  addExperience(experience.value)
+
+  experience.value = {
+    poste: '',
+    entreprise: '',
+    dateDebut: '',
+    description: '',
+    skills: 'yes',
+    skillsDetails: '',
+    improvement: '',
+  }
 }
 </script>
 
