@@ -1,13 +1,18 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from core.database.database import get_db
-from repositories.professional_experience import create_experience, delete_experience, get_all_professional_experience
+from repository.professional_experience_repository import create_experience, delete_experience, get_all_professional_experience
 
 router = APIRouter(prefix="/experiences", tags=["Experiences"])
 
 @router.get("/")
 def get_experiences(db: Session = Depends(get_db)):
-    return get_all_professional_experience(db)
+    try:
+        experiences = get_all_professional_experience()
+        return experiences
+    except Exception as e:
+        print("Erreur route /experience:", e)
+    raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/")
 def add_experience(data: dict, db: Session = Depends(get_db)):

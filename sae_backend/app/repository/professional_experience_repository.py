@@ -1,35 +1,30 @@
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-
+from fastapi import HTTPException
 
 def get_all_professional_experience(db: Session):
     result = db.execute(text("SELECT * FROM ProfessionalExperience"))
-    return result.fetchall()
+    return [dict(row) for row in result]
 
+def get_experiences(db: Session):
+    try:
+        experiences = get_all_professional_experience(db)
+        return experiences
+    except Exception as e:
+        print("Erreur route /experience:", e)
+        raise HTTPException(status_code=500, detail=str(e))
 
-def create_experience(db: Session, company: str, job: str, start: str, end: str, description: str):
-    result = db.execute(
-        text(
-            "INSERT INTO ProfessionalExperience (company_name, job_title, start_date, end_date, description)"
-            " VALUES (:c, :j, :s, :e, :d) RETURNING id"
-        ),
-        {"c": company, "j": job, "s": start, "e": end, "d": description},
+def add_experience(data: dict, db: Session):
+    exp_id = create_experience(
+        db,
+        company=data["company_name"],
+        job=data["job_title"],
+        start=data["start_date"],
+        end=data["end_date"],
+        description=data["description"]
     )
-    db.commit()
-    return result.scalar()
+    return { "id": exp_id, **data }
 
-
-def update_experience(db: Session, id: int, company: str, job: str, start: str):
-    db.execute(
-        text(
-            "UPDATE ProfessionalExperience SET company_name=:c, job_title=:j,"
-            " start_date=:s WHERE id=:id"
-        ),
-        {"c": company, "j": job, "s": start, "id": id},
-    )
-    db.commit()
-
-
-def delete_experience(db: Session, id: int):
-    db.execute(text("DELETE FROM ProfessionalExperience WHERE id=:id"), {"id": id})
-    db.commit()
+def remove_experience(id: int, db: Session):
+    delete_experience(db, id)
+    return {"message": "Experience deleted"}

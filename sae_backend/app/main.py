@@ -12,16 +12,14 @@ from jose import JWTError, jwt
 from models.token import Token
 from models.user import User
 from models.user_login import UserLogin
-from routes.professional_experience import router as experience_router
 from repository.annotation_repository import get_all_annotation
+from repository.professional_experience_repository import get_experiences
 from repository.user_repository import get_all_users
 from routers import auth, users
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.middleware.cors import CORSMiddleware
 
-app = FastAPI()
-app.include_router(experience_router)
 app = FastAPI(
     title=settings.PROJECT_NAME, openapi_url=f"{settings.API_STR}/openapi.json"
 )
@@ -177,3 +175,7 @@ def read_users(db: Session = Depends(get_db)):
 @app.get("/get_all_annotation")
 def read_annotation(db: Session = Depends(get_db)):
     return get_all_annotation(db)
+
+@app.get("/get_experiences")
+def read_experiences(db: Session = Depends(get_db)):
+    return get_experiences(db)
