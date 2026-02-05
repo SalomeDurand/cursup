@@ -20,7 +20,6 @@ from sqlalchemy.orm import Session
 from routers import auth, users
 from core.config import settings
 
-
 app = FastAPI(
     title=settings.PROJECT_NAME, openapi_url=f"{settings.API_STR}/openapi.json"
 )
