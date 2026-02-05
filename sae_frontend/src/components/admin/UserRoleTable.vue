@@ -56,6 +56,7 @@ watch(() => props.data, (newData) => {
   initializeData(newData);
 }, {immediate: true});
 
+
 defineExpose({
   showAccessModal,
   localData,

@@ -1,6 +1,6 @@
 import { mount, VueWrapper } from '@vue/test-utils';
 import UserTable from '@/components/admin/UserRoleTable.vue';
-import AccessModal from '@/components/admin/AccessModal.vue'
+import AccessModal from "@/components/admin/AccessModal.vue";
 
 interface User {
   name: string;

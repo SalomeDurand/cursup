@@ -45,6 +45,18 @@ const cancelEdit = () => editingSection.value = null;
 const saveEdit = () => {
   editingSection.value = null;
 };
+
+defineExpose({
+  selectedStudentId,
+  studentModel,
+  editingSection,
+  startEdit,
+  cancelEdit,
+  saveEdit,
+  showGeneral,
+  openExperienceId,
+  toggleExperience
+})
 </script>
 
 <template>
