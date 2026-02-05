@@ -1,3 +1,5 @@
+from starlette.middleware.cors import CORSMiddleware
+
 from core.database.database import get_db, test_db_tables
 from core.security import (
     ALGORITHM,
@@ -15,8 +17,24 @@ from repository.annotation_repository import get_all_annotation
 from repository.user_repository import get_all_users
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from routers import auth, users
+from core.config import settings
 
-app = FastAPI()
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    openapi_url=f"{settings.API_STR}/openapi.json"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:8080"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 
 FAKE_USERS_DB = {
     "jean.dupont@test.com": User(
@@ -38,8 +56,17 @@ def get_user_by_number(user_number: str):
     """Simule la récupération d'un utilisateur depuis la base de données."""
     return FAKE_USERS_DB.get(user_number)
 
+app.include_router(auth.router)
+app.include_router(users.router, prefix=settings.API_STR)
+@app.get("/")
+async def root():
+    return {"message": "Welcome to FastAPI JWT Auth Example"}
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
 
 
 def authenticate_user(user_number: str, password: str):

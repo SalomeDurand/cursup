@@ -10,7 +10,7 @@ export type Question = {
 }
 
 export type Survey = {
-  id?: number
+  id?: number | undefined
   title: string
   description: string
   questions: Question[]
