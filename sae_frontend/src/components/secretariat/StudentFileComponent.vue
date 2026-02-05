@@ -47,15 +47,15 @@ const saveEdit = () => {
 };
 
 defineExpose({
-  editingSection,
-  startEdit,
   selectedStudentId,
   studentModel,
+  editingSection,
+  startEdit,
   cancelEdit,
+  saveEdit,
   showGeneral,
   openExperienceId,
-  toggleExperience,
-  saveEdit,
+  toggleExperience
 })
 </script>
 
