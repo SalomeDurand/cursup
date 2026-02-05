@@ -2,8 +2,9 @@
 import ResultDropDown from '@/components/resultDropDown.vue'
 import { computed } from 'vue'
 import { type Experience, useExperiences } from '@/stores/useExperiencesPro.ts'
+import { formatDateFR } from '@/util.ts'
 
-const { experiences } = useExperiences()
+const { experiences, removeExperience } = useExperiences()
 
 type ParcoursItem = {
   établissement?: string
@@ -177,13 +178,34 @@ const emploisFromForm = computed<Experience[]>(() =>
             <p v-if="emploisFromForm.length === 0" class="text-center text-sm text-gray-400 italic">
               Aucune expérience ajoutée pour le moment.
             </p>
-            <div v-for="(emploi, i) in emploisFromForm" :key="i">
-              <p class="text-sm font-medium">{{ emploi.poste }} - {{ emploi.entreprise }}</p>
-              <p class="text-sm">Début : {{ emploi.dateDebut }}</p>
-              <p class="text-sm" v-if="emploi.description">Description : {{ emploi.description }}</p>
-              <p class="text-sm" v-if="emploi.skillsDetails">Compétences : {{ emploi.skillsDetails }}</p>
-              <p class="text-sm" v-if="emploi.improvement">Points à améliorer : {{ emploi.improvement }}</p>
-              <p class="text-sm" v-if="emploi.dateFin">Fin : {{ emploi.dateFin }}</p>
+            <div
+              v-for="(emploi, i) in emploisFromForm"
+              :key="i"
+              class="border rounded-lg p-3 space-y-2 relative -ml-6 mb-3"
+            >
+              <button
+                class="absolute top-2 right-2 text-red-500 hover:text-red-700 text-xs"
+                @click="removeExperience(i)"
+              >
+                ✕ Supprimer
+              </button>
+              <p class="text-sm font-medium">
+                Expérience {{ i + 1 }} — {{ emploi.poste }} · {{ emploi.entreprise }}
+              </p>
+              <p class="text-sm">
+                Du {{ formatDateFR(emploi.dateDebut) }}
+                <span v-if="emploi.dateFin"> au {{ formatDateFR(emploi.dateFin) }} </span>
+                <span v-else class="italic"> · En cours</span>
+              </p>
+              <p class="text-sm" v-if="emploi.description">
+                Description : {{ emploi.description }}
+              </p>
+              <p class="text-sm" v-if="emploi.skillsDetails">
+                Compétences : {{ emploi.skillsDetails }}
+              </p>
+              <p class="text-sm" v-if="emploi.improvement">
+                Points à améliorer : {{ emploi.improvement }}
+              </p>
             </div>
           </div>
         </div>

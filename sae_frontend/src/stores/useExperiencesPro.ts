@@ -18,8 +18,13 @@ export function useExperiences() {
     experiences.value.push({ ...exp })
   }
 
+  const removeExperience = (index: number) => {
+    experiences.value.splice(index, 1)
+  }
+
   return {
     experiences,
     addExperience,
+    removeExperience
   }
 }
