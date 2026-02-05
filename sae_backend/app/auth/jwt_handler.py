@@ -4,7 +4,9 @@ from core.config import settings
 from jose import jwt
 
 
-def create_access_token(subject: str, roles: List[str], expires_delta: Optional[timedelta] = None) -> str:
+def create_access_token(
+    subject: str, roles: List[str], expires_delta: Optional[timedelta] = None
+) -> str:
     # Utilisation de timezone.utc pour éviter les bugs Python 3.12
     now = datetime.now(timezone.utc)
 
@@ -17,7 +19,7 @@ def create_access_token(subject: str, roles: List[str], expires_delta: Optional[
         "sub": str(subject),
         "exp": int(expire.timestamp()),  # Convertir en timestamp entier
         "iat": int(now.timestamp()),  # Convertir en timestamp entier
-        "roles": roles
+        "roles": roles,
     }
 
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
@@ -31,7 +33,7 @@ def create_refresh_token(subject: str) -> str:
         "sub": str(subject),
         "exp": int(expire.timestamp()),
         "iat": int(now.timestamp()),
-        "token_type": "refresh"
+        "token_type": "refresh",
     }
 
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)

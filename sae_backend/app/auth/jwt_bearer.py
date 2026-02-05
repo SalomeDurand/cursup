@@ -9,9 +9,7 @@ from models.token import TokenPayload
 from core.config import settings
 from auth.jwt_handler import decode_token
 
-oauth2_scheme = OAuth2PasswordBearer(
-    tokenUrl=f"{settings.API_STR}/auth/login"
-)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/auth/login")
 
 
 def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
@@ -36,9 +34,7 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
         )
 
 
-def get_current_user_with_roles(
-        required_roles: Optional[List[str]] = None
-) -> callable:
+def get_current_user_with_roles(required_roles: Optional[List[str]] = None) -> callable:
     if required_roles is None:
         required_roles = []
 
@@ -55,7 +51,10 @@ def get_current_user_with_roles(
             if not required_roles:
                 return token_data.sub
             user_roles = set(token_data.roles)
-            if not any(role in user_roles for role in required_roles) and "admin" not in user_roles:
+            if (
+                not any(role in user_roles for role in required_roles)
+                and "admin" not in user_roles
+            ):
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="Insufficient permissions",

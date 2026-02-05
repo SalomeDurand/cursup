@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
 from auth.jwt_bearer import get_current_user, get_current_user_with_roles
 from models.user import User
+
 # For demonstration
 fake_users_db = {
     "john@example.com": {
@@ -9,17 +10,19 @@ fake_users_db = {
         "email": "john@example.com",
         "full_name": "John Doe",
         "roles": ["user"],
-        "is_active": True
+        "is_active": True,
     },
     "admin@example.com": {
         "id": 2,
         "email": "admin@example.com",
         "full_name": "Admin User",
         "roles": ["user", "admin"],
-        "is_active": True
-    }
+        "is_active": True,
+    },
 }
 router = APIRouter(prefix="/users", tags=["users"])
+
+
 @router.get("/me", response_model=User)
 async def read_users_me(current_user: str = Depends(get_current_user)):
     """
@@ -28,13 +31,14 @@ async def read_users_me(current_user: str = Depends(get_current_user)):
     user = fake_users_db.get(current_user)
     if not user:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
         )
     return user
+
+
 @router.get("/", response_model=List[User])
 async def read_users(
-    current_user: str = Depends(get_current_user_with_roles(required_roles=["admin"]))
+    current_user: str = Depends(get_current_user_with_roles(required_roles=["admin"])),
 ):
     """
     Get all users - only for admins

@@ -18,7 +18,7 @@ fake_users_db = {
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "Student Doe",
         "roles": ["student"],
-        "is_active": True
+        "is_active": True,
     },
     "admin@example.com": {
         "id": 2,
@@ -26,7 +26,7 @@ fake_users_db = {
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "Admin User",
         "roles": ["admin"],
-        "is_active": True
+        "is_active": True,
     },
     "teacher@example.com": {
         "id": 3,
@@ -34,7 +34,7 @@ fake_users_db = {
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "teacher User",
         "roles": ["teacher"],
-        "is_active": True
+        "is_active": True,
     },
     "headteacher@example.com": {
         "id": 4,
@@ -42,7 +42,7 @@ fake_users_db = {
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "headteacher User",
         "roles": ["headteacher"],
-        "is_active": True
+        "is_active": True,
     },
     "director@example.com": {
         "id": 5,
@@ -50,7 +50,7 @@ fake_users_db = {
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "director User",
         "roles": ["director"],
-        "is_active": True
+        "is_active": True,
     },
     "secretariat@example.com": {
         "id": 6,
@@ -58,7 +58,7 @@ fake_users_db = {
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "secretariat User",
         "roles": ["secretariat"],
-        "is_active": True
+        "is_active": True,
     },
     "alumni@example.com": {
         "id": 7,
@@ -66,7 +66,7 @@ fake_users_db = {
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "alumni User",
         "roles": ["alumni"],
-        "is_active": True
+        "is_active": True,
     },
 }
 router = APIRouter(prefix=f"{settings.API_STR}/auth", tags=["auth"])
@@ -74,7 +74,7 @@ router = APIRouter(prefix=f"{settings.API_STR}/auth", tags=["auth"])
 
 @router.post("/login", response_model=Token)
 async def login_for_access_token(
-        form_data: OAuth2PasswordRequestForm = Depends()
+    form_data: OAuth2PasswordRequestForm = Depends(),
 ) -> Any:
     try:
         user = fake_users_db.get(form_data.username)
@@ -86,15 +86,12 @@ async def login_for_access_token(
         if not is_valid:
             raise HTTPException(status_code=401, detail="Wrong password")
 
-        access_token = create_access_token(
-            subject=user["email"],
-            roles=user["roles"]
-        )
+        access_token = create_access_token(subject=user["email"], roles=user["roles"])
 
         return {
             "access_token": access_token,
             "refresh_token": "fake_refresh",
-            "token_type": "bearer"
+            "token_type": "bearer",
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -126,20 +123,17 @@ async def refresh_token(refresh_token: str = Body(...)) -> Any:
             )
         if not user["is_active"]:
             raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Inactive user"
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Inactive user"
             )
         access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
         access_token = create_access_token(
-            subject=email,
-            roles=user["roles"],
-            expires_delta=access_token_expires
+            subject=email, roles=user["roles"], expires_delta=access_token_expires
         )
         new_refresh_token = create_refresh_token(subject=email)
         return {
             "access_token": access_token,
             "refresh_token": new_refresh_token,
-            "token_type": "bearer"
+            "token_type": "bearer",
         }
     except (JWTError, ValidationError):
         raise HTTPException(
@@ -150,6 +144,7 @@ async def refresh_token(refresh_token: str = Body(...)) -> Any:
 
 
 @router.get("/data-student")
-def get_data(_: Annotated[bool, Depends(RoleChecker(allowed_roles=["admin", "student"]))]):
-  return {"data": "Donnée étudiant, accessible par étudiant et admin"}
-
+def get_data(
+    _: Annotated[bool, Depends(RoleChecker(allowed_roles=["admin", "student"]))],
+):
+    return {"data": "Donnée étudiant, accessible par étudiant et admin"}
