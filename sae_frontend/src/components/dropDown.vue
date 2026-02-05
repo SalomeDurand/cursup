@@ -11,7 +11,7 @@ import ChevronRight from '~icons/material-symbols/chevron-right'
 
 /**
  * Propriétés du composant.
- *
+ * #marckdown test
  * @prop options Liste des options affichées dans le menu déroulant
  * @prop placeholder Texte affiché lorsqu’aucune option n’est sélectionnée
  */
@@ -65,6 +65,7 @@ defineExpose({
 </script>
 
 <template>
+  # Test de vitepress marckdown
   <div class="relative inline-block text-right">
     <button
       @click="toggleDropdown"
