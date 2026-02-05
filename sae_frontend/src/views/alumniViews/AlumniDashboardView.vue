@@ -3,7 +3,9 @@ import ResultDropDown from '@/components/resultDropDown.vue'
 import { computed } from 'vue'
 import { type Experience, useExperiences } from '@/stores/useExperiencesPro.ts'
 import { formatDateFR } from '@/util.ts'
+import { useToast } from 'vue-toastification'
 
+const toast = useToast()
 const { experiences, removeExperience } = useExperiences()
 
 type ParcoursItem = {
@@ -122,6 +124,13 @@ const emploisFromForm = computed<Experience[]>(() =>
     dateFin: exp.dateFin,
   })),
 )
+
+const deleteExperience = (index: number) => {
+  if (confirm('Êtes-vous sûr de vouloir supprimer cette expérience ?')) {
+    removeExperience(index)
+    toast.warning('Expérience supprimée avec succès')
+  }
+}
 </script>
 
 <template>
@@ -181,11 +190,11 @@ const emploisFromForm = computed<Experience[]>(() =>
             <div
               v-for="(emploi, i) in emploisFromForm"
               :key="i"
-              class="border rounded-lg p-3 space-y-2 relative -ml-6 mb-3"
+              class="border rounded-lg p-3 relative -ml-6 mb-3"
             >
               <button
-                class="absolute top-2 right-2 text-red-500 hover:text-red-700 text-xs"
-                @click="removeExperience(i)"
+                class="absolute top-2 right-2 text-red-primary hover:text-red-700 text-xs"
+                @click="deleteExperience(i)"
               >
                 ✕ Supprimer
               </button>

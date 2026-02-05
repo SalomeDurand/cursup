@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useExperiences } from '@/stores/useExperiencesPro.ts'
+import { useToast } from 'vue-toastification'
 
 type Experience = {
   poste: string
@@ -14,6 +15,7 @@ type Experience = {
 }
 
 const { addExperience } = useExperiences()
+const toast = useToast()
 
 const experience = ref<Experience>({
   poste: '',
@@ -28,6 +30,11 @@ const experience = ref<Experience>({
 
 const submitForm = () => {
   addExperience(experience.value)
+
+  toast.success(
+    `Expérience ajoutée : ${experience.value.poste} (${experience.value.entreprise}).
+Retrouvez-la dans votre Tableau de bord.`
+  )
 
   experience.value = {
     poste: '',
