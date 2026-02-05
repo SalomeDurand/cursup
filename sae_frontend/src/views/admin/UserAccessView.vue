@@ -5,49 +5,49 @@ const myData = [
   {
     name: 'John Doe',
     email: 'john.doe@univ.fr',
-    roles:  ['Enseignant', 'admin'],
+    roles:  ['Teacher', 'admin'],
     status: 'Actif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles:  ['Enseignant', 'admin'],
+    roles:  ['Teacher', 'admin'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles:  ['Enseignant', 'admin'],
+    roles:  ['Teacher', 'admin'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles: ['Enseignant'],
+    roles: ['Teacher'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles: ['Enseignant', 'admin'],
+    roles: ['Teacher', 'admin'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles:  ['Enseignant', 'admin'],
+    roles:  ['Teacher', 'admin'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles:  ['Enseignant', 'admin'],
+    roles:  ['Teacher', 'admin'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
