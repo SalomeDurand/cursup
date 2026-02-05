@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
+
 from auth.jwt_bearer import get_current_user, get_current_user_with_roles
+from fastapi import APIRouter, Depends, HTTPException, status
 from models.user import User
 
 fake_users_db = {

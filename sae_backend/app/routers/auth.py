@@ -1,14 +1,14 @@
 from datetime import timedelta
-from typing import Any, Annotated
-from fastapi import APIRouter, Body, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordRequestForm
-from jose import JWTError
+from typing import Annotated, Any
+
 from auth.jwt_handler import create_access_token, create_refresh_token, decode_token
 from auth.role_checker import RoleChecker
 from auth.utils import verify_password
-from models.token import Token
 from core.config import settings
-
+from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
+from jose import JWTError
+from models.token import Token
 from pydantic import ValidationError
 
 fake_users_db = {

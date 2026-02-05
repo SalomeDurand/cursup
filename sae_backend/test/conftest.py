@@ -1,7 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
-from ..app.main import app
+
 from ..app.auth.jwt_handler import create_access_token
+from ..app.main import app
 
 
 @pytest.fixture

@@ -1,13 +1,13 @@
 from datetime import datetime
+from typing import List, Optional
 
+from auth.jwt_handler import decode_token
+from core.config import settings
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError
-from pydantic import ValidationError
-from typing import Optional, List
 from models.token import TokenPayload
-from core.config import settings
-from auth.jwt_handler import decode_token
+from pydantic import ValidationError
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/auth/login")
 

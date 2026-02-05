@@ -1,7 +1,6 @@
-from fastapi import Depends, HTTPException, status
-
 from auth.jwt_bearer import oauth2_scheme
 from auth.jwt_handler import decode_token
+from fastapi import Depends, HTTPException, status
 
 
 class RoleChecker:

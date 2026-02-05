@@ -1,5 +1,4 @@
-from starlette.middleware.cors import CORSMiddleware
-
+from core.config import settings
 from core.database.database import get_db, test_db_tables
 from core.security import (
     ALGORITHM,
@@ -15,10 +14,10 @@ from models.user import User
 from models.user_login import UserLogin
 from repository.annotation_repository import get_all_annotation
 from repository.user_repository import get_all_users
+from routers import auth, users
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from routers import auth, users
-from core.config import settings
+from starlette.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title=settings.PROJECT_NAME, openapi_url=f"{settings.API_STR}/openapi.json"
