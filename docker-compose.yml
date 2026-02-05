@@ -3,13 +3,15 @@ services:
     image: mariadb:latest
     container_name: sae_db
     restart: always
+    env_file: .env
     environment:
-      MARIADB_DATABASE: ${MARIADB_DATABASE}
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD} # modifier en fonction de la db
-      MARIADB_USER: ${MARIADB_USER} # modifier en fonction de la db
-      MARIADB_PASSWORD: ${MARIADB_PASSWORD} # modifier en fonction de la db
+      MARIADB_DATABASE: sae
+      MARIADB_ROOT_PASSWORD: root_password
+      MARIADB_USER: user_sae
+      MARIADB_PASSWORD: user_password
     volumes:
       - sae_db_data:/var/lib/mysql
+      - "./sae_backend/dump database/sae_dump.sql:/docker-entrypoint-initdb.d/dump.sql:ro"
 
   backend:
     build: ./sae_backend
@@ -22,6 +24,10 @@ services:
       - db
     environment:
       - DATABASE_URL=mysql+pymysql://user_sae:user_password@db:3306/sae
+      - MARIADB_USER=user_sae
+      - MARIADB_PASSWORD=user_password
+      - MARIADB_DATABASE=sae
+      - PYTHONPATH=/app/app
 
   frontend:
     build: ./sae_frontend

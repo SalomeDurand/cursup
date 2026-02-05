@@ -5,8 +5,10 @@ from jose import JWTError, jwt
 from models.token import Token
 from models.user import User
 from models.user_login import UserLogin
+from routes.professional_experience import router as experience_router
 
 app = FastAPI()
+app.include_router(experience_router)
 
 
 FAKE_USERS_DB = {

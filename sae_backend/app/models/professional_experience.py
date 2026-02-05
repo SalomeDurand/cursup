@@ -9,3 +9,5 @@ class ProfessionalExperience:
     company_name: str
     job_title: str
     start_date: date
+    end_date: date
+    description: str

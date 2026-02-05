@@ -28,8 +28,8 @@ const experience = ref<Experience>({
   dateFin: ''
 })
 
-const submitForm = () => {
-  addExperience(experience.value)
+const submitForm = async () => {
+  await addExperience(experience.value)
 
   toast.success(
     `Expérience ajoutée : ${experience.value.poste} (${experience.value.entreprise}).

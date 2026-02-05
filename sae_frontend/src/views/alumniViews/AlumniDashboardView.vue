@@ -125,9 +125,10 @@ const emploisFromForm = computed<Experience[]>(() =>
   })),
 )
 
-const deleteExperience = (index: number) => {
+const deleteExperience = async (exp: Experience & { id?: number }) => {
+  if (!exp.id) return
   if (confirm('Êtes-vous sûr de vouloir supprimer cette expérience ?')) {
-    removeExperience(index)
+    await removeExperience(exp.id)
     toast.warning('Expérience supprimée avec succès')
   }
 }
@@ -194,7 +195,7 @@ const deleteExperience = (index: number) => {
             >
               <button
                 class="absolute top-2 right-2 text-red-primary hover:text-red-700 text-xs"
-                @click="deleteExperience(i)"
+                @click="deleteExperience(emploi)"
               >
                 ✕ Supprimer
               </button>
