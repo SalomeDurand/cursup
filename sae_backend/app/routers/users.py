@@ -3,7 +3,6 @@ from typing import List
 from auth.jwt_bearer import get_current_user, get_current_user_with_roles
 from models.user import User
 
-# For demonstration
 fake_users_db = {
     "john@example.com": {
         "id": 1,

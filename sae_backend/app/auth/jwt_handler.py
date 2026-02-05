@@ -7,7 +7,6 @@ from jose import jwt
 def create_access_token(
     subject: str, roles: List[str], expires_delta: Optional[timedelta] = None
 ) -> str:
-    # Utilisation de timezone.utc pour éviter les bugs Python 3.12
     now = datetime.now(timezone.utc)
 
     if expires_delta:
@@ -17,8 +16,8 @@ def create_access_token(
 
     to_encode = {
         "sub": str(subject),
-        "exp": int(expire.timestamp()),  # Convertir en timestamp entier
-        "iat": int(now.timestamp()),  # Convertir en timestamp entier
+        "exp": int(expire.timestamp()),
+        "iat": int(now.timestamp()),
         "roles": roles,
     }
 
@@ -40,5 +39,4 @@ def create_refresh_token(subject: str) -> str:
 
 
 def decode_token(token: str) -> Dict[str, Any]:
-    # Pas de changement ici, mais assure-toi que SECRET_KEY est une string
     return jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])

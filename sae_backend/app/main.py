@@ -73,8 +73,6 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
 def authenticate_user(user_number: str, password: str):
-    """Vérifie les identifiants utilisateur en utilisant
-    le user_number (str)."""
     user = get_user_by_user_number(user_number)
     if user and verify_password(password, user.password):
         return user
@@ -82,7 +80,6 @@ def authenticate_user(user_number: str, password: str):
 
 
 def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
-    """Décode et valide le token pour obtenir l'utilisateur actuel (via ID)."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Impossible de valider les identifiants",
@@ -108,7 +105,6 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
 
 
 def get_user_by_user_number(number: str):
-    """Recherche un utilisateur par son user_number."""
     for user in FAKE_USERS_DB.values():
         if user.user_number == number:
             return user
@@ -117,7 +113,6 @@ def get_user_by_user_number(number: str):
 
 @app.post("/token", response_model=Token)
 async def login_for_access_token(form_data: UserLogin):
-    """Route pour échanger le user_number/mot de passe contre un JWT."""
     user = authenticate_user("p2301778", form_data.password)
 
     if not user:
@@ -133,8 +128,6 @@ async def login_for_access_token(form_data: UserLogin):
 # Route Protégée
 @app.get("/users/me")
 async def read_users_me(current_user: User = Depends(get_current_user)):
-    """Route protégée qui retourne l'utilisateur actuellement connecté."""
-    # Le user est directement injecté par la dépendance `get_current_user`
     return {
         "id": current_user.id,
         "email": current_user.email,
