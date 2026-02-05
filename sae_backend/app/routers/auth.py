@@ -16,7 +16,7 @@ fake_users_db = {
         "id": 1,
         "email": "student@example.com",
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn9"
-                           "6p36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "6p36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "Student Doe",
         "roles": ["student"],
         "is_active": True,
@@ -25,7 +25,7 @@ fake_users_db = {
         "id": 2,
         "email": "admin@example.com",
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p"
-                           "36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "Admin User",
         "roles": ["admin"],
         "is_active": True,
@@ -34,7 +34,7 @@ fake_users_db = {
         "id": 3,
         "email": "teacher@example.com",
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p"
-                           "36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "teacher User",
         "roles": ["teacher"],
         "is_active": True,
@@ -43,7 +43,7 @@ fake_users_db = {
         "id": 4,
         "email": "headteacher@example.com",
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96"
-                           "p36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "p36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "headteacher User",
         "roles": ["headteacher"],
         "is_active": True,
@@ -52,7 +52,7 @@ fake_users_db = {
         "id": 5,
         "email": "director@example.com",
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p"
-                           "36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "director User",
         "roles": ["director"],
         "is_active": True,
@@ -61,7 +61,7 @@ fake_users_db = {
         "id": 6,
         "email": "secretariat@example.com",
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p3"
-                           "6WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "6WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "secretariat User",
         "roles": ["secretariat"],
         "is_active": True,
@@ -70,7 +70,7 @@ fake_users_db = {
         "id": 7,
         "email": "alumni@example.com",
         "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn"
-                           "96p36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "96p36WQoeG6Lruj3vjPGga31lW",  # "secret"
         "full_name": "alumni User",
         "roles": ["alumni"],
         "is_active": True,
@@ -86,18 +86,14 @@ async def login_for_access_token(
     try:
         user = fake_users_db.get(form_data.username)
         if not user:
-            raise HTTPException(status_code=401,
-                                detail="User not found")
+            raise HTTPException(status_code=401, detail="User not found")
 
-        is_valid = verify_password(form_data.password,
-                                   user["hashed_password"])
+        is_valid = verify_password(form_data.password, user["hashed_password"])
 
         if not is_valid:
-            raise HTTPException(status_code=401,
-                                detail="Wrong password")
+            raise HTTPException(status_code=401, detail="Wrong password")
 
-        access_token = create_access_token(
-            subject=user["email"], roles=user["roles"])
+        access_token = create_access_token(subject=user["email"], roles=user["roles"])
 
         return {
             "access_token": access_token,
@@ -136,8 +132,7 @@ async def refresh_token(refresh_token: str = Body(...)) -> Any:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, detail="Inactive user"
             )
-        access_token_expires = (timedelta
-                                (minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES))
+        access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
         access_token = create_access_token(
             subject=email, roles=user["roles"], expires_delta=access_token_expires
         )
