@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr
 from typing import List, Optional
 
 
@@ -7,12 +7,12 @@ class User(BaseModel):
     user_number: str
     last_name: str
     first_name: str
-    email: EmailStr  # Valide automatiquement le format de l'email
+    email: EmailStr
     password: str
     roles: List[str] = []
 
     class Config:
-        from_attributes = True  # Permet de convertir des objets ORM (Base de données) en modèle Pydantic
+        from_attributes = True
 
 
 class UserOut(BaseModel):

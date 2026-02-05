@@ -2,7 +2,7 @@ from datetime import timedelta
 from typing import Any, Annotated
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
-from jose import jwt, JWTError
+from jose import JWTError
 from auth.jwt_handler import create_access_token, create_refresh_token, decode_token
 from auth.role_checker import RoleChecker
 from auth.utils import verify_password

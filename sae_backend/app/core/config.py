@@ -1,8 +1,3 @@
-import secrets
-from typing import Optional, Dict, Any
-from pydantic import validator
-
-
 class Settings:
     API_STR: str = "/api"
     PROJECT_NAME: str = "Curs'up"
