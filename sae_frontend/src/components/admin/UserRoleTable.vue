@@ -35,8 +35,6 @@ const initializeData = (data: User[]) => {
   localData.value = data.map(item => ({ ...item }));
 };
 
-
-
 const openRoleModal = (user: User) => {
   selectedUser.value = user;
   showRoleModal.value = true;
@@ -68,6 +66,14 @@ const filteredData = computed(() => {
   return result.sort((a, b) => a.name.localeCompare(b.name));
 });
 
+const deleteRow = (index : number) => {
+  const userToDelete = filteredData.value[index];
+  const realIndex = localData.value.findIndex(u => u.email === userToDelete.email);
+  if (realIndex !== -1) {
+    localData.value.splice(realIndex, 1);
+  }
+};
+
 defineExpose({
   showAccessModal,
   localData,
@@ -96,7 +102,7 @@ defineExpose({
       </thead>
 
       <tbody class="divide-y divide-gray-border">
-      <tr v-for="(user, index) in filteredData" :key="user.email || index">
+      <tr v-for="(user, index) in filteredData" :key="index">
         <td class="px-6 py-4">
           <div class="flex items-center gap-4">
             <div class="w-10 h-10 bg-black rounded-full flex-shrink-0"></div>
@@ -133,7 +139,7 @@ defineExpose({
             <button @click="openRoleModal(user)" class="p-2 text-gray-primary-text hover:text-blue-primary rounded-full">
               <Edit />
             </button>
-            <button class="p-2 text-gray-primary-text hover:text-red-primary rounded-full">
+            <button @click="deleteRow(index)" class="p-2 text-gray-primary-text hover:text-red-primary rounded-full">
               <Delete/>
             </button>
           </div>
