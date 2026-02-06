@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from fastapi import HTTPException
 from models.professional_experience import ProfessionalExperience
 
+
 def get_all_professional_experience(db: Session):
     result = db.execute(
         text(
