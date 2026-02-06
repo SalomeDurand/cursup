@@ -1,4 +1,4 @@
-# Database 
+# Database
 
 ## Install database 
 
@@ -56,6 +56,7 @@ brew services start mariadb
 ## Install sae database
 
 Launch mariadb:
+
 ```bash
 sudo mysql -u root
 ```
