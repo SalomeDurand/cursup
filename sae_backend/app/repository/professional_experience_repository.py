@@ -3,14 +3,21 @@ from sqlalchemy.orm import Session
 from fastapi import HTTPException
 from models.professional_experience import ProfessionalExperience
 
+
 def get_all_professional_experience(db: Session):
-    result = db.execute(text("SELECT id, company_name, job_title, start_date, end_date, description, skills_details, improvement FROM ProfessionalExperience"))
+    result = db.execute(
+        text(
+            "SELECT id, company_name, job_title, start_date, end_date,"
+            "description, skills_details, improvement FROM ProfessionalExperience"
+        )
+    )
     experiences = []
     for row in result:
         row_dict = dict(row._mapping)
         exp = ProfessionalExperience(**row_dict)
         experiences.append(exp)
     return [exp.__dict__ for exp in experiences]
+
 
 def get_experiences(db: Session):
     try:
@@ -21,10 +28,14 @@ def get_experiences(db: Session):
 
 
 def add_experience(data: ProfessionalExperience, db: Session):
-    query = text("""
-        INSERT INTO ProfessionalExperience (company_name, job_title, start_date, end_date, description, skills_details, improvement)
-        VALUES (:company_name, :job_title, :start_date, :end_date, :description, :skills_details, :improvement)
-    """)
+    query = text(
+        """
+        INSERT INTO ProfessionalExperience (company_name, job_title,
+        start_date, end_date, description, skills_details, improvement)
+        VALUES (:company_name, :job_title, :start_date, :end_date, :description,
+        :skills_details, :improvement)
+    """
+    )
     db.execute(
         query,
         {
@@ -38,7 +49,6 @@ def add_experience(data: ProfessionalExperience, db: Session):
         },
     )
     db.commit()
-
 
     return {"message": "Experience added with success"}
 

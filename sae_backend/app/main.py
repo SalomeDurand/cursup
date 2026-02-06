@@ -14,7 +14,11 @@ from models.user import User
 from models.user_login import UserLogin
 from models.professional_experience import ProfessionalExperience
 from repository.annotation_repository import get_all_annotation
-from repository.professional_experience_repository import get_experiences, add_experience, delete_experience_by_id
+from repository.professional_experience_repository import (
+    get_experiences,
+    add_experience,
+    delete_experience_by_id,
+)
 from repository.user_repository import get_all_users
 from routers import auth, users
 from sqlalchemy import text
@@ -110,6 +114,7 @@ def get_user_by_user_number(number: str):
             return user
     return None
 
+
 @app.post("/token", response_model=Token)
 async def login_for_access_token(form_data: UserLogin):
     user = authenticate_user("p2301778", form_data.password)
@@ -177,15 +182,20 @@ def read_users(db: Session = Depends(get_db)):
 def read_annotation(db: Session = Depends(get_db)):
     return get_all_annotation(db)
 
+
 @app.get("/get_experiences")
 def read_experiences(db: Session = Depends(get_db)):
     return get_experiences(db)
+
 
 @app.post("/add_experience")
 def post_experiences(data: ProfessionalExperience, db: Session = Depends(get_db)):
     return add_experience(data, db)
 
+
 @app.delete("/experiences/{exp_id}")
-def delete_experience_route(exp_id: int = Path(..., description="ID de l'expérience à supprimer"),
-                            db: Session = Depends(get_db)):
+def delete_experience_route(
+    exp_id: int = Path(..., description="ID de l'expérience à supprimer"),
+    db: Session = Depends(get_db),
+):
     return delete_experience_by_id(exp_id, db)
