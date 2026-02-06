@@ -6,18 +6,18 @@ from core.security import (
     create_access_token,
     verify_password,
 )
-from fastapi import Depends, FastAPI, HTTPException, status, Path
+from fastapi import Depends, FastAPI, HTTPException, Path, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
+from models.professional_experience import ProfessionalExperience
 from models.token import Token
 from models.user import User
 from models.user_login import UserLogin
-from models.professional_experience import ProfessionalExperience
 from repository.annotation_repository import get_all_annotation
 from repository.professional_experience_repository import (
-    get_experiences,
     add_experience,
     delete_experience_by_id,
+    get_experiences,
 )
 from repository.user_repository import get_all_users
 from routers import auth, users

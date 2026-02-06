@@ -1,7 +1,7 @@
-from sqlalchemy import text
-from sqlalchemy.orm import Session
 from fastapi import HTTPException
 from models.professional_experience import ProfessionalExperience
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 
 def get_all_professional_experience(db: Session):
