@@ -19,7 +19,6 @@ from repository.user_repository import get_all_users
 from routers import auth, users
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from starlette.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title=settings.PROJECT_NAME, openapi_url=f"{settings.API_STR}/openapi.json"
@@ -34,11 +33,6 @@ app.add_middleware(
 )
 
 app.include_router(data_router, prefix="/api")
-
-
-@app.get("/")
-async def root():
-    return {"message": "Bienvenue sur l'API SAE Backend"}
 
 
 @app.get("/health")
@@ -85,7 +79,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
 def authenticate_user(user_number: str, password: str):
-    user = get_user_by_user_number(user_number)
+    user = get_user_by_number(user_number)
     if user and verify_password(password, user.password):
         return user
     return None
