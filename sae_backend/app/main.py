@@ -6,14 +6,15 @@ from core.security import (
     create_access_token,
     verify_password,
 )
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, status, Path
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from models.token import Token
 from models.user import User
 from models.user_login import UserLogin
+from models.professional_experience import ProfessionalExperience
 from repository.annotation_repository import get_all_annotation
-from repository.professional_experience_repository import get_experiences
+from repository.professional_experience_repository import get_experiences, add_experience, delete_experience_by_id
 from repository.user_repository import get_all_users
 from routers import auth, users
 from sqlalchemy import text
@@ -179,3 +180,12 @@ def read_annotation(db: Session = Depends(get_db)):
 @app.get("/get_experiences")
 def read_experiences(db: Session = Depends(get_db)):
     return get_experiences(db)
+
+@app.post("/add_experience")
+def post_experiences(data: ProfessionalExperience, db: Session = Depends(get_db)):
+    return add_experience(data, db)
+
+@app.delete("/experiences/{exp_id}")
+def delete_experience_route(exp_id: int = Path(..., description="ID de l'expérience à supprimer"),
+                            db: Session = Depends(get_db)):
+    return delete_experience_by_id(exp_id, db)

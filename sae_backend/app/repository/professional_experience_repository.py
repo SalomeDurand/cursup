@@ -1,30 +1,48 @@
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
+from models.professional_experience import ProfessionalExperience
 
 def get_all_professional_experience(db: Session):
-    result = db.execute(text("SELECT * FROM ProfessionalExperience"))
-    return [dict(row) for row in result]
+    result = db.execute(text("SELECT id, company_name, job_title, start_date, end_date, description FROM ProfessionalExperience"))
+    experiences = []
+    for row in result:
+        row_dict = dict(row._mapping)
+        exp = ProfessionalExperience(**row_dict)
+        experiences.append(exp)
+    return [exp.__dict__ for exp in experiences]
 
 def get_experiences(db: Session):
     try:
         experiences = get_all_professional_experience(db)
         return experiences
     except Exception as e:
-        print("Erreur route /experience:", e)
         raise HTTPException(status_code=500, detail=str(e))
 
-def add_experience(data: dict, db: Session):
-    exp_id = create_experience(
-        db,
-        company=data["company_name"],
-        job=data["job_title"],
-        start=data["start_date"],
-        end=data["end_date"],
-        description=data["description"]
-    )
-    return { "id": exp_id, **data }
 
-def remove_experience(id: int, db: Session):
-    delete_experience(db, id)
-    return {"message": "Experience deleted"}
+def add_experience(data: ProfessionalExperience, db: Session):
+    query = text("""
+        INSERT INTO ProfessionalExperience (company_name, job_title, start_date, end_date, description)
+        VALUES (:company_name, :job_title, :start_date, :end_date, :description)
+    """)
+    db.execute(
+        query,
+        {
+            "company_name": data.company_name,
+            "job_title": data.job_title,
+            "start_date": data.start_date,
+            "end_date": data.end_date,
+            "description": data.description,
+        },
+    )
+    db.commit()
+
+
+    return {"message": "Experience added with success"}
+
+
+def delete_experience_by_id(exp_id: int, db: Session):
+    query = text("DELETE FROM ProfessionalExperience WHERE id = :id")
+    db.execute(query, {"id": exp_id})
+    db.commit()
+    return {"message": f"Experience {exp_id} deleted successfully"}

@@ -168,6 +168,8 @@ CREATE TABLE `ProfessionalExperience`
     `company_name` varchar(255) NOT NULL,
     `job_title`    varchar(255) NOT NULL,
     `start_date`   date         NOT NULL,
+    `end_date`     date,
+    `description`  text,
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
