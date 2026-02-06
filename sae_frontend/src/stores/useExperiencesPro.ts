@@ -1,6 +1,7 @@
 import { ref, onMounted } from 'vue'
 
 export type Experience = {
+  id?: number
   poste: string
   entreprise: string
   dateDebut: string
@@ -11,12 +12,23 @@ export type Experience = {
   dateFin: string
 }
 
+type ExperienceFromAPI = {
+  id: number
+  job_title: string
+  company_name: string
+  start_date: string
+  end_date?: string | null
+  description?: string | null
+  skills_details?: string | null
+  improvement?: string | null
+}
+
 const experiences = ref<Experience[]>([])
 
 async function fetchExperiences() {
   const res = await fetch('http://localhost:8000/get_experiences')
   const data = await res.json()
-  experiences.value = data.map((exp: never) => ({
+  experiences.value = data.map((exp: ExperienceFromAPI) => ({
     id: exp.id,
     poste: exp.job_title,
     entreprise: exp.company_name,
