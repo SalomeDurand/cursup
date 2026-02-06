@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import {computed, ref, watch} from 'vue';
 import Edit from '~icons/material-symbols/edit-square'
 import Delete from '~icons/material-symbols/delete-outline'
 import RoleRightModal from "@/components/admin/RoleRightModal.vue";
@@ -14,7 +14,8 @@ interface User {
 }
 
 const props = defineProps<{
-  data: User[]
+  data: User[],
+  selectedRole: string
 }>();
 
 const headers = [
@@ -33,6 +34,8 @@ const selectedUser = ref<User | null>(null);
 const initializeData = (data: User[]) => {
   localData.value = data.map(item => ({ ...item }));
 };
+
+
 
 const openRoleModal = (user: User) => {
   selectedUser.value = user;
@@ -56,6 +59,14 @@ watch(() => props.data, (newData) => {
   initializeData(newData);
 }, {immediate: true});
 
+
+const filteredData = computed(() => {
+  let result = [...localData.value];
+  if (props.selectedRole) {
+    result = result.filter(user => user.roles.includes(props.selectedRole));
+  }
+  return result.sort((a, b) => a.name.localeCompare(b.name));
+});
 
 defineExpose({
   showAccessModal,
@@ -85,7 +96,7 @@ defineExpose({
       </thead>
 
       <tbody class="divide-y divide-gray-border">
-      <tr v-for="(user, index) in localData" :key="index">
+      <tr v-for="(user, index) in filteredData" :key="user.email || index">
         <td class="px-6 py-4">
           <div class="flex items-center gap-4">
             <div class="w-10 h-10 bg-black rounded-full flex-shrink-0"></div>
@@ -126,6 +137,11 @@ defineExpose({
               <Delete/>
             </button>
           </div>
+        </td>
+      </tr>
+      <tr v-if="filteredData.length === 0">
+        <td colspan="5" class="px-6 py-10 text-center text-gray-500 italic">
+          Aucun utilisateur trouvé pour ce rôle.
         </td>
       </tr>
       </tbody>
