@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 
 export type Experience = {
   poste: string
@@ -14,25 +14,38 @@ export type Experience = {
 const experiences = ref<Experience[]>([])
 
 async function fetchExperiences() {
-  const res = await fetch('http://localhost:8000/experiences/')
-  experiences.value = await res.json()
+  const res = await fetch('http://localhost:8000/get_experiences')
+  const data = await res.json()
+  experiences.value = data.map((exp: never) => ({
+    id: exp.id,
+    poste: exp.job_title,
+    entreprise: exp.company_name,
+    dateDebut: exp.start_date,
+    dateFin: exp.end_date || '',
+    description: exp.description || '',
+    skills: 'yes',
+    skillsDetails: exp.skills_details || '',
+    improvement: exp.improvement || '',
+  }))
 }
 
 export function useExperiences() {
   async function addExperience(exp: Experience) {
-    const res = await fetch('http://localhost:8000/experiences/', {
+    await fetch('http://localhost:8000/add_experience', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         company_name: exp.entreprise,
         job_title: exp.poste,
         start_date: exp.dateDebut,
-        end_date: exp.dateFin,
-        description: exp.description,
+        end_date: exp.dateFin || null,
+        description: exp.description || null,
+        skills_details: exp.skillsDetails || null,
+        improvement: exp.improvement || null,
       }),
     })
-    const newExp = await res.json()
-    experiences.value.push(newExp)
+
+    await fetchExperiences()
   }
 
   async function removeExperience(id: number) {
@@ -42,6 +55,8 @@ export function useExperiences() {
 
     await fetchExperiences()
   }
+
+  onMounted(fetchExperiences)
 
   return {
     experiences,

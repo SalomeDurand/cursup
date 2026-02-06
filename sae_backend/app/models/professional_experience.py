@@ -11,3 +11,5 @@ class ProfessionalExperience:
     end_date: Optional[date] = None
     description: Optional[str] = None
     id: Optional[int] = None
+    skills_details: Optional[str] = None
+    improvement: Optional[str] = None

@@ -114,6 +114,7 @@ const selectedStudentData = {
 
 const emploisFromForm = computed<Experience[]>(() =>
   experiences.value.map((exp) => ({
+    id: exp.id,
     poste: exp.poste,
     entreprise: exp.entreprise,
     dateDebut: exp.dateDebut,

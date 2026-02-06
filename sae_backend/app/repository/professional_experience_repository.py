@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from models.professional_experience import ProfessionalExperience
 
 def get_all_professional_experience(db: Session):
-    result = db.execute(text("SELECT id, company_name, job_title, start_date, end_date, description FROM ProfessionalExperience"))
+    result = db.execute(text("SELECT id, company_name, job_title, start_date, end_date, description, skills_details, improvement FROM ProfessionalExperience"))
     experiences = []
     for row in result:
         row_dict = dict(row._mapping)
@@ -22,8 +22,8 @@ def get_experiences(db: Session):
 
 def add_experience(data: ProfessionalExperience, db: Session):
     query = text("""
-        INSERT INTO ProfessionalExperience (company_name, job_title, start_date, end_date, description)
-        VALUES (:company_name, :job_title, :start_date, :end_date, :description)
+        INSERT INTO ProfessionalExperience (company_name, job_title, start_date, end_date, description, skills_details, improvement)
+        VALUES (:company_name, :job_title, :start_date, :end_date, :description, :skills_details, :improvement)
     """)
     db.execute(
         query,
@@ -33,6 +33,8 @@ def add_experience(data: ProfessionalExperience, db: Session):
             "start_date": data.start_date,
             "end_date": data.end_date,
             "description": data.description,
+            "skills_details": data.skills_details,
+            "improvement": data.improvement,
         },
     )
     db.commit()
