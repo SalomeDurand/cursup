@@ -1,12 +1,13 @@
 from fastapi import HTTPException
+from models.tickets import Ticket
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from models.tickets import Ticket
 
 
 def get_all_tickets(db: Session):
     query = text(
-        "SELECT id, objet, demandeur, status, priorite, assigne, description, created_at "
+        "SELECT id, objet, demandeur, status, priorite, assigne,"
+        "description, created_at "
         "FROM Tickets"
     )
     result = db.execute(query)
@@ -27,8 +28,10 @@ def get_tickets(db: Session):
 
 def add_ticket(data: Ticket, db: Session):
     query = text("""
-                 INSERT INTO Tickets (objet, demandeur, status, priorite, assigne, description)
-                 VALUES (:objet, :demandeur, :status, :priorite, :assigne, :description)
+                 INSERT INTO Tickets (objet, demandeur, status, priorite,
+                                      assigne, description)
+                 VALUES (:objet, :demandeur, :status, :priorite,
+                         :assigne, :description)
                  """)
     db.execute(
         query,
@@ -54,7 +57,8 @@ def delete_ticket_by_id(ticket_id: int, db: Session):
 
 def get_ticket_by_id(ticket_id: int, db: Session):
     query = text(
-        "SELECT id, objet, demandeur, status, priorite, assigne, description, created_at "
+        "SELECT id, objet, demandeur, status, priorite, assigne,"
+        "description, created_at "
         "FROM Tickets WHERE id = :id"
     )
     result = db.execute(query, {"id": ticket_id}).first()
