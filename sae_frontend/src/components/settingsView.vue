@@ -4,13 +4,18 @@ import { ref, computed } from 'vue'
 import DropDown from './dropDown.vue'
 import Visibility from '~icons/material-symbols/visibility'
 import VisibilityOff from '~icons/material-symbols/visibility-off'
+import { type Item, useTicketStore } from '@/stores/ticketsStore'
+import { useToast } from 'vue-toastification'
+
+const ticketStore = useTicketStore()
+const toast = useToast()
 
 const userInfo = ref({
   nom: 'Thivent',
   prenom: 'Lucas',
   dateNaissance: '24/12/2005',
   email: 'lucas.thivent@gmail.com',
-  motDePasse: '****************'
+  motDePasse: '****************',
 })
 
 const isEmailVisible = ref(false)
@@ -35,16 +40,39 @@ const ticketForm = ref({
   nom: '',
   prenom: '',
   objet: '',
-  demande: ''
+  demande: '',
 })
 
-const objetOptions = [
-  { label: 'Demande de modification' },
-  { label: 'Autre' }
-]
+const objetOptions = [{ label: 'Demande de modification' }, { label: 'Autre' }]
+const errorMessage = ref('')
 
-const submitTicket = () => {
-  console.log('Ticket envoyé:', ticketForm.value)
+const submitTicket = async () => {
+  errorMessage.value = ''
+
+  if (!ticketForm.value.nom.trim() ||
+    !ticketForm.value.prenom.trim() ||
+    !ticketForm.value.objet.trim() ||
+    !ticketForm.value.demande.trim()) {
+    errorMessage.value = 'Veuillez remplir tous les champs avant de soumettre le ticket'
+    return
+  }
+
+  const newTicket: Omit<Item, 'id'> = {
+    objet: ticketForm.value.objet,
+    demandeur: `${ticketForm.value.nom} ${ticketForm.value.prenom}`,
+    status: 'En attente',
+    priorite: 'Normale',
+    assigne: 'Non assigné',
+    description: ticketForm.value.demande,
+  }
+
+  try {
+    await ticketStore.addTicket(newTicket)
+    toast.success(`Ticket "${ticketForm.value.objet}" envoyé.`)
+    ticketForm.value = { nom: '', prenom: '', objet: '', demande: '' }
+  } catch (e) {
+    toast.error('Erreur lors de l’envoi du ticket')
+  }
 }
 </script>
 
@@ -105,7 +133,9 @@ const submitTicket = () => {
                 @click="toggleEmailVisibility"
               />
             </div>
-            <a href="#" class="text-xs text-blue-primary hover:underline">Modifier votre e-mail ↗</a>
+            <a href="#" class="text-xs text-blue-primary hover:underline"
+              >Modifier votre e-mail ↗</a
+            >
           </div>
 
           <div class="mb-4">
@@ -116,7 +146,9 @@ const submitTicket = () => {
               disabled
               class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
             />
-            <a href="#" class="text-xs text-blue-primary hover:underline">Modifier votre mot de passe ↗</a>
+            <a href="#" class="text-xs text-blue-primary hover:underline"
+              >Modifier votre mot de passe ↗</a
+            >
           </div>
         </div>
       </slot>
@@ -147,7 +179,11 @@ const submitTicket = () => {
           <div class="mb-4">
             <label class="text-sm text-gray-secondary-text">Objet</label>
             <div class="mt-1">
-              <DropDown :options="objetOptions" placeholder="Sélectionner un objet" />
+              <DropDown
+                :options="objetOptions"
+                placeholder="Sélectionner un objet"
+                @select="(value) => (ticketForm.objet = value.label)"
+              />
             </div>
           </div>
 
@@ -166,6 +202,10 @@ const submitTicket = () => {
           >
             Envoyer
           </button>
+
+          <p v-if="errorMessage" class="text-red-600 text-sm mt-2">
+            {{ errorMessage }}
+          </p>
         </div>
       </slot>
     </div>

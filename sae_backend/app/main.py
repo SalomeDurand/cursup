@@ -1,3 +1,4 @@
+from typing import List
 from core.config import settings
 from core.database.database import get_db, test_db_tables
 from core.security import (
@@ -10,6 +11,7 @@ from fastapi import Depends, FastAPI, HTTPException, Path, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from models.professional_experience import ProfessionalExperience
+from models.tickets import Ticket
 from models.token import Token
 from models.user import User
 from models.user_login import UserLogin
@@ -19,6 +21,7 @@ from repository.professional_experience_repository import (
     delete_experience_by_id,
     get_experiences,
 )
+from repository.tickets_repository import get_all_tickets, add_ticket, get_ticket_by_id, delete_ticket_by_id
 from repository.user_repository import get_all_users
 from routers import auth, users
 from sqlalchemy import text
@@ -199,3 +202,22 @@ def delete_experience_route(
     db: Session = Depends(get_db),
 ):
     return delete_experience_by_id(exp_id, db)
+
+@app.get("/tickets", response_model=List[Ticket])
+def read_tickets(db: Session = Depends(get_db)):
+    return get_all_tickets(db)
+
+
+@app.get("/tickets/{ticket_id}", response_model=Ticket)
+def read_ticket(ticket_id: int = Path(..., description="ID du ticket"), db: Session = Depends(get_db)):
+    return get_ticket_by_id(ticket_id, db)
+
+
+@app.post("/tickets", response_model=dict)
+def create_ticket(ticket: Ticket, db: Session = Depends(get_db)):
+    return add_ticket(ticket, db)
+
+
+@app.delete("/tickets/{ticket_id}", response_model=dict)
+def delete_ticket(ticket_id: int = Path(..., description="ID du ticket à supprimer"), db: Session = Depends(get_db)):
+    return delete_ticket_by_id(ticket_id, db)
