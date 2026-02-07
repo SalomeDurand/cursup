@@ -42,7 +42,7 @@ describe('ItemTable.vue', () => {
 
   it('initializes localData from props with detailVisible false', () => {
     expect(wrapper.vm.localData.length).toBe(items.length);
-    expect(wrapper.vm.localData[0].id).toBe('1');
+    expect(wrapper.vm.localData[0].id).toBe(1);
     expect(wrapper.vm.localData[0].detailVisible).toBe(false);
   });
 
@@ -104,7 +104,7 @@ describe('ItemTable.vue', () => {
     ];
     await wrapper.setProps({ data: newItems });
     expect(wrapper.vm.localData.length).toBe(1);
-    expect(wrapper.vm.localData[0].id).toBe('4');
+    expect(wrapper.vm.localData[0].id).toBe(4);
   });
 
   it('keeps detailVisible when updating props if id matches', async () => {
