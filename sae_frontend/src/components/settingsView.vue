@@ -70,7 +70,7 @@ const submitTicket = async () => {
     await ticketStore.addTicket(newTicket)
     toast.success(`Ticket "${ticketForm.value.objet}" envoyé.`)
     ticketForm.value = { nom: '', prenom: '', objet: '', demande: '' }
-  } catch (e) {
+  } catch {
     toast.error('Erreur lors de l’envoi du ticket')
   }
 }
