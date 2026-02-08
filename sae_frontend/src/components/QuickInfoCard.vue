@@ -4,7 +4,9 @@ const props = defineProps({
   data: [String, Number],
   icon: Object,
   info: String,
-  color: String
+  color: String,
+  link: String,
+  linkText: String,
 })
 
 
@@ -31,5 +33,8 @@ const getIconColors = (color: string | undefined ) => {
     </div>
     </div>
     <p class="text-base">{{ props.info }}</p>
+    <a :href="props.link" class="inline-block text-sm text-blue-primary hover:underline">
+      {{ props.linkText }}
+    </a>
   </div>
 </template>

@@ -37,9 +37,9 @@ const filteredStudents = computed(() => {
 <template>
   <div class="flex flex-col h-full bg-gray-100 p-4 gap-4">
     <div class="flex gap-4 overflow-x-auto">
-      <QuickInfoCard title="Étudiants suivis" data="65" :icon="GroupStudent" info="" color="blue" />
-      <QuickInfoCard title="Étudiants en difficulté" data="5" :icon="Alerts" info="" color="red" />
-      <QuickInfoCard title="Taux de réussite" data="89 %" :icon="Stats" info="" color="green" />
+      <QuickInfoCard title="Étudiants suivis" data="65" :icon="GroupStudent" info="" color="blue" link="students" linkText="Voir tous les étudiants suivis ↗"/>
+      <QuickInfoCard title="Étudiants en difficulté" data="5" :icon="Alerts" info="" color="red"/>
+      <QuickInfoCard title="Taux de réussite" data="89 %" :icon="Stats" info="" color="green"/>
       <QuickInfoCard title="Annotations" data="4" :icon="Edit" info="" color="yellow" />
     </div>
 
