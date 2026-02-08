@@ -1,6 +1,6 @@
-from app.api.data.data_routes import router as data_router
 from typing import List
 
+from app.api.data.data_routes import router as data_router
 from core.config import settings
 from core.database.database import get_db, test_db_tables
 from core.security import (
