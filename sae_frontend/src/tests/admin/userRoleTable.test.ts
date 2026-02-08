@@ -21,7 +21,10 @@ describe('UserTable.vue', () => {
 
   beforeEach(() => {
     wrapper = mount(UserTable, {
-      props: { data: users },
+      props: {
+        data: users,
+        selectedRole: 'admin'
+      },
       global: {
         stubs: {
           AccessModal: true,
