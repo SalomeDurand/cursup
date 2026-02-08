@@ -9,7 +9,6 @@ from core.security import (
     create_access_token,
     verify_password,
 )
-from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi import Depends, FastAPI, HTTPException, Path, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
@@ -34,6 +33,7 @@ from repository.user_repository import get_all_users
 from routers import auth, users
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from starlette.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title=settings.PROJECT_NAME, openapi_url=f"{settings.API_STR}/openapi.json"
