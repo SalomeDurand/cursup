@@ -21,9 +21,9 @@ const groupsData: Group[] = [
     id: 0,
     label: 'Groupe A',
     students: [
-      { id: 0, name: 'Alice', enDifficulte: true },
-      { id: 1, name: 'Bob' },
-      { id: 2, name: 'Charlie', enDifficulte: true },
+      { id: 654, name: 'Alice', enDifficulte: true },
+      { id: 654344, name: 'Bob' },
+      { id: 5543, name: 'Charlie', enDifficulte: true },
     ],
     stats: { suivi: 20, enDifficulte: 2, tauxReussite: '95%', annotations: 3 },
   },
@@ -31,8 +31,8 @@ const groupsData: Group[] = [
     id: 1,
     label: 'Groupe B',
     students: [
-      { id: 3, name: 'David' },
-      { id: 4, name: 'Emma', enDifficulte: true },
+      { id: 3232, name: 'David' },
+      { id: 123, name: 'Emma', enDifficulte: true },
     ],
     stats: { suivi: 15, enDifficulte: 1, tauxReussite: '90%', annotations: 2 },
   },
@@ -40,9 +40,9 @@ const groupsData: Group[] = [
     id: 2,
     label: 'Groupe C',
     students: [
-      { id: 5, name: 'Fiona' },
-      { id: 6, name: 'George', enDifficulte: true },
-      { id: 7, name: 'Hugo', enDifficulte: true },
+      { id: 3232, name: 'Fiona' },
+      { id: 123, name: 'George', enDifficulte: true },
+      { id: 2232, name: 'Hugo', enDifficulte: true },
     ],
     stats: { suivi: 30, enDifficulte: 2, tauxReussite: '88%', annotations: 4 },
   },
@@ -86,25 +86,25 @@ const filteredStudents = computed(() => {
       <div class="flex gap-4 flex-shrink-0">
         <QuickInfoCard
           title="Étudiants suivis"
-          :data="selectedGroup.stats.suivi"
+          :data="selectedGroup.stats?.suivi ?? 0"
           :icon="GroupStudent"
           color="blue"
         />
         <QuickInfoCard
           title="Étudiants en difficulté"
-          :data="selectedGroup.stats.enDifficulte"
+          :data="selectedGroup.stats?.enDifficulte ?? 0"
           :icon="Alerts"
           color="red"
         />
         <QuickInfoCard
           title="Taux de réussite"
-          :data="selectedGroup.stats.tauxReussite"
+          :data="selectedGroup.stats?.tauxReussite ?? 0"
           :icon="Stats"
           color="green"
         />
         <QuickInfoCard
           title="Annotations"
-          :data="selectedGroup.stats.annotations"
+          :data="selectedGroup.stats?.annotations ?? 0"
           :icon="Edit"
           color="yellow"
         />
@@ -141,7 +141,9 @@ const filteredStudents = computed(() => {
           <studentCard
             v-for="student in filteredStudents"
             :key="student.id"
+            :selectedCard="student.id"
             variant="banner"
+            type="student"
             :in-difficulty="student.enDifficulte"
           />
         </div>

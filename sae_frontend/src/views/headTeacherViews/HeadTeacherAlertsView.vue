@@ -3,6 +3,15 @@ import Alerts from '~icons/material-symbols/warning-rounded'
 import Edit from '~icons/material-symbols/edit-document-outline'
 import QuickInfoCard from '@/components/QuickInfoCard.vue'
 import StudentCard from '@/components/student/StudentCard.vue'
+import type { Student } from '@/types/student.ts'
+
+const students: Student[] = [
+  { id: 3232, name: 'Alice', enDifficulte: true },
+  { id: 2232, name: 'Charlie', enDifficulte: true },
+  { id: 654344, name: 'Emma', enDifficulte: true },
+  { id: 43346, name: 'George', enDifficulte: true },
+  { id: 75343, name: 'Hugo', enDifficulte: true },
+]
 </script>
 
 <template>
@@ -16,9 +25,14 @@ import StudentCard from '@/components/student/StudentCard.vue'
       class="m-2 flex-1 bg-white rounded-lg shadow-md flex flex-col items-start gap-3 border border-gray-border p-5 overflow-auto"
     >
       <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Étudiants en difficulté</h2>
-      <div v-for="i in 3" :key="i" class="flex flex-col justify-center items-start w-full pr-7">
-        <studentCard variant="banner" :inDifficulty="true"/>
-      </div>
+      <div class="flex flex-col justify-center items-start w-full pr-7">
+        <studentCard v-for="student in students"
+                     :key="student.id"
+                     :selectedCard="student.id"
+                     variant="banner"
+                     type="student"
+                     :in-difficulty="student.enDifficulte"
+        />      </div>
     </div>
   </div>
 </template>
