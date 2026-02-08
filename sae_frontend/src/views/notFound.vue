@@ -30,7 +30,7 @@ const goBack = () => {
         </div>
 
         <p class="text-lg mb-8 font-medium">
-          Désolé, mais vous n'avez pas les autorisations nécessaires pour accéder à cette page ou à cette ressource.
+          La ressource que vous cherchez n'existe pas.
         </p>
 
         <button

@@ -3,7 +3,6 @@ import SurveyListAdmin from '@/components/survey/SurveyListAdmin.vue'
 import SurveyEditor from '@/components/survey/SurveyEditor.vue'
 import SurveyResult from '@/components/survey/SurveyResult.vue'
 import SurveyListStudent from '@/components/survey/SurveyListStudent.vue'
-import SurveyOrchestrator from '@/components/survey/SurveyOrchestrator.vue'
 import { useUserStore } from '@/stores/userStore.ts'
 import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
 import teacherSubjectView from '@/views/teacherViews/teacherSubjectView.vue'
@@ -42,46 +41,32 @@ import LinkMonitoring from '@/views/admin/LinkMonitoring.vue'
 import ImportDataViewAdmin from '@/views/admin/ImportDataView.vue'
 import TicketsView from '@/views/admin/TicketsView.vue'
 import AdminLayout from '@/components/layouts/AdminLayout.vue'
-import LoginForm from "@/components/auth/LoginForm.vue";
-import forbidden from "@/views/forbiddenView.vue";
-import notFound from "@/views/notFound.vue";
+import LoginForm from '@/components/auth/LoginForm.vue'
+import forbidden from '@/views/forbiddenView.vue'
+import notFound from '@/views/notFound.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-
     {
-      path: "/",
+      path: '/',
       component: LoginForm,
-      name: "Login"
+      name: 'Login',
     },
     {
       path: '/403',
       name: 'Forbidden',
-      component: forbidden
+      component: forbidden,
     },
     {
       path: '/404',
       name: 'Not Found',
-      component: notFound
+      component: notFound,
     },
     {
       path: '/:pathMatch(.*)*',
       name: 'NotFound',
-      component: notFound
-    },
-    // Admin routes for surveys (temporary)
-    {
-      path: '/admin',
-      component: SurveyOrchestrator,
-      meta: { requiresRole: ['admin'] },
-      children: [
-        { path: '', redirect: '/admin/surveys' },
-        { path: 'surveys', component: SurveyListAdmin, name: 'AdminSurveyList' },
-        { path: 'surveys/new', component: SurveyEditor, name: 'AdminSurveyNew' },
-        { path: 'surveys/:id/edit', component: SurveyEditor, props: true, name: 'AdminSurveyEdit' },
-        { path: 'surveys/results', component: SurveyResult, name: 'AdminSurveyResults' },
-      ],
+      component: notFound,
     },
 
     {
@@ -106,7 +91,9 @@ export const router = createRouter({
           component: StudentFollow,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Suivi des élèves',
+              description: 'Retrouvez et consultez les dossiers des élèves.',
+              hasSearch: false,
             },
           },
         },
@@ -124,7 +111,9 @@ export const router = createRouter({
           component: AbsenceManagement,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Absences',
+              description: "Gérez les feuilles d'absences.",
+              hasSearch: false,
             },
           },
         },
@@ -133,7 +122,9 @@ export const router = createRouter({
           component: ImportDataView,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Importation',
+              description: 'Importez les fichiers nécessaires pour la récupération des données.',
+              hasSearch: false,
             },
           },
         },
@@ -157,12 +148,6 @@ export const router = createRouter({
       meta: { requiresRole: ['admin'] },
       children: [
         { path: '', redirect: '/admin/dashboard' },
-        { path: 'dashboard', component: DashBoardAdmin, name: 'DashboardAdmin' },
-        { path: 'parameters', component: ParametersView, name: 'Parameters' },
-        { path: 'user-access', component: UserAccessView, name: 'UserAccess' },
-        { path: 'tickets', component: TicketsView, name: 'Tickets' },
-        { path: 'link-monitoring', component: LinkMonitoring, name: 'LinkMonitoring' },
-        { path: 'import-data', component: ImportDataViewAdmin, name: 'ImportDataAdmin' },
         {
           path: 'dashboard',
           component: DashBoardAdmin,
@@ -175,31 +160,41 @@ export const router = createRouter({
             },
           },
         },
-        { path: 'parameters', component: ParametersView, name: 'Parameters',
+        {
+          path: 'parameters',
+          component: ParametersView,
+          name: 'Parameters',
           meta: {
             header: {
-              title: 'Paramètres de l\'application',
+              title: "Paramètres de l'application",
               hasSearch: false,
             },
           },
         },
-        { path: 'user-access', component: UserAccessView, name: 'UserAccess',
+        {
+          path: 'user-access',
+          component: UserAccessView,
+          name: 'UserAccess',
           meta: {
             header: {
-              title: 'Accès utilisateur',
-              hasSearch: false,
+              hasSearch: true,
             },
           },
         },
-        { path: 'tickets', component: TicketsView, name: 'Tickets',
+        {
+          path: 'tickets',
+          component: TicketsView,
+          name: 'Tickets',
           meta: {
             header: {
-              title: 'Tickets',
-              hasSearch: false,
+              hasSearch: true,
             },
           },
         },
-        { path: 'link-monitoring', component: LinkMonitoring, name: 'LinkMonitoring',
+        {
+          path: 'link-monitoring',
+          component: LinkMonitoring,
+          name: 'LinkMonitoring',
           meta: {
             header: {
               title: 'Supervision des liens',
@@ -207,7 +202,10 @@ export const router = createRouter({
             },
           },
         },
-        { path: 'import-data', component: ImportDataViewAdmin, name: 'ImportDataAdmin',
+        {
+          path: 'import-data',
+          component: ImportDataViewAdmin,
+          name: 'ImportDataAdmin',
           meta: {
             header: {
               title: 'Import des données',
@@ -235,13 +233,30 @@ export const router = createRouter({
       meta: { requiresRole: ['admin', 'teacher'] },
       children: [
         { path: '', redirect: 'teacher/students' },
-        { path: 'students', component: teacherStudentsView },
-        { path: 'subjects', component: teacherSubjectView },
+        {
+          path: 'students',
+          component: teacherStudentsView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'subjects',
+          component: teacherSubjectView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
         {
           path: 'settings',
           component: settingsView,
           meta: {
             header: {
+              title: 'Paramètres',
               hasSearch: false,
             },
           },
@@ -283,7 +298,7 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: true,
+              hasSearch: false,
             },
           },
         },
@@ -432,7 +447,9 @@ export const router = createRouter({
           component: StudentBackgroundView,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Parcours',
+              description: 'Retrouvez votre parcours académique et professionnel.',
+              hasSearch: false,
             },
           },
         },
@@ -456,8 +473,7 @@ export const router = createRouter({
           component: StudentProjectView,
           meta: {
             header: {
-              title: 'Mes projets',
-              hasSearch: false,
+              hasSearch: true,
             },
           },
         },
@@ -496,6 +512,8 @@ export const router = createRouter({
           component: DirectorStudentView,
           meta: {
             header: {
+              title: 'Mes étudiants',
+              description: 'Retrouvez les statistiques concernant vos étudiants.',
               hasSearch: false,
             },
           },
@@ -505,6 +523,8 @@ export const router = createRouter({
           component: DirectorCohortView,
           meta: {
             header: {
+              title: 'Cohortes',
+              description: 'Retrouvez les statistiques concernant vos cohortes.',
               hasSearch: false,
             },
           },
@@ -514,7 +534,7 @@ export const router = createRouter({
           component: SurveyResult,
           meta: {
             header: {
-              hasSearch: false,
+              hasSearch: true,
             },
           },
         },
@@ -531,22 +551,21 @@ export const router = createRouter({
       ],
     },
   ],
-
 })
 
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
 
-  console.log("Navigation vers:", to.path, "Rôle actuel:", userStore.role)
+  console.log('Navigation vers:', to.path, 'Rôle actuel:', userStore.role)
 
-  const requiredRoles = to.matched.flatMap(record => record.meta.requiresRole || [])
+  const requiredRoles = to.matched.flatMap((record) => record.meta.requiresRole || [])
 
   if (requiredRoles.length > 0) {
     if (!userStore.role) {
       return next({ name: 'Login' })
     }
     if (!requiredRoles.includes(userStore.role)) {
-      return next({ name: 'Forbidden', replace: true})
+      return next({ name: 'Forbidden', replace: true })
     }
   }
   next()
