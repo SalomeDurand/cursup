@@ -13,6 +13,9 @@ const props = defineProps({
   }
 })
 
+const emit = defineEmits<{
+  (e: 'select', option: { label: string }): void
+}>()
 const isOpen = ref(false)
 const selectedOption = ref<{ label: string } | null>(null)
 
@@ -23,6 +26,7 @@ const toggleDropdown = () => {
 const selectOption = (option: { label: string }) => {
   selectedOption.value = option
   isOpen.value = false
+  emit('select', option)
 }
 
 

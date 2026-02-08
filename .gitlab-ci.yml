@@ -10,6 +10,7 @@ backend_lint:
     - python -m pip install --upgrade pip
     - pip install -r sae_backend/requirements-dev.txt
   script:
+    - black --version
     - black --check sae_backend
     - flake8 sae_backend
     - isort --check-only sae_backend

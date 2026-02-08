@@ -168,6 +168,10 @@ CREATE TABLE `ProfessionalExperience`
     `company_name` varchar(255) NOT NULL,
     `job_title`    varchar(255) NOT NULL,
     `start_date`   date         NOT NULL,
+    `end_date`     date,
+    `description`  text,
+    `skills_details`  text,
+    `improvement`  text,
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -317,6 +321,33 @@ LOCK
 TABLES `UE` WRITE;
 /*!40000 ALTER TABLE `UE` DISABLE KEYS */;
 /*!40000 ALTER TABLE `UE` ENABLE KEYS */;
+UNLOCK
+TABLES;
+
+--
+-- Table structure for table `User`
+--
+DROP TABLE IF EXISTS `Tickets`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE Tickets (
+                         id INT AUTO_INCREMENT PRIMARY KEY,
+                         objet VARCHAR(255) NOT NULL,
+                         demandeur VARCHAR(255) NOT NULL,
+                         status VARCHAR(50) DEFAULT 'En attente',
+                         priorite VARCHAR(50) DEFAULT 'Normale',
+                         assigne VARCHAR(255) DEFAULT 'Non assigné',
+                         description TEXT,
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+--
+-- Dumping data for table `Tickets`
+--
+
+LOCK
+TABLES `Tickets` WRITE;
+/*!40000 ALTER TABLE `Tickets` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Tickets` ENABLE KEYS */;
 UNLOCK
 TABLES;
 
