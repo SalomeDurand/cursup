@@ -65,6 +65,22 @@ const groupsData: Group[] = [
 ]
 
 const selectedGroup = computed(() => groupsData.find(g => g.id === selectedCard.value) ?? groupsData[0])
+
+const difficultyFilter = ref<'all' | 'inDifficulty' | 'normal'>('all')
+
+const filteredStudents = computed(() => {
+  if (!selectedGroup.value) return []
+
+  switch (difficultyFilter.value) {
+    case 'inDifficulty':
+      return selectedGroup.value.students.filter(s => s.enDifficulte)
+    case 'normal':
+      return selectedGroup.value.students.filter(s => !s.enDifficulte)
+    default:
+      return selectedGroup.value.students
+  }
+})
+
 </script>
 
 
@@ -116,12 +132,33 @@ const selectedGroup = computed(() => groupsData.find(g => g.id === selectedCard.
       <div
         class="flex-1 bg-white rounded-lg shadow-md flex flex-col items-start gap-3 border border-gray-border p-5 min-h-0"
       >
+        <div class="flex items-center w-full justify-between">
         <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight flex-shrink-0">
           {{ selectedGroup.label }}
         </h2>
+        <div class="flex gap-2 mb-3">
+          <button
+            class="px-3 py-1 rounded-lg"
+            :class="{'bg-blue-primary text-white': difficultyFilter === 'all', 'bg-gray-200': difficultyFilter !== 'all'}"
+            @click="difficultyFilter = 'all'"
+          >Tous</button>
+
+          <button
+            class="px-3 py-1 rounded-lg"
+            :class="{'bg-red-primary text-white': difficultyFilter === 'inDifficulty', 'bg-gray-200': difficultyFilter !== 'inDifficulty'}"
+            @click="difficultyFilter = 'inDifficulty'"
+          >En difficulté</button>
+
+          <button
+            class="px-3 py-1 rounded-lg"
+            :class="{'bg-green-primary text-white': difficultyFilter === 'normal', 'bg-gray-200': difficultyFilter !== 'normal'}"
+            @click="difficultyFilter = 'normal'"
+          >Normaux</button>
+        </div>
+        </div>
         <div class="flex flex-col w-full gap-2 overflow-y-auto">
           <studentCard
-            v-for="student in selectedGroup.students"
+            v-for="student in filteredStudents"
             :key="student.id"
             variant="banner"
             :in-difficulty="student.enDifficulte"
