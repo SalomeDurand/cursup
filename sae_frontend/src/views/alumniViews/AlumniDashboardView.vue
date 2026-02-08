@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { type Experience, useExperiences } from '@/stores/useExperiencesPro.ts'
 import { formatDateFR } from '@/util.ts'
 import { useToast } from 'vue-toastification'
+import { mentionClass } from "@/util.ts"
 
 const toast = useToast()
 const { experiences, removeExperience } = useExperiences()
@@ -141,19 +142,6 @@ const deleteExperience = async (exp: Experience & { id?: number }) => {
   if (confirm('Êtes-vous sûr de vouloir supprimer cette expérience ?')) {
     await removeExperience(exp.id)
     toast.warning('Expérience supprimée avec succès')
-  }
-}
-
-const mentionClass = (mention: string) => {
-  switch (mention.toLowerCase()) {
-    case 'très bien':
-      return 'bg-green-secondary text-green-primary'
-    case 'bien':
-      return 'bg-blue-secondary text-blue-primary'
-    case 'assez bien':
-      return 'bg-yellow-secondary text-yellow-primary'
-    default:
-      return 'bg-gray-100 text-gray-600'
   }
 }
 </script>
