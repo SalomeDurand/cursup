@@ -10,14 +10,14 @@ import { difficultyFilter } from '@/util.ts'
 import type { Student } from '@/types/student'
 
 const studentsData: Student[] = [
-      { id: 0, name: 'Alice', enDifficulte: true },
-      { id: 1, name: 'Bob' },
-      { id: 2, name: 'Charlie', enDifficulte: true },
-      { id: 3, name: 'David' },
-      { id: 4, name: 'Emma', enDifficulte: true },
-      { id: 5, name: 'Fiona' },
-      { id: 6, name: 'George', enDifficulte: true },
-      { id: 7, name: 'Hugo', enDifficulte: true },
+      { id: 3232, name: 'Alice', enDifficulte: true },
+      { id: 123, name: 'Bob' },
+      { id: 2232, name: 'Charlie', enDifficulte: true },
+      { id: 654, name: 'David' },
+      { id: 654344, name: 'Emma', enDifficulte: true },
+      { id: 5543, name: 'Fiona' },
+      { id: 43346, name: 'George', enDifficulte: true },
+      { id: 75343, name: 'Hugo', enDifficulte: true },
 ]
 
 const filteredStudents = computed(() => {
@@ -68,10 +68,12 @@ const filteredStudents = computed(() => {
         >Normaux</button>
       </div>
     </div>
-      <div v-for="i in 3" :key="i" class="flex flex-col justify-center items-start w-full pr-7">
+      <div class="flex flex-col justify-center items-start w-full">
         <studentCard v-for="student in filteredStudents"
                      :key="student.id"
+                     :selectedCard="student.id"
                      variant="banner"
+                     type="student"
                      :in-difficulty="student.enDifficulte"
         />
       </div>

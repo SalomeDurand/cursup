@@ -243,6 +243,16 @@ export const router = createRouter({
           },
         },
         {
+          path: 'students/:id',
+          component: teacherStudentsView,
+          props: true,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
           path: 'subjects',
           component: teacherSubjectView,
           meta: {
@@ -326,6 +336,16 @@ export const router = createRouter({
         {
           path: 'students',
           component: HeadTeacherStudentsView,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
+          path: 'students/:id',
+          component: HeadTeacherStudentsView,
+          props: true,
           meta: {
             header: {
               hasSearch: true,
