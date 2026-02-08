@@ -4,37 +4,16 @@ import { computed } from 'vue'
 import { type Experience, useExperiences } from '@/stores/useExperiencesPro.ts'
 import { formatDateFR } from '@/util.ts'
 import { useToast } from 'vue-toastification'
+import type { Parcours } from '@/types/parcours.ts'
+import type { Stage } from '@/types/stage.ts'
+import type { Alternance } from '@/types/alternance.ts'
 
 const toast = useToast()
 const { experiences, removeExperience } = useExperiences()
 
-type ParcoursItem = {
-  établissement?: string
-  adresse?: string
-  diplôme?: string
-  option?: string
-  mention?: string
-  année?: number
-}
-
-type Stage = {
-  tuteur: string
-  entreprise: string
-  note: number
-  date: string
-}
-
-type Alternance = {
-  entreprise: string
-  tuteur: string
-  durée: string
-  dateDébut: string
-  dateFin: string
-}
-
 type ParcoursSection = {
   label: string
-  items: ParcoursItem[]
+  items: Parcours[]
 }
 
 type ParcoursProSection = {

@@ -7,30 +7,14 @@ import GroupStudent from '~icons/material-symbols/groups'
 import Alerts from '~icons/material-symbols/warning-rounded'
 import Stats from '~icons/material-symbols/monitoring-rounded'
 import Edit from '~icons/material-symbols/edit-document-outline'
+import { difficultyFilter } from '@/util.ts'
+import type { Group } from '@/types/group'
 
 const activeCard = ref(0)
 const setActiveCard = (index: number) => {
   activeCard.value = index
 }
 const selectedCard = computed(() => activeCard.value)
-
-type Student = {
-  id: number
-  name: string,
-  enDifficulte?: boolean
-}
-
-type Group = {
-  id: number
-  label: string
-  students: Student[]
-  stats: {
-    suivi: number
-    enDifficulte: number
-    tauxReussite: string
-    annotations: number
-  }
-}
 
 const groupsData: Group[] = [
   {
@@ -66,8 +50,6 @@ const groupsData: Group[] = [
 
 const selectedGroup = computed(() => groupsData.find(g => g.id === selectedCard.value) ?? groupsData[0])
 
-const difficultyFilter = ref<'all' | 'inDifficulty' | 'normal'>('all')
-
 const filteredStudents = computed(() => {
   if (!selectedGroup.value) return []
 
@@ -80,7 +62,6 @@ const filteredStudents = computed(() => {
       return selectedGroup.value.students
   }
 })
-
 </script>
 
 

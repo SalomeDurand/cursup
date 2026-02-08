@@ -10,6 +10,10 @@ import GradeCardComponent from '@/components/student/gradeCardComponent.vue'
 import CheckCircle from '~icons/material-symbols/check-circle'
 import Cancel from '~icons/material-symbols/cancel'
 import HourglassEmpty from '~icons/material-symbols/hourglass-empty'
+import type { Parcours } from '@/types/parcours.ts'
+import type { Subject } from '@/types/subject.ts'
+import type { Projet } from '@/types/projet.ts'
+import type { Annotation } from 'jspdf'
 
 const tabNavItems = [
   { label: 'Parcours académique', href: '#' },
@@ -42,53 +46,15 @@ const selectedStudentData = computed(() => {
   )
 })
 
-type ParcoursItem = {
-  établissement: string
-  adresse?: string
-  diplôme?: string
-  option?: string
-  mention?: string
-  année: number
-}
-
 type ParcoursSection = {
   label: string
-  items: ParcoursItem[]
-}
-
-type Evaluation = {
-  label: string
-  note: number
-}
-
-type Subject = {
-  label: string
-  note: number
-  evaluations: Evaluation[]
+  items: Parcours[]
 }
 
 type UE = {
   ueLabel: string
   ueStatus: 'valid' | 'invalid' | 'pending'
   subjects: Subject[]
-}
-
-type ProjetStatus = 'Validé' | 'En cours' | 'Non commencé'
-
-type Projet = {
-  label: string
-  status: ProjetStatus
-  description: string
-  dueDate: string
-  note?: number,
-  niveau: string
-}
-
-type Annotation = {
-  author: string
-  content: string
-  type: string
-  date: string
 }
 
 type StudentData = {

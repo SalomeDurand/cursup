@@ -7,6 +7,7 @@ import ResultsLayout from '@/components/layouts/ResultLayout.vue'
 import ResultDropDown from '@/components/resultDropDown.vue'
 import GradeCardComponent from '@/components/student/gradeCardComponent.vue'
 import ChartComponent from '@/components/charts/ChartComponent.vue'
+import type { Group } from '@/types/group'
 
 const tabNavItems = [
   { label: 'Étudiants', href: '#' },
@@ -38,21 +39,6 @@ const allSubjects = computed(() => {
   })
   return Array.from(subjects)
 })
-
-type Student = {
-  id: number
-  name: string
-  subjects: {
-    label: string
-    evaluations: { label: string; note: number }[]
-  }[]
-}
-
-type Group = {
-  id: number
-  label: string
-  students: Student[]
-}
 
 const groupsData: Group[] = [
   {
