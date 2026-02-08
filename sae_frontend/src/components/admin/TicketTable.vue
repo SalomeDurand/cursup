@@ -7,23 +7,12 @@ import Warning from '~icons/material-symbols/warning-rounded';
 import Pending from '~icons/material-symbols/pending-actions-rounded';
 import Sort from '~icons/material-symbols/unfold-more-rounded';
 import ChevronRight from '~icons/material-symbols/chevron-right-rounded';
+import type { Item } from '@/stores/ticketsStore.ts'
 
 interface Header {
   key: string;
   label: string;
   sortable?: boolean;
-}
-
-export interface Item {
-  id: string;
-  objet: string;
-  demandeur: string;
-  status: 'Résolu' | 'Avertissement' | 'En attente' | 'En cours';
-  priorite: string;
-  assigne: string;
-  description?: string;
-  groupeMatiere?: string;
-  detailVisible?: boolean;
 }
 
 const props = defineProps<{
@@ -66,7 +55,7 @@ const getStatusConfig = (status: Item['status']) => {
   }
 };
 
-const toggleDetails = (id: string) => {
+const toggleDetails = (id: number) => {
   const item = localData.value.find(i => i.id === id);
   if (item) {
     item.detailVisible = !item.detailVisible;
