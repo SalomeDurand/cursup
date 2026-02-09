@@ -256,6 +256,7 @@ CREATE TABLE `Student`
     `first_name`     varchar(255) NOT NULL,
     `email`          varchar(255) NOT NULL,
     `password`       varchar(255) NOT NULL,
+    `group`          varchar(255) NOT NULL,
     `roles`          longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`roles`)),
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
