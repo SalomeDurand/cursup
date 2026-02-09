@@ -136,12 +136,12 @@ defineExpose({
 
             </div>
             <div v-if="user.roles.length > 3"
-                 class="w-8 h-8 rounded-full border-2 border-white  text-white flex items-center justify-center text-[10px] font-bold">
+                 class="w-8 h-8 rounded-full border-2 bg-black border-white  text-white flex items-center justify-center text-[10px] font-bold">
               +{{ user.roles.length - 3 }}
             </div>
 
             <button @click="openRoleModal(user)"
-                    class="ml-4 w-8 h-8 rounded-full border border-dashed border-gray-border flex items-center justify-center text-gray-primary-text hover:border-blue-500 hover:text-blue-secondary">
+                    class="ml-4 w-8 h-8 rounded-full border border-dashed border-gray-border flex items-center justify-center text-gray-primary-text hover:bg-black ">
               <span class="text-lg leading-none">+</span>
             </button>
           </div>
