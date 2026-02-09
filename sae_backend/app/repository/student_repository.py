@@ -11,7 +11,8 @@ def create_student(db: Session, data: dict):
     query = text(
         "INSERT INTO Student (student_number, last_name, first_name, email, "
         "password, group, roles)"
-        " VALUES (:student_number, :last_name, :first_name, :email, :password, :group, :roles)"
+        " VALUES (:student_number, :last_name, :first_name, :email, "
+        ":password, :group, :roles)"
     )
     db.execute(query, data)
     db.commit()
