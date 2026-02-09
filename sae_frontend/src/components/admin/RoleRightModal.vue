@@ -76,13 +76,14 @@ function saveChanges() {
             class="flex-1 border border-gray-border rounded-xl p-2.5 text-sm focus:border-blue-primary outline-none bg-white"
           >
             <option value="" disabled>Choisir un rôle...</option>
+
             <option
-              v-for="role in roleLabels"
-              :key="role"
-              :value="role"
-              :disabled="userRoles.includes(role)"
+              v-for="(label, key) in roleLabels"
+              :key="key"
+              :value="key"
+              :disabled="userRoles.includes(String(key))"
             >
-              {{ role }}
+              {{ label }}
             </option>
           </select>
           <button
