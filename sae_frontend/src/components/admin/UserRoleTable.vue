@@ -26,6 +26,20 @@ const headers = [
   {label: 'Actions', key: 'actions'}
 ];
 
+const roleLabels: Record<string, string> = {
+  admin: 'Administrateur',
+  student: 'Étudiant',
+  teacher: 'Enseignant',
+  alumni: 'Alumni',
+  'head teacher': 'Responsable pédagogique',
+  director: 'Directeur',
+  secretariat: 'Secrétariat'
+};
+
+const getRoleLabel = (role: string): string => {
+  return roleLabels[role] || role;
+};
+
 const localData = ref<User[]>([]);
 const showRoleModal = ref(false);
 const showAccessModal = ref(false);
@@ -115,15 +129,19 @@ defineExpose({
         <td class="px-6 py-4">
           <div class="flex items-center -space-x-2">
             <div v-for="(role, idx) in user.roles?.slice(0, 3)" :key="idx"
-                 class="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-600 uppercase shadow-sm">
-              {{ role.substring(0, 2) }}
+                 class="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-[10px] font-bold text-gray-primary-text uppercase shadow-sm"
+                 :title="getRoleLabel(role)">
+
+              {{ getRoleLabel(role).substring(0, 2) }}
+
             </div>
             <div v-if="user.roles.length > 3"
-                 class="w-8 h-8 rounded-full border-2 border-white bg-gray-800 text-white flex items-center justify-center text-[10px] font-bold">
+                 class="w-8 h-8 rounded-full border-2 border-white  text-white flex items-center justify-center text-[10px] font-bold">
               +{{ user.roles.length - 3 }}
             </div>
+
             <button @click="openRoleModal(user)"
-                    class="ml-4 w-8 h-8 rounded-full border border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:border-blue-500 hover:text-blue-500">
+                    class="ml-4 w-8 h-8 rounded-full border border-dashed border-gray-border flex items-center justify-center text-gray-primary-text hover:border-blue-500 hover:text-blue-secondary">
               <span class="text-lg leading-none">+</span>
             </button>
           </div>
