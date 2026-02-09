@@ -315,7 +315,7 @@ const pieChartOptions = ref({
                   <p class="font-semibold mb-2">{{ subject.label }}</p>
                   <div class="grid w-full gap-4 grid-cols-2">
                     <div class="flex flex-col h-24">
-                      <h4 class="text-lg font-semibold text-blue-dark mb-4">Répartition des Notes</h4>
+                      <p class="font-light mb-2">Répartition des notes</p>
                       <ChartComponent type="pie" :data="pieChartData" :options="pieChartOptions" />
                     </div>
                     <ChartComponent
