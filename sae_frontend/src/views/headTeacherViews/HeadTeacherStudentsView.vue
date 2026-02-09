@@ -548,8 +548,6 @@ const projectsByLevel = computed(() => {
                   :label="projet.label"
                   :status="projet.status"
                 >
-                  <div class="pl-2 space-y-1 text-sm">
-                    <p><span class="font-medium">Date de rendu :</span> {{ projet.dueDate }}</p>
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-3 border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm">
                     <p>
                       <span class="text-gray-primary-text text-sm">Date de rendu : </span>
@@ -567,8 +565,6 @@ const projectsByLevel = computed(() => {
                       <span class="text-gray-primary-text text-sm">Description : </span>
                       <span class="text-gray-secondary-text text-sm">{{ projet.description }}</span>
                     </p>
-
-                    <p><span class="font-medium">Description :</span> {{ projet.description }}</p>
                     <p
                       v-if="levelBlock.projets.length === 0"
                       class="col-span-1 md:col-span-2 text-center text-sm text-gray-400 italic"
