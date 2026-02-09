@@ -2,7 +2,7 @@ import os
 import tempfile
 from typing import Any, Dict, List, Optional
 
-from app.data.fetchData import parse_excel_to_objects
+from data.fetchData import parse_excel_to_objects
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 
 router = APIRouter(prefix="/data", tags=["Data"])
