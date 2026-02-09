@@ -17,14 +17,19 @@ const props = defineProps<{
 
 const emit = defineEmits(['close', 'update'])
 
-const availableRoles = [
-  "Administrateur",
-  "Étudiant",
-  "Responsable pédagogique",
-  "Secrétariat pédagogique",
-  "Responsable parcours",
-  "Professeur"
-]
+const roleLabels: Record<string, string> = {
+  admin: 'Administrateur',
+  student: 'Étudiant',
+  teacher: 'Enseignant',
+  alumni: 'Alumni',
+  'head teacher': 'Responsable pédagogique',
+  director: 'Directeur',
+  secretariat: 'Secrétariat pédagogique'
+};
+
+const getRoleLabel = (role: string): string => {
+  return roleLabels[role] || role;
+};
 
 const userRoles = ref<string[]>(props.user ? [...props.user.roles] : [])
 const newRoleSelection = ref('')
@@ -72,7 +77,7 @@ function saveChanges() {
           >
             <option value="" disabled>Choisir un rôle...</option>
             <option
-              v-for="role in availableRoles"
+              v-for="role in roleLabels"
               :key="role"
               :value="role"
               :disabled="userRoles.includes(role)"
@@ -96,13 +101,13 @@ function saveChanges() {
           <div v-if="userRoles.length === 0" class="text-center py-8 border-2 border-dashed border-gray-100 rounded-xl text-gray-400 text-sm">
             Aucun rôle attribué
           </div>
-
           <div
             v-for="(role, index) in userRoles"
             :key="role"
             class="flex justify-between items-center px-4 py-3 rounded-xl border border-gray-border bg-gray-50/50"
           >
-            <span class="text-sm font-medium">{{ role }}</span>
+            <span class="text-sm font-medium">{{ getRoleLabel(role) }}</span>
+
             <button
               @click="removeRole(index)"
               class="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-red-primary hover:bg-red-50 transition-colors"
@@ -110,6 +115,7 @@ function saveChanges() {
               <Close class="w-4 h-4" />
             </button>
           </div>
+
         </div>
       </div>
     </div>
