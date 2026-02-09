@@ -1,5 +1,6 @@
 from typing import List
 
+from app.api.data.data_routes import router as data_router
 from core.config import settings
 from core.database.database import get_db, test_db_tables
 from core.security import (
@@ -40,11 +41,18 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8080"],
+    allow_origins=["http://localhost:5173", "http://localhost:3000"],  # frontend
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(data_router, prefix="/api")
+
+
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
 
 
 FAKE_USERS_DB = {
@@ -86,7 +94,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
 def authenticate_user(user_number: str, password: str):
-    user = get_user_by_user_number(user_number)
+    user = get_user_by_number(user_number)
     if user and verify_password(password, user.password):
         return user
     return None
@@ -138,7 +146,6 @@ async def login_for_access_token(form_data: UserLogin):
     return {"access_token": access_token, "token_type": "bearer"}
 
 
-# Route Protégée
 @app.get("/users/me")
 async def read_users_me(current_user: User = Depends(get_current_user)):
     return {
