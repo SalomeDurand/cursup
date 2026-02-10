@@ -50,10 +50,8 @@ function goToStudentFolder() {
     <QuickInfoCard title="Étudiants actifs" data="999" :icon="Person" color="blue"/>
     <QuickInfoCard title="Étudiant en cours d’inscription" data="98" :icon="Hourglass"
                    color="yellow"/>
-    <QuickInfoCard title="Taux de réussite" data="89%" :icon="Download" color="green"
-                   info="+1 % par rapport à l’année précédente"/>
-    <QuickInfoCard title="Insertion pro" data="67%" :icon="Tickets" color="green"
-                   info="+1 % par rapport à l’année précédente"/>
+    <QuickInfoCard title="Taux de réussite" data="89%" :icon="Download" color="green"/>
+    <QuickInfoCard title="Insertion pro" data="67%" :icon="Tickets" color="green"/>
 
     <div class="col-span-3 p-5 bg-white rounded-lg border border-gray-border flex flex-col gap-4">
       <h2 class="font-bold flex items-center gap-2">
