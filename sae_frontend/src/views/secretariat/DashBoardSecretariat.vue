@@ -5,6 +5,7 @@ import Download from '~icons/material-symbols/download';
 import Tickets from '~icons/material-symbols/sticky-note-2-rounded';
 import QuickInfoCard from "@/components/QuickInfoCard.vue";
 import {ref} from "vue";
+import {useRouter} from "vue-router";
 
 const historyItems = ref([
   {
@@ -29,6 +30,19 @@ const historyItems = ref([
     type: "import"
   }
 ]);
+
+const router = useRouter();
+const quickSearchQuery = ref("");
+
+function goToStudentFolder() {
+  if (quickSearchQuery.value.trim()) {
+    router.push({
+      name: 'student-follow',
+      query: { q: quickSearchQuery.value }
+    });
+  }
+}
+
 </script>
 
 <template>
@@ -67,12 +81,17 @@ const historyItems = ref([
       <div class="space-y-3">
         <div class="relative">
           <input
+            v-model="quickSearchQuery"
             type="text"
             placeholder="Nom ou identifiant"
+            @keyup.enter="goToStudentFolder"
             class="w-full pl-3 pr-10 py-2 border border-gray-border text-gray-primary-text rounded-lg text-sm"
           />
         </div>
-        <button class="w-full py-2 text-white text-xs rounded-lg bg-blue-primary hover:bg-blue-700">
+        <button
+          @click="goToStudentFolder"
+          class="w-full py-2 text-white text-xs rounded-lg bg-blue-primary hover:bg-blue-700"
+        >
           Consulter Dossier
         </button>
       </div>
