@@ -56,7 +56,7 @@ const tableHeaders = ref([
 <template>
   <div class="p-4 md:p-8  min-h-screen space-y-6">
     <div class="flex flex-wrap md:flex-nowrap gap-4">
-      <QuickInfoCard class="flex-1" title="Nombre de tickets" data="28" :icon="Tickets"/>
+      <QuickInfoCard class="flex-1" title="Nombre de tickets" data="28" :icon="Tickets" color="blue"/>
       <QuickInfoCard class="flex-1" title="Tickets ouverts" data="98" :icon="Warning" color="yellow"/>
       <QuickInfoCard class="flex-1" title="Tickets en cours" data="67" :icon="Progress" color="blue"/>
       <QuickInfoCard class="flex-1" title="Résolu aujourd’hui" data="4000" :icon="Check" color="green"/>
