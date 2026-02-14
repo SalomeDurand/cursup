@@ -5,16 +5,33 @@ import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
-const props = defineProps({
-  variant: String, //'banner' or 'sidebar'
-  selectedCard: Number,
-  type: String, // 'student', 'groups', 'subject'
-  inDifficulty: Boolean,
-  subjectLabel: {
-    type: String,
-    default: undefined
-  },
-})
+type StudentData = {
+  id: number
+  name: string
+  studentNumber: string
+  group: string
+  level: string
+  average?: number
+  inDifficulty?: boolean
+  [key: string]: unknown
+}
+
+type SubjectData = {
+  id: number
+  label: string
+  groupCount?: number
+  studentCount?: number
+}
+
+const props = defineProps<{
+  variant?: string // 'banner' or 'sidebar'
+  selectedCard?: number
+  type?: string // 'student', 'groups', 'subject'
+  inDifficulty?: boolean
+  subjectLabel?: string
+  studentData?: StudentData
+  subjectData?: SubjectData
+}>()
 
 const isSelected = defineModel<boolean>()
 
@@ -31,48 +48,64 @@ const handleClick = () => {
     return
   }
 
-  if (props.type === 'student') {
+  if (props.type === 'student' && props.selectedCard !== undefined) {
     router.push({
-      path: '/headteacher/students/' + props.selectedCard
+      path: '/teacher/students/' + props.selectedCard
     })
   }
 }
 
-const typeMap = computed<
-  Record<
-    string,
-    {
-      hasAvatar: boolean
-      label: string
-      detailLabel: string
-      details: string
-    }
-  >
->(() => ({
-  student: {
-    hasAvatar: true,
-    label: 'Jean Dupond',
-    detailLabel: 'Cursus TBD',
-    details:
-      props.variant === 'banner'
-        ? `Numéro étudiant : ${props.selectedCard}`
-        : 'Moyenne : to compute',
-  },
-  groups: {
-    hasAvatar: false,
-    label: 'R3-G2',
-    detailLabel: 'Cursus TBD',
-    details: '21 élèves',
-  },
-  subject: {
-    hasAvatar: false,
-    label: props.subjectLabel || 'Mathématiques',
-    detailLabel: 'Groupes TBD',
-    details: 'Étudiants : 21',
-  },
-}))
+const getAverageDisplay = () => {
+  if (props.studentData?.average !== undefined) {
+    return props.studentData.average.toFixed(1)
+  }
+  return 'N/A'
+}
 
-const currentConfig = computed(() => typeMap.value[props.type || 'student'])
+const typeMap = computed(() => {
+  return {
+    student: {
+      hasAvatar: true,
+      label: props.studentData?.name || 'Étudiant',
+      detailLabel: props.studentData?.level || 'Cursus non défini',
+      details:
+        props.variant === 'banner'
+          ? `Numéro étudiant : ${props.studentData?.studentNumber || 'N/A'}`
+          : `Moyenne : ${getAverageDisplay()}`,
+    },
+    groups: {
+      hasAvatar: false,
+      label: 'R3-G2',
+      detailLabel: 'Cursus TBD',
+      details: '21 élèves',
+    },
+    subject: {
+      hasAvatar: false,
+      label: props.subjectLabel || props.subjectData?.label || 'Matière',
+      detailLabel: props.subjectData?.groupCount ? `${props.subjectData.groupCount} groupes` : 'Groupes TBD',
+      details: props.subjectData?.studentCount ? `${props.subjectData.studentCount} étudiants` : 'Étudiants : N/A',
+    },
+  } as const
+})
+
+const currentConfig = computed(() => {
+  const type = props.type || 'student'
+  return typeMap.value[type as keyof typeof typeMap.value]
+})
+
+const displayAverage = computed(() => {
+  if (props.type === 'student' && props.studentData?.average !== undefined) {
+    return props.studentData.average.toFixed(1)
+  }
+  return 'N/A'
+})
+
+const displayInDifficulty = computed(() => {
+  if (props.type === 'student' && props.studentData) {
+    return props.studentData.inDifficulty
+  }
+  return props.inDifficulty
+})
 </script>
 
 <template>
@@ -107,9 +140,9 @@ const currentConfig = computed(() => typeMap.value[props.type || 'student'])
     </div>
 
     <div v-if="props.variant === 'banner'" class="flex flex-col items-end flex-shrink-0 ml-4">
-      <p class="text-sm whitespace-nowrap">Moyenne : to compute</p>
+      <p class="text-sm whitespace-nowrap">Moyenne : {{ displayAverage }}</p>
       <div
-        v-if="inDifficulty"
+        v-if="displayInDifficulty"
         class="mt-2 w-8 h-8 rounded-md flex items-center justify-center bg-red-secondary"
       >
         <Alerts class="text-red-primary" />

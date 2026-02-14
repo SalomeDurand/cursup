@@ -269,24 +269,10 @@ const studentsData: StudentData[] = [
 
 const selectedStudentData = computed(() => {
   if (activeCard.value === undefined) {
-    return {
-      name: '',
-      parcours: [],
-      annotations: [],
-      projets: [],
-      ueData: [],
-    }
+    return undefined
   }
 
-  return (
-    studentsData.find((s) => s.id === activeCard.value) ?? {
-      name: '',
-      parcours: [],
-      annotations: [],
-      projets: [],
-      ueData: [],
-    }
-  )
+  return studentsData.find((s) => s.id === activeCard.value)
 })
 
 const initializeFromRoute = () => {
@@ -333,6 +319,8 @@ const getStatusColor = (status: string): string => {
 }
 
 const projectsByLevel = computed(() => {
+  if (!selectedStudentData.value) return []
+
   const byLevel: Record<string, Projet[]> = {}
 
   selectedStudentData.value.projets.forEach((projet) => {
@@ -366,9 +354,14 @@ const projectsByLevel = computed(() => {
     </div>
 
     <div class="flex-1 overflow-auto">
-      <div v-if="activeCard !== undefined" class="p-6">
-        <div>
-          <StudentCard variant="banner" :selectedCard="selectedCard" type="student" />
+      <div v-if="activeCard !== undefined && selectedStudentData" class="p-6">
+        <div class="mb-6">
+          <StudentCard
+            variant="banner"
+            :selectedCard="selectedCard"
+            type="student"
+            :studentData="selectedStudentData"
+          />
         </div>
 
         <ResultsLayout
