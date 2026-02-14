@@ -4,7 +4,6 @@ import SurveyEditor from '@/components/survey/SurveyEditor.vue'
 import SurveyResult from '@/components/survey/SurveyResult.vue'
 import SurveyListStudent from '@/components/survey/SurveyListStudent.vue'
 import { useUserStore } from '@/stores/userStore.ts'
-import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
 import teacherSubjectView from '@/views/teacherViews/teacherSubjectView.vue'
 import TeacherLayout from '@/components/layouts/TeacherLayout.vue'
 import HeadTeacherStudentsView from '@/views/headTeacherViews/HeadTeacherStudentsView.vue'
@@ -44,6 +43,7 @@ import AdminLayout from '@/components/layouts/AdminLayout.vue'
 import LoginForm from '@/components/auth/LoginForm.vue'
 import forbidden from '@/views/forbiddenView.vue'
 import notFound from '@/views/notFound.vue'
+import teacherStudentsViewV2 from '@/views/teacherViews/teacherStudentsViewV2.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -235,20 +235,22 @@ export const router = createRouter({
         { path: '', redirect: 'teacher/students' },
         {
           path: 'students',
-          component: teacherStudentsView,
+          component: teacherStudentsViewV2,
           meta: {
+            title: 'Mes étudiants',
             header: {
-              hasSearch: true,
+              hasSearch: false,
             },
           },
         },
         {
           path: 'students/:id',
-          component: teacherStudentsView,
+          component: teacherStudentsViewV2,
           props: true,
           meta: {
+            title: 'Mes étudiants',
             header: {
-              hasSearch: true,
+              hasSearch: false,
             },
           },
         },
