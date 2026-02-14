@@ -32,14 +32,17 @@ const emit = defineEmits<{
 }>()
 
 const handleClick = () => {
-  if (props.variant === 'banner' && props.clickable === false) {
+  if (props.variant === 'banner' && !props.clickable) {
     return
   }
 
-  if (props.variant === 'banner' && props.type === 'student' && props.selectedCard !== undefined) {
-    const path = props.basePath || '/teacher/students/'
+  if (
+    props.variant === 'banner' &&
+    props.type === 'student' &&
+    props.selectedCard !== undefined
+  ) {
     router.push({
-      path: path + props.selectedCard
+      path: (props.basePath ?? '') + props.selectedCard
     })
     return
   }
@@ -79,8 +82,12 @@ const typeMap = computed(() => {
     subject: {
       hasAvatar: false,
       label: props.subjectLabel || props.subjectData?.label || 'Matière',
-      detailLabel: props.subjectData?.groupCount ? `${props.subjectData.groupCount} groupes` : 'Groupes TBD',
-      details: props.subjectData?.studentCount ? `${props.subjectData.studentCount} étudiants` : 'Étudiants : N/A',
+      detailLabel: props.subjectData?.groupCount
+        ? `${props.subjectData.groupCount} groupes`
+        : 'Groupes TBD',
+      details: props.subjectData?.studentCount
+        ? `${props.subjectData.studentCount} étudiants`
+        : 'Étudiants : N/A',
     },
   } as const
 })
@@ -126,7 +133,7 @@ const cursorStyle = computed(() => {
       props.variant === 'banner'
         ? 'flex flex-row items-start justify-between w-full p-3 h-fit'
         : 'mx-4 my-1 max-w-[284px] min-w-[224px] flex flex-col p-2 gap-4',
-      cursorStyle
+      cursorStyle,
     ]"
   >
     <div class="flex gap-2 items-start flex-1 min-w-0">
