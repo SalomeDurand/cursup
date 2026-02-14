@@ -1,4 +1,5 @@
 import type { Subject } from '@/types/subject.ts'
+import type { Parcours } from '@/types/parcours.ts'
 
 export interface Student {
   id: number
@@ -9,4 +10,5 @@ export interface Student {
   level: string
   average?: number
   enDifficulte?: boolean
+  previousExperience?: Parcours[]
 }
