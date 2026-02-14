@@ -2,19 +2,9 @@
 import Alerts from '~icons/material-symbols/warning-rounded'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import type { Student } from '@/types/student'
 
 const router = useRouter()
-
-type StudentData = {
-  id: number
-  name: string
-  studentNumber: string
-  group: string
-  level: string
-  average?: number
-  inDifficulty?: boolean
-  [key: string]: unknown
-}
 
 type SubjectData = {
   id: number
@@ -27,10 +17,12 @@ const props = defineProps<{
   variant?: string // 'banner' or 'sidebar'
   selectedCard?: number
   type?: string // 'student', 'groups', 'subject'
-  inDifficulty?: boolean
+  enDifficulte?: boolean
   subjectLabel?: string
-  studentData?: StudentData
+  studentData?: Student
   subjectData?: SubjectData
+  basePath?: string
+  clickable?: boolean
 }>()
 
 const isSelected = defineModel<boolean>()
@@ -40,18 +32,23 @@ const emit = defineEmits<{
 }>()
 
 const handleClick = () => {
+  if (props.variant === 'banner' && props.clickable === false) {
+    return
+  }
+
+  if (props.variant === 'banner' && props.type === 'student' && props.selectedCard !== undefined) {
+    const path = props.basePath || '/teacher/students/'
+    router.push({
+      path: path + props.selectedCard
+    })
+    return
+  }
+
   if (props.variant !== 'banner') {
     isSelected.value = true
     if (props.type === 'subject' && props.subjectLabel) {
       emit('select-subject', props.subjectLabel)
     }
-    return
-  }
-
-  if (props.type === 'student' && props.selectedCard !== undefined) {
-    router.push({
-      path: '/teacher/students/' + props.selectedCard
-    })
   }
 }
 
@@ -102,9 +99,19 @@ const displayAverage = computed(() => {
 
 const displayInDifficulty = computed(() => {
   if (props.type === 'student' && props.studentData) {
-    return props.studentData.inDifficulty
+    return props.studentData.enDifficulte
   }
-  return props.inDifficulty
+  return props.enDifficulte
+})
+
+const cursorStyle = computed(() => {
+  if (props.variant === 'banner' && !props.clickable) {
+    return 'cursor-default'
+  }
+  if (props.variant === 'banner' || props.variant !== 'banner') {
+    return 'cursor-pointer'
+  }
+  return 'cursor-default'
 })
 </script>
 
@@ -118,7 +125,8 @@ const displayInDifficulty = computed(() => {
         : 'border-gray-border',
       props.variant === 'banner'
         ? 'flex flex-row items-start justify-between w-full p-3 h-fit'
-        : 'mx-4 my-1 max-w-[284px] min-w-[224px] flex flex-col cursor-pointer p-2 gap-4',
+        : 'mx-4 my-1 max-w-[284px] min-w-[224px] flex flex-col p-2 gap-4',
+      cursorStyle
     ]"
   >
     <div class="flex gap-2 items-start flex-1 min-w-0">

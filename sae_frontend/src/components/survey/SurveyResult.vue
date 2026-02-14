@@ -31,7 +31,6 @@ function displayAnswer(val: SurveyAnswerValue) {
 
 <template>
   <div class="max-w-6xl mx-auto p-6">
-    <!-- Liste des questionnaires -->
     <div v-if="!selectedSurveyId">
       <h1 class="text-2xl font-bold mb-6">Résultats des questionnaires</h1>
 
@@ -60,7 +59,6 @@ function displayAnswer(val: SurveyAnswerValue) {
       </div>
     </div>
 
-    <!-- Détails des réponses -->
     <div v-else>
       <button
         @click="backToList"

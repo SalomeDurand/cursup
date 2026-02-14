@@ -53,7 +53,7 @@ type StudentData = {
   group: string
   level: string
   average?: number
-  inDifficulty?: boolean
+  enDifficulte?: boolean
   parcours: ParcoursSection[]
   projets: Projet[]
   annotations: Annotation[]
@@ -68,7 +68,7 @@ const studentsData: StudentData[] = [
     group: 'R3-G2',
     level: 'BUT 2',
     average: 13.7,
-    inDifficulty: false,
+    enDifficulte: false,
     parcours: [
       {
         label: 'Lycée',
@@ -117,7 +117,7 @@ const studentsData: StudentData[] = [
     group: 'R3-G1',
     level: 'BUT 2',
     average: 16,
-    inDifficulty: false,
+    enDifficulte: false,
     parcours: [
       {
         label: 'Lycée',
@@ -155,7 +155,7 @@ const studentsData: StudentData[] = [
     group: 'R3-G2',
     level: 'BUT 2',
     average: 12.3,
-    inDifficulty: false,
+    enDifficulte: false,
     parcours: [
       {
         label: 'Lycée',
@@ -194,7 +194,7 @@ const studentsData: StudentData[] = [
     group: 'R3-G3',
     level: 'BUT 2',
     average: 9.5,
-    inDifficulty: true,
+    enDifficulte: true,
     parcours: [
       {
         label: 'Lycée',
@@ -233,7 +233,7 @@ const studentsData: StudentData[] = [
     group: 'R3-G1',
     level: 'BUT 3',
     average: 17.8,
-    inDifficulty: false,
+    enDifficulte: false,
     parcours: [
       {
         label: 'Lycée',
@@ -361,6 +361,8 @@ const projectsByLevel = computed(() => {
             :selectedCard="selectedCard"
             type="student"
             :studentData="selectedStudentData"
+            basePath="/teacher/students/"
+            :clickable="false"
           />
         </div>
 

@@ -13,7 +13,7 @@ type Student = {
   group: string
   level: string
   average?: number
-  inDifficulty?: boolean
+  enDifficulte?: boolean
 }
 
 const props = defineProps<{
@@ -119,7 +119,7 @@ const handleBlur = () => {
               <p class="font-medium text-sm truncate">{{ student.name }}</p>
               <p class="text-xs text-gray-500">{{ student.group }} • {{ student.studentNumber }}</p>
             </div>
-            <Alerts v-if="student.inDifficulty" class="w-5 h-5 text-red-primary flex-shrink-0" />
+            <Alerts v-if="student.enDifficulte" class="w-5 h-5 text-red-primary flex-shrink-0" />
           </button>
         </div>
 
@@ -143,7 +143,7 @@ const handleBlur = () => {
                 </span>
               </p>
             </div>
-            <Alerts v-if="student.inDifficulty" class="w-5 h-5 text-red-primary flex-shrink-0" />
+            <Alerts v-if="student.enDifficulte" class="w-5 h-5 text-red-primary flex-shrink-0" />
           </button>
 
           <p v-if="filteredStudents.length === 0" class="px-3 py-8 text-center text-sm text-gray-400">

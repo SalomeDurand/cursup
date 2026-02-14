@@ -9,7 +9,7 @@ export const formatDateFR = (date: string | Date) => {
   }).format(new Date(date))
 }
 
-export const difficultyFilter = ref<'all' | 'inDifficulty' | 'normal'>('all')
+export const difficultyFilter = ref<'all' | 'enDifficulte' | 'normal'>('all')
 
 export const mentionClass = (mention: string) => {
   switch (mention.toLowerCase()) {

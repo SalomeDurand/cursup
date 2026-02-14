@@ -143,7 +143,7 @@ describe('StudentCard.vue', () => {
     const wrapper = mount(StudentCard, {
       props: {
         variant: 'banner',
-        inDifficulty: true,
+        enDifficulte: true,
       }
     })
 
@@ -154,7 +154,7 @@ describe('StudentCard.vue', () => {
     const wrapper = mount(StudentCard, {
       props: {
         variant: 'banner',
-        inDifficulty: false,
+        enDifficulte: false,
       }
     })
 
