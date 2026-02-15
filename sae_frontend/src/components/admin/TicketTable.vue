@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
+import {computed, ref, watch} from 'vue';
 import Check from '~icons/material-symbols/check-rounded';
 import Progress from '~icons/material-symbols/progress-activity';
 import Delete from '~icons/material-symbols/scan-delete';
@@ -53,7 +53,7 @@ const initializeData = (data: Item[]) => {
 watch(
   () => props.data,
   (newData: Item[]) => initializeData(newData),
-  { immediate: true, deep: true }
+  {immediate: true, deep: true}
 );
 
 const handleSort = (key: string) => {
@@ -63,8 +63,7 @@ const handleSort = (key: string) => {
     } else {
       sortOrder.value = 'asc';
     }
-  }
-  else {
+  } else {
     sortKey.value = key;
     sortOrder.value = 'asc';
   }
@@ -85,18 +84,17 @@ const sortedData = computed(() => {
     const valB = (valueB as string | number);
 
     if (sortOrder.value === 'asc') {
-      if (valA < valB){
+      if (valA < valB) {
         return -1;
-      } else if (valA > valB){
+      } else if (valA > valB) {
         return 1;
       } else {
         return 0;
       }
-    }
-    else {
-      if (valA < valB){
+    } else {
+      if (valA < valB) {
         return 1;
-      } else if (valA > valB){
+      } else if (valA > valB) {
         return -1;
       } else {
         return 0;
@@ -110,14 +108,14 @@ const sortedData = computed(() => {
 const getStatusConfig = (status: Item['status']) => {
   switch (status) {
     case 'Résolu':
-      return { container: 'bg-green-50 text-green-primary', icon: Check, spin: false };
+      return {container: 'bg-green-50 text-green-primary', icon: Check, spin: false};
     case 'Avertissement':
-      return { container: 'bg-orange-50 text-orange-primary', icon: Warning, spin: false };
+      return {container: 'bg-orange-50 text-orange-primary', icon: Warning, spin: false};
     case 'En attente':
-      return { container: 'bg-red-50 text-red-primary', icon: Pending, spin: false };
+      return {container: 'bg-red-50 text-red-primary', icon: Pending, spin: false};
     case 'En cours':
     default:
-      return { container: 'bg-blue-50 text-blue-primary', icon: Progress, spin: true };
+      return {container: 'bg-blue-50 text-blue-primary', icon: Progress, spin: true};
   }
 };
 
@@ -128,6 +126,16 @@ const toggleDetails = (id: string) => {
   }
 };
 
+const updateStatus = (id: string, newStatus: Item['status']) => {
+  const item = localData.value.find(i => i.id === id);
+  if (item) {
+    item.status = newStatus;
+  }
+};
+
+const deleteItem = (id: string) => {
+  localData.value = localData.value.filter(i => i.id != id);
+}
 defineExpose({
   localData,
   toggleDetails
@@ -149,11 +157,14 @@ defineExpose({
             {{ h.label }}
             <template v-if="h.sortable">
               <div v-if="sortKey !== h.key" @click="handleSort(h.key)" class="cursor-pointer">
-                <Sort class="text-base" />
+                <Sort class="text-base"/>
               </div>
-              <div v-else @click="handleSort(h.key)" class="flex flex-col -space-y-2 cursor-pointer">
-                <ArrowUp class="text-base" :class="sortOrder === 'asc' ? 'text-blue-primary' : 'text-gray-primary-text'" />
-                <ArrowDown class="text-base" :class="sortOrder === 'desc' ? 'text-blue-primary' : 'text-gray-primary-text'" />
+              <div v-else @click="handleSort(h.key)"
+                   class="flex flex-col -space-y-2 cursor-pointer">
+                <ArrowUp class="text-base"
+                         :class="sortOrder === 'asc' ? 'text-blue-primary' : 'text-gray-primary-text'"/>
+                <ArrowDown class="text-base"
+                           :class="sortOrder === 'desc' ? 'text-blue-primary' : 'text-gray-primary-text'"/>
               </div>
             </template>
           </div>
@@ -198,42 +209,36 @@ defineExpose({
           <td class="px-6 py-4 text-right">
             <div class="flex items-center justify-end gap-1">
               <button
+                @click.stop="updateStatus(item.id, 'Résolu')"
                 type="button"
                 class="p-1.5"
-                :class="
-                    item.status === 'Résolu'
-                      ? 'text-green-primary'
-                      : 'text-gray-400 hover:text-green-primary'
-                  "
+                :class="item.status === 'Résolu' ? 'text-green-primary' : 'text-gray-primary-text hover:text-green-primary'"
               >
-                <Check />
+                <Check/>
               </button>
-              <button
-                type="button"
-                class="p-1.5"
-                :class="
-                    item.status === 'En cours'
-                      ? 'text-blue-primary animate-spin'
-                      : 'text-gray-primary-text hover:text-blue-primary'
-                  "
-              >
-                <Progress />
-              </button>
-              <button
-                type="button"
-                class="p-1.5"
-                :class="
-                    item.status === 'En attente'
-                      ? 'text-red-primary'
-                      : 'text-gray-primary-text hover:text-red-primary'
-                  "
-              >
 
+              <button
+                @click.stop="updateStatus(item.id, 'En cours')"
+                type="button"
+                class="p-1.5"
+                :class="item.status === 'En cours' ? 'text-blue-primary animate-spin' : 'text-gray-primary-text hover:text-blue-primary'"
+              >
+                <Progress/>
+              </button>
+
+              <button
+                @click.stop="updateStatus(item.id, 'En attente')"
+                type="button"
+                class="p-1.5"
+                :class="item.status === 'En attente' ? 'text-red-primary' : 'text-gray-primary-text hover:text-red-primary'"
+              >
                 <Pending/>
               </button>
+
               <button
+                @click.stop="deleteItem(item.id)"
                 type="button"
-                class="p-1.5 text-red-primary"
+                class="p-1.5 text-gray-primary-text hover:text-red-primary"
               >
                 <Delete/>
               </button>
@@ -242,7 +247,7 @@ defineExpose({
                 class="p-1.5 text-gray-primary-text hover:text-orange-primary"
                 :class="{ 'rotate-90 text-orange-primary': item.detailVisible }"
               >
-                <ChevronRight class="text-xl" />
+                <ChevronRight class="text-xl"/>
               </button>
             </div>
           </td>
