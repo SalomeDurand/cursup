@@ -45,6 +45,7 @@ import forbidden from '@/views/forbiddenView.vue'
 import notFound from '@/views/notFound.vue'
 import teacherStudentsViewV2 from '@/views/teacherViews/teacherStudentsViewV2.vue'
 import AnswerForm from '@/components/survey/AnswerForm.vue'
+import SurveyStatistics from '@/components/survey/SurveyStatistics.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -412,6 +413,16 @@ export const router = createRouter({
               meta: {
                 header: {
                   hasSearch: true,
+                },
+              },
+            },
+            {
+              path: 'statistics',
+              component: SurveyStatistics,
+              meta: {
+                header: {
+                  title: 'Statistiques des questionnaires',
+                  hasSearch: false,
                 },
               },
             },

@@ -22,6 +22,7 @@ const sourceSurvey = computed<Survey>(() =>
       title: '',
       description: '',
       questions: [],
+      targetGroup: 'all',
     },
 )
 
@@ -29,8 +30,16 @@ const sourceSurvey = computed<Survey>(() =>
  * Local copy to avoid editing the store directly
  */
 const current = ref<Survey>(cloneSurvey(sourceSurvey.value))
-
 const validationErrors = ref<string[]>([])
+
+const availableGroups = [
+  { value: 'all', label: 'Tous les étudiants' },
+  { value: 'L1', label: 'Licence 1' },
+  { value: 'L2', label: 'Licence 2' },
+  { value: 'L3', label: 'Licence 3' },
+  { value: 'M1', label: 'Master 1' },
+  { value: 'M2', label: 'Master 2' },
+]
 
 watch(
   sourceSurvey,
@@ -45,6 +54,7 @@ function cloneSurvey(s: Survey): Survey {
     id: s.id,
     title: s.title ?? '',
     description: s.description ?? '',
+    targetGroup: s.targetGroup ?? 'all',
     questions: (s.questions ?? []).map((q) => ({
       id: q.id,
       type: q.type,
@@ -150,7 +160,19 @@ function cancel() {
       />
 
       <label class="block text-sm font-medium mb-2"> Description </label>
-      <textarea v-model="current.description" class="input" rows="3" />
+      <textarea v-model="current.description" class="input mb-4" rows="3" />
+
+      <label class="block text-sm font-medium mb-2">
+        Groupe ciblé <span class="text-red-primary">*</span>
+      </label>
+      <select v-model="current.targetGroup" class="input">
+        <option v-for="group in availableGroups" :key="group.value" :value="group.value">
+          {{ group.label }}
+        </option>
+      </select>
+      <p class="text-xs text-gray-500 mt-1">
+        Sélectionnez le groupe d'étudiants qui doit répondre à ce questionnaire
+      </p>
     </div>
 
     <!-- Questions -->
