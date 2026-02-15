@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import StudentCard from '../../components/student/StudentCard.vue'
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import SutdentPanelComponent from '@/components/student/sutdentPanelComponent.vue'
 import TabNav from '@/components/common/TabNav.vue'
 import ResultsLayout from '@/components/layouts/ResultLayout.vue'
 import ResultDropDown from '@/components/resultDropDown.vue'
 import GradeCardComponent from '@/components/student/gradeCardComponent.vue'
 import ChartComponent from '@/components/charts/ChartComponent.vue'
+import QuickInfoCard from '@/components/QuickInfoCard.vue'
+import Alerts from '~icons/material-symbols/warning-rounded'
+import Stats from '~icons/material-symbols/monitoring-rounded'
 import type { Group } from '@/types/group'
 
 const tabNavItems = [
@@ -26,7 +29,6 @@ const setActive = (index: number) => {
   activeIndex.value = index
 }
 
-const selectedCard = computed(() => activeCard.value)
 const selectedSubjectLabel = ref<string | undefined>(undefined)
 const allSubjects = computed(() => {
   const subjects = new Set<string>()
@@ -181,6 +183,67 @@ const handleSelectSubject = (label: string, index: number) => {
   })
   setActiveCard(index)
 }
+
+onMounted(() => {
+  if (allSubjects.value.length > 0) {
+    cardStates.value[0] = true
+    selectedSubjectLabel.value = allSubjects.value[0]
+  }
+})
+
+const lineChartData = ref({
+  labels: ['2021', '2022', '2023', '2024', '2025'],
+  datasets: [
+    {
+      label: 'Moyenne ',
+      data: [15, 12, 12, 13, 14],
+      borderColor: 'rgb(234, 88, 12)',
+      backgroundColor: 'rgba(234, 88, 12, 0.1)',
+      tension: 0.3,
+      pointBackgroundColor: 'rgb(234, 88, 12)',
+      pointBorderColor: '#fff',
+      pointRadius: 5,
+    },
+  ],
+})
+
+const lineChartOptions = ref({
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    y: { beginAtZero: true, max: 20, grid: { color: 'rgba(0, 0, 0, 0.05)' } },
+    x: { grid: { display: false } },
+  },
+})
+
+const pieChartData = ref({
+  labels: ['15,2%', '32,7%', '28,1%', '18,4%', '5,6%'],
+  datasets: [
+    {
+      data: [15.2, 32.7, 28.1, 18.4, 5.6],
+      backgroundColor: [
+        'rgb(37, 99, 235)',   // blue
+        'rgb(234, 88, 12)',   // orange
+        'rgb(22, 163, 74)',   // green
+        'rgb(107, 114, 128)', // gray
+        'rgb(202, 138, 4)',   // yellow
+      ],
+      borderWidth: 0,
+    },
+  ],
+})
+
+const pieChartOptions = ref({
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      display: false,
+    },
+  },
+})
+
 </script>
 
 <template>
@@ -202,14 +265,9 @@ const handleSelectSubject = (label: string, index: number) => {
     </SutdentPanelComponent>
 
     <div class="flex flex-col flex-1 pr-4">
-      <div class="pr-8">
-        <StudentCard
-          variant="banner"
-          :selectedCard="selectedCard"
-          type="subject"
-          :subjectLabel="selectedSubjectLabel"
-          class="mt-6"
-        />
+      <div class="flex pr-8">
+        <QuickInfoCard title="Étudiants en difficulté" data="65" :icon="Alerts" info="+5 élèves par rapport à 2024-25" color="red" />
+        <QuickInfoCard title="Taux de réussite" data="89 %" :icon="Stats" info="+1 % par rapport à 2024-25" color="green" />
       </div>
 
       <ResultsLayout v-model:activeIndex="activeIndex" :tabs-order="['students', 'notes', 'stats']">
@@ -236,9 +294,7 @@ const handleSelectSubject = (label: string, index: number) => {
                   {{ student.name }}
                 </li>
                 <p class="my-2 pt-2 text-sm font-semibold text-gray-primary-text">
-                  Total : {{ group.students.length }} élève<span v-if="group.students.length > 1"
-                    >s</span
-                  >
+                  Total : {{ group.students.length }} élève<span v-if="group.students.length > 1">s</span>
                 </p>
               </ul>
             </ResultDropDown>
@@ -247,7 +303,6 @@ const handleSelectSubject = (label: string, index: number) => {
 
         <template #tab-notes>
           <h2 class="text-lg font-semibold mb-4">Notes par matière</h2>
-
           <div class="space-y-2">
             <ResultDropDown v-for="group in groupsData" :key="group.id" :label="group.label">
               <div
@@ -288,61 +343,58 @@ const handleSelectSubject = (label: string, index: number) => {
 
         <template #tab-stats>
           <h2 class="text-lg font-semibold mb-4">Statistiques par matière</h2>
-          <div v-if="activeIndex === 2" class="space-y-2">
+          <div v-if="activeIndex === 2" class="space-y-4">
             <ResultDropDown
               v-for="groupStat in subjectsStats"
               :key="groupStat.groupLabel"
               :label="groupStat.groupLabel"
             >
-              <div class="space-y-3">
+              <div class="w-full bg-white p-4 rounded-md">
                 <div
                   v-for="subject in groupStat.subjects.filter(
-                    (s) => !selectedSubjectLabel || s.label === selectedSubjectLabel,
-                  )"
+            (s) => !selectedSubjectLabel || s.label === selectedSubjectLabel
+          )"
                   :key="subject.label"
-                  class="pl-2"
+                  class="mb-6"
                 >
-                  <div class="flex pl-4 text-sm text-gray-secondary-text space-y-1">
+                  <p class="font-semibold mb-2">{{ subject.label }}</p>
+                  <div class="grid w-full gap-4 grid-cols-2">
+                    <div class="flex flex-col h-24">
+                      <p class="font-light mb-2">Répartition des notes</p>
+                      <ChartComponent type="pie" :data="pieChartData" :options="pieChartOptions" />
+                    </div>
                     <ChartComponent
-                      type="pie"
-                      :data="{
-                        labels: ['Minimum', 'Moyenne', 'Maximum'],
-                        datasets: [
-                          {
-                            data: [subject.min, Number(subject.moyenne), subject.max],
-                            backgroundColor: ['#22c55e', '#3b82f6', '#ef4444'],
-                          },
-                        ],
-                      }"
-                    />
-                    <ChartComponent
+                      class="h-64 w-full"
                       type="bar"
                       :data="{
-                        labels: ['Minimum', 'Maximum'],
-                        datasets: [
-                          {
-                            label: 'Notes',
-                            data: [subject.min, subject.max],
-                            backgroundColor: ['#22c55e', '#ef4444'],
-                          },
-                          {
-                            label: 'Moyenne',
-                            data: [Number(subject.moyenne), Number(subject.moyenne)],
-                            type: 'line',
-                            borderColor: '#3b82f6',
-                            borderWidth: 2,
-                            pointRadius: 0,
-                          },
-                        ],
-                      }"
+                labels: ['Minimum', 'Maximum'],
+                datasets: [
+                  {
+                    label: 'Notes',
+                    data: [subject.min, subject.max],
+                    backgroundColor: ['#22c55e', '#ef4444'],
+                  },
+                  {
+                    label: 'Moyenne',
+                    data: [Number(subject.moyenne), Number(subject.moyenne)],
+                    type: 'line',
+                    borderColor: '#3b82f6',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                  },
+                ],
+              }"
                       :options="{
-                        scales: {
-                          y: {
-                            beginAtZero: true,
-                            max: 20,
-                          },
-                        },
-                      }"
+                scales: {
+                  y: { beginAtZero: true, max: 20 },
+                },
+              }"
+                    />
+                    <ChartComponent
+                      class="h-64 w-full"
+                      type="line"
+                      :data="lineChartData"
+                      :options="lineChartOptions"
                     />
                   </div>
                 </div>
