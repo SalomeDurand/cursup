@@ -89,6 +89,7 @@ export const router = createRouter({
         {
           path: 'student-follow',
           component: StudentFollow,
+          name: 'student-follow',
           meta: {
             header: {
               title: 'Suivi des élèves',
