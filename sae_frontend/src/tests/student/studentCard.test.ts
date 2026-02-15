@@ -15,14 +15,16 @@ describe('StudentCard.vue', () => {
     mockPush.mockClear()
   })
 
-  it('navigates to student page on click when variant is banner and type is student', async () => {
-    const wrapper = mount(StudentCard, {
-      props: {
-        variant: 'banner',
-        type: 'student',
-        selectedCard: 1
-      }
-    })
+    it('navigates to student page on click when variant is banner and type is student', async () => {
+      const wrapper = mount(StudentCard, {
+        props: {
+          variant: 'banner',
+          type: 'student',
+          selectedCard: 1,
+          basePath: '/headteacher/students/',
+          clickable: true
+        }
+      })
 
     await wrapper.find('div').trigger('click')
 
@@ -53,7 +55,7 @@ describe('StudentCard.vue', () => {
       }
     })
 
-    expect(wrapper.text()).toContain('Jean Dupond')
+    expect(wrapper.text()).toContain('Étudiant')
     expect(wrapper.find('img').exists()).toBe(true)
   })
 
@@ -88,6 +90,7 @@ describe('StudentCard.vue', () => {
         type: 'student',
         selectedCard: 2,
         modelValue: false,
+        clickable: true
       }
     })
 
@@ -143,7 +146,7 @@ describe('StudentCard.vue', () => {
     const wrapper = mount(StudentCard, {
       props: {
         variant: 'banner',
-        inDifficulty: true,
+        enDifficulte: true,
       }
     })
 
@@ -154,7 +157,7 @@ describe('StudentCard.vue', () => {
     const wrapper = mount(StudentCard, {
       props: {
         variant: 'banner',
-        inDifficulty: false,
+        enDifficulte: false,
       }
     })
 

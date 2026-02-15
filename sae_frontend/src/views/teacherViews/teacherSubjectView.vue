@@ -48,6 +48,9 @@ const groupsData: Group[] = [
       {
         id: 0,
         name: 'Alice',
+        studentNumber: 'S0',
+        group: 'A',
+        level: '6ème',
         subjects: [
           {
             label: 'Math',
@@ -68,6 +71,9 @@ const groupsData: Group[] = [
       {
         id: 1,
         name: 'Bob',
+        studentNumber: 'S1',
+        group: 'A',
+        level: '6ème',
         subjects: [
           {
             label: 'Math',
@@ -94,6 +100,9 @@ const groupsData: Group[] = [
       {
         id: 2,
         name: 'Charlie',
+        studentNumber: 'S2',
+        group: 'B',
+        level: '5ème',
         subjects: [
           {
             label: 'Math',
@@ -114,6 +123,9 @@ const groupsData: Group[] = [
       {
         id: 3,
         name: 'David',
+        studentNumber: 'S3',
+        group: 'B',
+        level: '5ème',
         subjects: [
           {
             label: 'Math',
@@ -133,7 +145,7 @@ const groupsData: Group[] = [
       },
     ],
   },
-]
+];
 
 const subjectsStats = computed(() => {
   return groupsData.map((group) => {

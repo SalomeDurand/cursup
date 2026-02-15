@@ -10,21 +10,31 @@ import { difficultyFilter } from '@/util.ts'
 import type { Student } from '@/types/student'
 
 const studentsData: Student[] = [
-      { id: 3232, name: 'Alice', enDifficulte: true },
-      { id: 123, name: 'Bob' },
-      { id: 2232, name: 'Charlie', enDifficulte: true },
-      { id: 654, name: 'David' },
-      { id: 654344, name: 'Emma', enDifficulte: true },
-      { id: 5543, name: 'Fiona' },
-      { id: 43346, name: 'George', enDifficulte: true },
-      { id: 75343, name: 'Hugo', enDifficulte: true },
+  {
+    id: 1,
+    name: 'Sophie Leclerc',
+    studentNumber: '2024004',
+    group: 'R3-G3',
+    level: 'BUT 2',
+    average: 9.5,
+    enDifficulte: true,
+  },
+  {
+    id: 2,
+    name: 'Pierre Durant',
+    studentNumber: '2024003',
+    group: 'R3-G2',
+    level: 'BUT 2',
+    average: 12.3,
+    enDifficulte: true,
+  },
 ]
 
 const filteredStudents = computed(() => {
   if (!studentsData) return []
 
   switch (difficultyFilter.value) {
-    case 'inDifficulty':
+    case 'enDifficulte':
       return studentsData.filter(s => s.enDifficulte)
     case 'normal':
       return studentsData.filter(s => !s.enDifficulte)
@@ -57,8 +67,8 @@ const filteredStudents = computed(() => {
 
         <button
           class="px-3 py-1 rounded-lg"
-          :class="{'bg-red-primary text-white': difficultyFilter === 'inDifficulty', 'bg-gray-200': difficultyFilter !== 'inDifficulty'}"
-          @click="difficultyFilter = 'inDifficulty'"
+          :class="{'bg-red-primary text-white': difficultyFilter === 'enDifficulte', 'bg-gray-200': difficultyFilter !== 'enDifficulte'}"
+          @click="difficultyFilter = 'enDifficulte'"
         >En difficulté</button>
 
         <button
@@ -69,12 +79,15 @@ const filteredStudents = computed(() => {
       </div>
     </div>
       <div class="flex flex-col justify-center items-start w-full">
-        <studentCard v-for="student in filteredStudents"
-                     :key="student.id"
-                     :selectedCard="student.id"
-                     variant="banner"
-                     type="student"
-                     :in-difficulty="student.enDifficulte"
+        <StudentCard
+          v-for="student in filteredStudents"
+          :key="student.id"
+          variant="banner"
+          :selectedCard="student.id"
+          type="student"
+          :studentData="student"
+          basePath="/headteacher/students/"
+          :clickable="true"
         />
       </div>
     </div>
