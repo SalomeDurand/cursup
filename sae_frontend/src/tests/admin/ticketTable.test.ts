@@ -1,6 +1,6 @@
 import { mount, VueWrapper } from '@vue/test-utils';
 import TicketTable from '@/components/admin/TicketTable.vue';
-import type { Item } from '@/components/admin/TicketTable.vue'
+import type { Item } from '@/stores/ticketsStore'
 
 const stubs = {
   Check: true,
@@ -24,9 +24,9 @@ describe('ItemTable.vue', () => {
   ];
 
   const items: Item[] = [
-    { id: '1', objet: 'Obj1', demandeur: 'Alice', status: 'Résolu', priorite: 'Haute', assigne: 'Bob', description: 'Desc1' },
-    { id: '2', objet: 'Obj2', demandeur: 'Bob', status: 'En attente', priorite: 'Moyenne', assigne: 'Alice' },
-    { id: '3', objet: 'Obj3', demandeur: 'Charlie', status: 'En cours', priorite: 'Basse', assigne: 'Eve', groupeMatiere: 'Math' },
+    { id: 1, objet: 'Obj1', demandeur: 'Alice', status: 'Résolu', priorite: 'Haute', assigne: 'Bob', description: 'Desc1' },
+    { id: 2, objet: 'Obj2', demandeur: 'Bob', status: 'En attente', priorite: 'Moyenne', assigne: 'Alice' },
+    { id: 3, objet: 'Obj3', demandeur: 'Charlie', status: 'En cours', priorite: 'Basse', assigne: 'Eve', groupeMatiere: 'Math' },
   ];
 
   beforeEach(() => {
@@ -42,7 +42,7 @@ describe('ItemTable.vue', () => {
 
   it('initializes localData from props with detailVisible false', () => {
     expect(wrapper.vm.localData.length).toBe(items.length);
-    expect(wrapper.vm.localData[0].id).toBe('1');
+    expect(wrapper.vm.localData[0].id).toBe(1);
     expect(wrapper.vm.localData[0].detailVisible).toBe(false);
   });
 
@@ -100,11 +100,11 @@ describe('ItemTable.vue', () => {
 
   it('updates localData when props.data changes', async () => {
     const newItems: Item[] = [
-      { id: '4', objet: 'Obj4', demandeur: 'David', status: 'Avertissement', priorite: 'Haute', assigne: 'Frank' }
+      { id: 4, objet: 'Obj4', demandeur: 'David', status: 'Avertissement', priorite: 'Haute', assigne: 'Frank' }
     ];
     await wrapper.setProps({ data: newItems });
     expect(wrapper.vm.localData.length).toBe(1);
-    expect(wrapper.vm.localData[0].id).toBe('4');
+    expect(wrapper.vm.localData[0].id).toBe(4);
   });
 
   it('keeps detailVisible when updating props if id matches', async () => {
@@ -112,7 +112,7 @@ describe('ItemTable.vue', () => {
     await wrapper.vm.$nextTick();
 
     const updatedItems: Item[] = [
-      { id: '1', objet: 'Obj1 updated', demandeur: 'Alice', status: 'Résolu', priorite: 'Haute', assigne: 'Bob' }
+      { id: 1, objet: 'Obj1 updated', demandeur: 'Alice', status: 'Résolu', priorite: 'Haute', assigne: 'Bob' }
     ];
     await wrapper.setProps({ data: updatedItems });
     expect(wrapper.vm.localData[0].detailVisible).toBe(true);
