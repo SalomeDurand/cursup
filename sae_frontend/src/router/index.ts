@@ -44,6 +44,7 @@ import LoginForm from '@/components/auth/LoginForm.vue'
 import forbidden from '@/views/forbiddenView.vue'
 import notFound from '@/views/notFound.vue'
 import teacherStudentsViewV2 from '@/views/teacherViews/teacherStudentsViewV2.vue'
+import AnswerForm from '@/components/survey/AnswerForm.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -486,6 +487,17 @@ export const router = createRouter({
               meta: {
                 header: {
                   hasSearch: true,
+                },
+              },
+            },
+            {
+              path: ':id/answer',
+              component: AnswerForm,
+              props: true,
+              meta: {
+                header: {
+                  title: 'Répondre au questionnaire',
+                  hasSearch: false,
                 },
               },
             },
