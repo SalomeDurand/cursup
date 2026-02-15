@@ -16,6 +16,7 @@ describe('SurveyListAdmin.vue', () => {
       id: 1,
       title: 'Survey 1',
       description: 'Description 1',
+      targetGroup: 'L1',
       questions: [
         { id: 101, type: 'text', label: 'Q1', required: true },
       ],
@@ -24,6 +25,7 @@ describe('SurveyListAdmin.vue', () => {
       id: 2,
       title: 'Survey 2',
       description: 'Description 2',
+      targetGroup: 'M2',
       questions: [
         { id: 201, type: 'radio', label: 'Q2', required: false, options: ['A', 'B'] },
       ],
@@ -32,11 +34,13 @@ describe('SurveyListAdmin.vue', () => {
       id: 3,
       title: 'Survey 3',
       description: 'Description 3',
+      targetGroup: 'M2',
       questions: [
         { id: 301, type: 'checkbox', label: 'Q3', required: true, options: ['X', 'Y'] },
       ],
     },
   ]
+
 
   beforeEach(() => {
     vi.resetAllMocks()
@@ -248,6 +252,7 @@ describe('SurveyListAdmin.vue', () => {
       const surveyWithoutId: Survey = {
         title: 'No ID Survey',
         description: 'No ID',
+        targetGroup: 'M2',
         questions: [],
       }
 
