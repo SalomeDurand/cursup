@@ -49,7 +49,6 @@ const tableHeaders = ref([
   {key: 'status', label: 'Status', sortable: true},
   {key: 'priorite', label: 'Priorité', sortable: true},
   {key: 'assigne', label: 'Assigné à', sortable: true},
-  {key: 'action', label: 'Action', sortable: false},
 ]);
 </script>
 

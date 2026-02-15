@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue';
 import Check from '~icons/material-symbols/check-rounded';
 import Progress from '~icons/material-symbols/progress-activity';
 import Delete from '~icons/material-symbols/scan-delete';
@@ -7,6 +7,8 @@ import Warning from '~icons/material-symbols/warning-rounded';
 import Pending from '~icons/material-symbols/pending-actions-rounded';
 import Sort from '~icons/material-symbols/unfold-more-rounded';
 import ChevronRight from '~icons/material-symbols/chevron-right-rounded';
+import ArrowUp from '~icons/material-symbols/keyboard-arrow-up-rounded';
+import ArrowDown from '~icons/material-symbols/keyboard-arrow-down-rounded';
 
 interface Header {
   key: string;
@@ -32,6 +34,8 @@ const props = defineProps<{
 }>();
 
 const localData = ref<Item[]>([]);
+const sortKey = ref<string>('');
+const sortOrder = ref<'asc' | 'desc'>('asc');
 
 const initializeData = (data: Item[]) => {
   localData.value = data.map(newItem => {
@@ -51,6 +55,57 @@ watch(
   (newData: Item[]) => initializeData(newData),
   { immediate: true, deep: true }
 );
+
+const handleSort = (key: string) => {
+  if (sortKey.value === key) {
+    if (sortOrder.value === 'asc') {
+      sortOrder.value = 'desc';
+    } else {
+      sortOrder.value = 'asc';
+    }
+  }
+  else {
+    sortKey.value = key;
+    sortOrder.value = 'asc';
+  }
+};
+
+const sortedData = computed(() => {
+  const result = [...localData.value];
+
+  if (sortKey.value === '') {
+    return result;
+  }
+
+  result.sort((a, b) => {
+    const valueA = a[sortKey.value as keyof Item];
+    const valueB = b[sortKey.value as keyof Item];
+
+    const valA = (valueA as string | number);
+    const valB = (valueB as string | number);
+
+    if (sortOrder.value === 'asc') {
+      if (valA < valB){
+        return -1;
+      } else if (valA > valB){
+        return 1;
+      } else {
+        return 0;
+      }
+    }
+    else {
+      if (valA < valB){
+        return 1;
+      } else if (valA > valB){
+        return -1;
+      } else {
+        return 0;
+      }
+    }
+  });
+
+  return result;
+});
 
 const getStatusConfig = (status: Item['status']) => {
   switch (status) {
@@ -92,17 +147,25 @@ defineExpose({
         >
           <div class="flex items-center gap-1">
             {{ h.label }}
-            <Sort v-if="h.sortable" class="text-base cursor-pointer" />
+            <template v-if="h.sortable">
+              <div v-if="sortKey !== h.key" @click="handleSort(h.key)" class="cursor-pointer">
+                <Sort class="text-base" />
+              </div>
+              <div v-else @click="handleSort(h.key)" class="flex flex-col -space-y-2 cursor-pointer">
+                <ArrowUp class="text-base" :class="sortOrder === 'asc' ? 'text-blue-primary' : 'text-gray-primary-text'" />
+                <ArrowDown class="text-base" :class="sortOrder === 'desc' ? 'text-blue-primary' : 'text-gray-primary-text'" />
+              </div>
+            </template>
           </div>
         </th>
-        <th class="px-6 py-4 text-sm font-semibold uppercase text-right whitespace-nowrap">
+        <th class="px-2 py-4 text-sm font-semibold uppercase whitespace-nowrap">
           Action
         </th>
       </tr>
       </thead>
 
       <tbody class="divide-y divide-gray-border">
-      <template v-for="item in localData" :key="item.id">
+      <template v-for="item in sortedData" :key="item.id">
         <tr class="cursor-pointer">
           <td class="pl-6 pr-10 py-4 font-medium text-sm whitespace-nowrap">
             #{{ item.id }}
@@ -151,7 +214,7 @@ defineExpose({
                 :class="
                     item.status === 'En cours'
                       ? 'text-blue-primary animate-spin'
-                      : 'text-gray-400 hover:text-blue-primary'
+                      : 'text-gray-primary-text hover:text-blue-primary'
                   "
               >
                 <Progress />
@@ -162,11 +225,17 @@ defineExpose({
                 :class="
                     item.status === 'En attente'
                       ? 'text-red-primary'
-                      : 'text-gray-400 hover:text-red-primary'
+                      : 'text-gray-primary-text hover:text-red-primary'
                   "
               >
-                <Pending v-if="item.status === 'En attente'" />
-                <Delete v-else />
+
+                <Pending/>
+              </button>
+              <button
+                type="button"
+                class="p-1.5 text-red-primary"
+              >
+                <Delete/>
               </button>
               <button
                 @click.stop="toggleDetails(item.id)"
@@ -179,7 +248,7 @@ defineExpose({
           </td>
         </tr>
 
-        <tr v-if="item.detailVisible" class="bg-gray-100">
+        <tr v-if="item.detailVisible">
           <td
             :colspan="headers.length + 1"
             class="px-6 py-6 border-l-4 border-gray-border"
