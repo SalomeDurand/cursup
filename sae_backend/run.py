@@ -9,7 +9,7 @@ import sys
 import tempfile
 from typing import Any, Dict, List, Optional
 
-from data.fetchData import DEFAULT_FILE_PATH, parse_excel_to_objects
+from app.data.fetchData import DEFAULT_FILE_PATH, parse_excel_to_objects
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -110,9 +110,3 @@ async def upload_and_parse_excel(
         raise HTTPException(
             status_code=500, detail=f"Erreur lors du parsing du fichier: {str(e)}"
         )
-
-
-if __name__ == "__main__":
-    import uvicorn
-
-    uvicorn.run("run:app", host="0.0.0.0", port=8000, reload=True)
