@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { type Survey, type Question, useSurveyStore } from '@/stores/surveyStore'
 import { useRoute } from 'vue-router'
+import { validateSurveyCreation } from './surveyValidator'
 
 const route = useRoute()
 const store = useSurveyStore()
@@ -28,6 +29,8 @@ const sourceSurvey = computed<Survey>(() =>
  * Local copy to avoid editing the store directly
  */
 const current = ref<Survey>(cloneSurvey(sourceSurvey.value))
+
+const validationErrors = ref<string[]>([])
 
 watch(
   sourceSurvey,
@@ -65,6 +68,7 @@ function addQuestion(type: Question['type']) {
   }
 
   current.value.questions.push(q)
+  validationErrors.value = []
 }
 
 function addOption(q: Question) {
@@ -86,11 +90,22 @@ function removeQuestion(id: number) {
   )
 }
 
+function removeOption(q: Question, index: number) {
+  if (q.options) {
+    q.options.splice(index, 1)
+  }
+}
+
 function save() {
-  if (!current.value.title.trim()) {
-    alert('Le titre est obligatoire')
+  const validation = validateSurveyCreation(current.value)
+
+  if (!validation.valid) {
+    validationErrors.value = validation.errors
+    // Scroll vers le haut pour voir les erreurs
+    window.scrollTo({ top: 0, behavior: 'smooth' })
     return
   }
+  validationErrors.value = []
 
   store.saveSurvey(current.value)
   emit('cancel')
@@ -108,9 +123,26 @@ function cancel() {
       {{ surveyId ? 'Éditer le questionnaire' : 'Créer un questionnaire' }}
     </h1>
 
+    <div
+      v-if="validationErrors.length > 0"
+      class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6"
+    >
+      <div class="flex items-start gap-3">
+        <span class="text-red-500 text-xl">⚠️</span>
+        <div class="flex-1">
+          <h3 class="font-semibold text-red-800 mb-2">Erreurs de validation</h3>
+          <ul class="list-disc list-inside text-red-700 space-y-1">
+            <li v-for="(error, index) in validationErrors" :key="index">{{ error }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
     <!-- General info -->
     <div class="bg-white border border-gray-border rounded-lg p-6 mb-6">
-      <label class="block text-sm font-medium mb-2"> Titre * </label>
+      <label class="block text-sm font-medium mb-2">
+        Titre <span class="text-red-primary">*</span>
+      </label>
       <input
         v-model="current.title"
         class="input mb-4"
@@ -124,6 +156,10 @@ function cancel() {
     <!-- Questions -->
     <div class="bg-white border border-gray-border rounded-lg p-6 mb-6">
       <h2 class="text-lg font-semibold mb-4">Questions</h2>
+
+      <div v-if="current.questions.length === 0" class="text-center py-8 text-gray-500 border-2 border-dashed rounded mb-4">
+        Aucune question. Ajoutez-en au moins une pour créer le questionnaire.
+      </div>
 
       <div
         v-for="(q, index) in current.questions"
@@ -171,13 +207,24 @@ function cancel() {
         <div v-if="q.type === 'radio' || q.type === 'checkbox'">
           <label class="block text-sm font-medium mb-1">Options</label>
 
-          <input
+          <div
             v-for="(opt, i) in q.options"
             :key="i"
-            v-model="q.options![i]"
-            class="input mb-2"
-            :placeholder="`Option ${i + 1}`"
-          />
+            class="flex gap-2 mb-2"
+          >
+            <input
+              v-model="q.options![i]"
+              class="input flex-1"
+              :placeholder="`Option ${i + 1}`"
+            />
+            <button
+              v-if="q.options && q.options.length > 2"
+              @click="removeOption(q, i)"
+              class="px-3 py-2 text-red-primary hover:text-red-dark"
+            >
+              ✕
+            </button>
+          </div>
 
           <button
             @click="addOption(q)"
@@ -193,6 +240,9 @@ function cancel() {
         <button @click="addQuestion('text')" class="btn">+ Texte</button>
         <button @click="addQuestion('textarea')" class="btn">
           + Texte long
+        </button>
+        <button @click="addQuestion('number')" class="btn">
+          + Nombre
         </button>
         <button @click="addQuestion('radio')" class="btn">
           + Choix unique
