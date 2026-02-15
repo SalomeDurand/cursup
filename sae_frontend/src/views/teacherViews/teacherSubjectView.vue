@@ -29,7 +29,6 @@ const setActive = (index: number) => {
   activeIndex.value = index
 }
 
-const selectedCard = computed(() => activeCard.value)
 const selectedSubjectLabel = ref<string | undefined>(undefined)
 const allSubjects = computed(() => {
   const subjects = new Set<string>()
