@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import Alerts from '~icons/material-symbols/warning-rounded'
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 const props = defineProps({
   variant: String, //'banner' or 'sidebar'
@@ -20,10 +23,18 @@ const emit = defineEmits<{
 }>()
 
 const handleClick = () => {
-  if (props.variant === 'banner') return
-  isSelected.value = true
-  if (props.type === 'subject' && props.subjectLabel) {
-    emit('select-subject', props.subjectLabel)
+  if (props.variant !== 'banner') {
+    isSelected.value = true
+    if (props.type === 'subject' && props.subjectLabel) {
+      emit('select-subject', props.subjectLabel)
+    }
+    return
+  }
+
+  if (props.type === 'student') {
+    router.push({
+      path: '/headteacher/students/' + props.selectedCard
+    })
   }
 }
 

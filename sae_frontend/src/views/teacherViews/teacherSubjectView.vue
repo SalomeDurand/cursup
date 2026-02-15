@@ -7,6 +7,7 @@ import ResultsLayout from '@/components/layouts/ResultLayout.vue'
 import ResultDropDown from '@/components/resultDropDown.vue'
 import GradeCardComponent from '@/components/student/gradeCardComponent.vue'
 import ChartComponent from '@/components/charts/ChartComponent.vue'
+import type { Group } from '@/types/group'
 
 const tabNavItems = [
   { label: 'Étudiants', href: '#' },
@@ -31,28 +32,13 @@ const allSubjects = computed(() => {
   const subjects = new Set<string>()
   groupsData.forEach((group) => {
     group.students.forEach((student) => {
-      student.subjects.forEach((subject) => {
+      student.subjects?.forEach((subject) => {
         subjects.add(subject.label)
       })
     })
   })
   return Array.from(subjects)
 })
-
-type Student = {
-  id: number
-  name: string
-  subjects: {
-    label: string
-    evaluations: { label: string; note: number }[]
-  }[]
-}
-
-type Group = {
-  id: number
-  label: string
-  students: Student[]
-}
 
 const groupsData: Group[] = [
   {
@@ -154,7 +140,7 @@ const subjectsStats = computed(() => {
     const groupStats: Record<string, number[]> = {}
 
     group.students.forEach((student) => {
-      student.subjects.forEach((subject) => {
+      student.subjects?.forEach((subject) => {
         subject.evaluations.forEach((evalItem) => {
           if (!groupStats[subject.label]) groupStats[subject.label] = []
           groupStats[subject.label].push(evalItem.note)
@@ -263,7 +249,7 @@ const handleSelectSubject = (label: string, index: number) => {
                 >
                   <div class="flex flex-col gap-2">
                     <div
-                      v-for="subject in student.subjects.filter(
+                      v-for="subject in student.subjects?.filter(
                         (s) => !selectedSubjectLabel || s.label === selectedSubjectLabel,
                       )"
                       :key="subject.label"
