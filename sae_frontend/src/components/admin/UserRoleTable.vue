@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import {computed, ref, watch} from 'vue';
 import Edit from '~icons/material-symbols/edit-square'
 import Delete from '~icons/material-symbols/delete-outline'
 import RoleRightModal from "@/components/admin/RoleRightModal.vue";
@@ -14,7 +14,8 @@ interface User {
 }
 
 const props = defineProps<{
-  data: User[]
+  data: User[],
+  selectedRole: string
 }>();
 
 const headers = [
@@ -24,6 +25,20 @@ const headers = [
   {label: 'Dernier accès', key: 'lastAccess'},
   {label: 'Actions', key: 'actions'}
 ];
+
+const roleLabels: Record<string, string> = {
+  admin: 'Administrateur',
+  student: 'Étudiant',
+  teacher: 'Enseignant',
+  alumni: 'Alumni',
+  'head teacher': 'Responsable pédagogique',
+  director: 'Directeur',
+  secretariat: 'Secrétariat'
+};
+
+const getRoleLabel = (role: string): string => {
+  return roleLabels[role] || role;
+};
 
 const localData = ref<User[]>([]);
 const showRoleModal = ref(false);
@@ -57,6 +72,22 @@ watch(() => props.data, (newData) => {
 }, {immediate: true});
 
 
+const filteredData = computed(() => {
+  let result = [...localData.value];
+  if (props.selectedRole) {
+    result = result.filter(user => user.roles.includes(props.selectedRole));
+  }
+  return result.sort((a, b) => a.name.localeCompare(b.name));
+});
+
+const deleteRow = (index : number) => {
+  const userToDelete = filteredData.value[index];
+  const realIndex = localData.value.findIndex(u => u.email === userToDelete.email);
+  if (realIndex !== -1) {
+    localData.value.splice(realIndex, 1);
+  }
+};
+
 defineExpose({
   showAccessModal,
   localData,
@@ -85,7 +116,7 @@ defineExpose({
       </thead>
 
       <tbody class="divide-y divide-gray-border">
-      <tr v-for="(user, index) in localData" :key="index">
+      <tr v-for="(user, index) in filteredData" :key="index">
         <td class="px-6 py-4">
           <div class="flex items-center gap-4">
             <div class="w-10 h-10 bg-black rounded-full flex-shrink-0"></div>
@@ -98,15 +129,19 @@ defineExpose({
         <td class="px-6 py-4">
           <div class="flex items-center -space-x-2">
             <div v-for="(role, idx) in user.roles?.slice(0, 3)" :key="idx"
-                 class="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-600 uppercase shadow-sm">
-              {{ role.substring(0, 2) }}
+                 class="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-[10px] font-bold text-gray-primary-text uppercase shadow-sm"
+                 :title="getRoleLabel(role)">
+
+              {{ getRoleLabel(role).substring(0, 2) }}
+
             </div>
             <div v-if="user.roles.length > 3"
-                 class="w-8 h-8 rounded-full border-2 border-white bg-gray-800 text-white flex items-center justify-center text-[10px] font-bold">
+                 class="w-8 h-8 rounded-full border-2 bg-black border-white  text-white flex items-center justify-center text-[10px] font-bold">
               +{{ user.roles.length - 3 }}
             </div>
+
             <button @click="openRoleModal(user)"
-                    class="ml-4 w-8 h-8 rounded-full border border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:border-blue-500 hover:text-blue-500">
+                    class="ml-4 w-8 h-8 rounded-full border border-dashed border-gray-border flex items-center justify-center text-gray-primary-text hover:bg-black ">
               <span class="text-lg leading-none">+</span>
             </button>
           </div>
@@ -122,10 +157,15 @@ defineExpose({
             <button @click="openRoleModal(user)" class="p-2 text-gray-primary-text hover:text-blue-primary rounded-full">
               <Edit />
             </button>
-            <button class="p-2 text-gray-primary-text hover:text-red-primary rounded-full">
+            <button @click="deleteRow(index)" class="p-2 text-gray-primary-text hover:text-red-primary rounded-full">
               <Delete/>
             </button>
           </div>
+        </td>
+      </tr>
+      <tr v-if="filteredData.length === 0">
+        <td colspan="5" class="px-6 py-10 text-center text-gray-500 italic">
+          Aucun utilisateur trouvé pour ce rôle.
         </td>
       </tr>
       </tbody>
