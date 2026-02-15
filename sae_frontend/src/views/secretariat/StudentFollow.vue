@@ -10,7 +10,6 @@ const isOpen = ref(false);
 
 const route = useRoute();
 
-// Au chargement, on vérifie si "q" est présent dans l'URL
 onMounted(() => {
   if (route.query.q) {
     searchQuery.value = route.query.q as string;
