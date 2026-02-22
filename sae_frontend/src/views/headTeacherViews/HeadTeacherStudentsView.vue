@@ -10,6 +10,7 @@ import GradeCardComponent from '@/components/student/gradeCardComponent.vue'
 import CheckCircle from '~icons/material-symbols/check-circle'
 import Cancel from '~icons/material-symbols/cancel'
 import HourglassEmpty from '~icons/material-symbols/hourglass-empty'
+import { mentionClass } from '@/util.ts'
 
 const tabNavItems = [
   { label: 'Parcours académique', href: '#' },
@@ -398,17 +399,29 @@ const projectsByLevel = computed(() => {
                   :label="projet.label"
                   :status="projet.status"
                 >
-                  <div class="pl-2 space-y-1 text-sm">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm">
                     <p>
-                      <span class="font-medium">Date de rendu :</span> {{ projet.dueDate }}
+                      <span class="text-gray-primary-text text-sm">Date de rendu : </span>
+                      <span class="text-gray-secondary-text text-sm">{{ projet.dueDate }}</span>
                     </p>
 
                     <p v-if="projet.note !== undefined">
-                      <span class="font-medium">Note :</span> {{ projet.note }}/20
+                      <span class="text-gray-primary-text text-sm">Note : </span>
+                      <span class="px-2 py-0.5 rounded text-xs ml-1 bg-blue-secondary text-blue-primary">
+                {{ projet.note }}/20
+              </span>
                     </p>
 
-                    <p>
-                      <span class="font-medium">Description :</span> {{ projet.description }}
+                    <p class="md:col-span-2">
+                      <span class="text-gray-primary-text text-sm">Description : </span>
+                      <span class="text-gray-secondary-text text-sm">{{ projet.description }}</span>
+                    </p>
+
+                    <p
+                      v-if="levelBlock.projets.length === 0"
+                      class="col-span-1 md:col-span-2 text-center text-sm text-gray-400 italic"
+                    >
+                      Aucun projet pour ce niveau.
                     </p>
                   </div>
                 </ResultDropDown>
@@ -419,39 +432,57 @@ const projectsByLevel = computed(() => {
 
         <template #tab-parcours>
           <h2 class="text-lg font-semibold mb-4">Parcours académique</h2>
+
           <div class="space-y-3">
             <ResultDropDown
               v-for="(section, index) in selectedStudentData.parcours"
               :key="index"
               :label="section.label"
             >
-              <div class="pl-2 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div
                   v-for="(item, i) in section.items"
                   :key="i"
-                  class="grid grid-cols-2 gap-x-6 gap-y-1"
+                  class="border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm"
                 >
-                  <div class="space-y-1">
-                    <p class="text-sm font-medium text-gray-secondary-text">
-                      Année : {{ item.année }}
-                    </p>
-                    <p v-if="item.adresse" class="text-sm text-gray-secondary-text">
-                      Adresse : {{ item.adresse }}
-                    </p>
-                  </div>
+                  <p class="text-sm font-semibold text-gray-secondary-text">
+                    {{ item.établissement }}
+                  </p>
 
-                  <div class="space-y-1">
-                    <p class="text-sm text-gray-secondary-text">
-                      {{ item.établissement }}
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 mt-2 text-sm">
+                    <p v-if="item.adresse">
+                      <span class="text-gray-primary-text">Adresse : </span>
+                      <span class="text-gray-secondary-text">{{ item.adresse }}</span>
                     </p>
-                    <p v-if="item.diplôme" class="text-sm text-gray-secondary-text">
-                      Diplôme : {{ item.diplôme }}
+
+                    <p v-if="item.diplôme">
+                      <span class="text-gray-primary-text">Diplôme : </span>
+                      <span class="text-gray-secondary-text">{{ item.diplôme }}</span>
                     </p>
-                    <p v-if="item.option" class="text-sm text-gray-secondary-text">
-                      Option : {{ item.option }}
+
+                    <p v-if="item.option">
+                      <span class="text-gray-primary-text">Option : </span>
+                      <span class="text-gray-secondary-text">{{ item.option }}</span>
                     </p>
-                    <p v-if="item.mention" class="text-sm text-gray-secondary-text">
-                      Mention : {{ item.mention }}
+
+                    <p v-if="item.mention !== undefined">
+                      <span class="text-gray-primary-text">Mention :</span>
+
+                      <span
+                        v-if="item.mention"
+                        :class="['px-2 py-0.5 rounded text-xs ml-1', mentionClass(item.mention)]"
+                      >
+                  {{ item.mention }}
+                </span>
+
+                      <span v-else class="ml-1 text-gray-400 italic">
+                  Sans mention
+                </span>
+                    </p>
+
+                    <p>
+                      <span class="text-gray-primary-text">Année : </span>
+                      <span class="text-gray-secondary-text">{{ item.année }}</span>
                     </p>
                   </div>
                 </div>

@@ -16,18 +16,6 @@ interface Header {
   sortable?: boolean;
 }
 
-export interface Item {
-  id: string;
-  objet: string;
-  demandeur: string;
-  status: 'Résolu' | 'Avertissement' | 'En attente' | 'En cours';
-  priorite: string;
-  assigne: string;
-  description?: string;
-  groupeMatiere?: string;
-  detailVisible?: boolean;
-}
-
 const props = defineProps<{
   data: Item[];
   headers: Header[];
@@ -130,7 +118,7 @@ const getStatusConfig = (status: Item['status']) => {
   }
 };
 
-const toggleDetails = (id: string) => {
+const toggleDetails = (id: number) => {
   const item = localData.value.find(i => i.id === id);
   if (item) {
     item.detailVisible = !item.detailVisible;

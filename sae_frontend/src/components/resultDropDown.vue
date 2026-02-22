@@ -76,7 +76,7 @@ const getProjectStatusColor = (status: ProjetStatus): string => {
       </div>
     </button>
 
-    <div v-if="isOpen" class="mt-2 pl-4 flex flex-wrap gap-4">
+    <div v-if="isOpen" class="mt-2 pl-4 flex flex-wrap gap-y-2 gap-x-4">
       <slot></slot>
     </div>
   </div>

@@ -5,7 +5,11 @@ from typing import Optional
 
 @dataclass
 class ProfessionalExperience:
-    id: Optional[int]
     company_name: str
     job_title: str
     start_date: date
+    end_date: Optional[date] = None
+    description: Optional[str] = None
+    id: Optional[int] = None
+    skills_details: Optional[str] = None
+    improvement: Optional[str] = None

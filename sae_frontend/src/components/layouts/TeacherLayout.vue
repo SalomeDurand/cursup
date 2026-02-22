@@ -4,11 +4,12 @@ import ElementSidebar from '@/components/common/ElementSidebar.vue'
 import GroupStudent from '~icons/material-symbols/groups'
 import Subject from '~icons/material-symbols/school'
 import Setting from '~icons/material-symbols/settings'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import AppHeader from '@/components/common/AppHeader.vue'
+import { useRoute } from 'vue-router'
 
 const navItems = [
-  { label: 'Mes étudiants', href:'/teacher/students', icon: GroupStudent },
+  { label: 'Mes étudiants', href: '/teacher/students', icon: GroupStudent },
   { label: 'Mes matières', href: '/teacher/subjects', icon: Subject },
   { label: 'Paramètres', href: '/teacher/settings', icon: Setting },
 ]
@@ -18,6 +19,12 @@ const activeIndex = ref(0)
 const setActive = (index: number) => {
   activeIndex.value = index
 }
+
+const route = useRoute()
+const header = computed(() => {
+  const matched = route.matched
+  return matched[matched.length - 1]?.meta?.header
+})
 </script>
 
 <template>
@@ -37,7 +44,11 @@ const setActive = (index: number) => {
     </AppSidebar>
 
     <div class="flex-1 flex flex-col overflow-hidden">
-      <AppHeader has-search="true" />
+      <AppHeader v-if="header" :hasSearch="header.hasSearch">
+        <template #title>{{ header.title }}</template>
+        <template #description>{{ header.description }}</template>
+        <template #user_name>John Doe</template>
+      </AppHeader>
       <div class="flex-1 overflow-auto bg-gray-100">
         <router-view />
       </div>
