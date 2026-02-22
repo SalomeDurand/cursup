@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import Edit from '~icons/material-symbols/edit-square-outline'
 import ChevronDown from '~icons/material-symbols/expand-more'
 import StudentCard from "@/components/student/StudentCard.vue";
@@ -27,22 +27,59 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const localPersonalInfo = ref<InfoField[]>([]);
+const localAcademicInfo = ref<Props['academicInfo']>({ generalData: [], previousExperience: [] });
+
+const selectedStudentId = ref<number>(1);
 const showGeneral = ref(true);
 const openExperienceId = ref<number | null>(null);
 const editingSection = ref<string | null>(null);
 
+const getStorageKey = (id: number) => `student_data_${id}`;
+
+const loadDataForStudent = (id: number) => {
+  const saved = localStorage.getItem(getStorageKey(id));
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    localPersonalInfo.value = parsed.personalInfo;
+    localAcademicInfo.value = parsed.academicInfo;
+  } else {
+    localPersonalInfo.value = JSON.parse(JSON.stringify(props.personalInfo));
+    localAcademicInfo.value = JSON.parse(JSON.stringify(props.academicInfo));
+  }
+};
+
+const saveToLocalStorage = () => {
+  const data = {
+    personalInfo: localPersonalInfo.value,
+    academicInfo: localAcademicInfo.value
+  };
+  localStorage.setItem(getStorageKey(selectedStudentId.value), JSON.stringify(data));
+};
+
+watch(selectedStudentId, (newId) => {
+  editingSection.value = null;
+  loadDataForStudent(newId);
+}, { immediate: true });
+
 const toggleExperience = (id: number) => {
   openExperienceId.value = openExperienceId.value === id ? null : id;
 };
-const selectedStudentId = ref<number | null>(null);
 
 const studentModel = (id: number) => ({
   get value() { return selectedStudentId.value === id },
   set value(val: boolean) { if (val) selectedStudentId.value = id }
 });
+
 const startEdit = (section: string) => editingSection.value = section;
-const cancelEdit = () => editingSection.value = null;
+
+const cancelEdit = () => {
+  editingSection.value = null;
+  loadDataForStudent(selectedStudentId.value);
+};
+
 const saveEdit = () => {
+  saveToLocalStorage();
   editingSection.value = null;
 };
 
@@ -61,26 +98,26 @@ defineExpose({
 
 <template>
   <div class="flex gap-4 h-screen">
-      <SutdentPanelComponent>
-        <template v-slot:title>
-          <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Mes étudiants</h2>
-        </template>
+    <SutdentPanelComponent>
+      <template v-slot:title>
+        <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Mes étudiants</h2>
+      </template>
 
-        <template v-slot:content>
-          <div class="flex flex-col">
-            <StudentCard
-              v-for="i in 8"
-              :key="i"
-              type="student"
-              variant="sidebar"
-              :selectedCard="i"
-              v-model="studentModel(i).value"
-            />
-          </div>
-        </template>
-      </SutdentPanelComponent>
+      <template v-slot:content>
+        <div class="flex flex-col">
+          <StudentCard
+            v-for="i in 8"
+            :key="i"
+            type="student"
+            variant="sidebar"
+            :selectedCard="i"
+            v-model="studentModel(i).value"
+          />
+        </div>
+      </template>
+    </SutdentPanelComponent>
 
-    <div class="flex-1 flex flex-col gap-4 max-w-[1200px] m-2">
+    <div class="flex-1 flex flex-col gap-4 max-w-[1200px] m-2 overflow-y-auto">
 
       <div class="relative p-6 bg-white rounded-lg shadow-sm border border-gray-border">
         <div class="flex justify-between items-center border-b pb-3 mb-6">
@@ -91,7 +128,7 @@ defineExpose({
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6" :class="{ 'pb-16': editingSection === 'personal' }">
-          <div v-for="(item, index) in props.personalInfo" :key="index">
+          <div v-for="(item, index) in localPersonalInfo" :key="index">
             <label class="text-xs font-semibold uppercase block mb-1.5 text-gray-primary-text tracking-wide">{{ item.label }}</label>
             <input
               v-if="editingSection === 'personal'"
@@ -127,7 +164,7 @@ defineExpose({
 
             <div v-show="showGeneral" class="p-6 border-t border-gray-border bg-white">
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" :class="{ 'pb-14': editingSection === 'general' }">
-                <div v-for="info in props.academicInfo?.generalData" :key="info.label">
+                <div v-for="info in localAcademicInfo.generalData" :key="info.label">
                   <span class="text-xs font-semibold uppercase block mb-1.5 text-gray-primary-text tracking-wide">{{ info.label }}</span>
                   <input v-if="editingSection === 'general'" v-model="info.value" class="w-full p-2.5 border border-gray-border rounded-md outline-none focus:ring-2 focus:ring-blue-primary/20 focus:border-blue-primary" />
                   <span v-else class="font-medium block px-0.5">{{ info.value }}</span>
@@ -151,7 +188,7 @@ defineExpose({
           </div>
 
           <div class="flex flex-col gap-4" :class="{ 'pb-16': editingSection === 'experience' }">
-            <div v-for="exp in props.academicInfo?.previousExperience" :key="exp.id" class="border rounded-xl overflow-hidden border-gray-border shadow-sm bg-white">
+            <div v-for="exp in localAcademicInfo.previousExperience" :key="exp.id" class="border rounded-xl overflow-hidden border-gray-border shadow-sm bg-white">
               <button @click="toggleExperience(exp.id)" class="w-full flex justify-between items-center p-4 hover:bg-gray-50/50">
                 <div class="flex flex-col items-start">
                   <span class="text-[10px] font-bold text-green-primary uppercase tracking-widest mb-1">Établissement</span>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useUserStore } from "@/stores/userStore";
 import PDF from '~icons/material-symbols/picture-as-pdf'
 import Excel from '~icons/material-symbols/Description'
@@ -10,11 +10,24 @@ import ActivityInfo from "@/components/secretariat/ActivityInfo.vue";
 
 const userStore = useUserStore();
 
-const RecentExport = ref([
+const STORAGE_KEY = 'shared_admin_activity';
+
+const iconMap: Record<string, any> = {
+  'pdf': PDF,
+  'excel': Excel,
+  'check': Check
+};
+
+const savedData = localStorage.getItem(STORAGE_KEY);
+const RecentExport = ref(savedData ? JSON.parse(savedData).map((item: any) => ({
+  ...item,
+  icon: iconMap[item.iconName] || Check
+})) : [
   {
     title: "Exportation des données apogée",
     desc: "22 Juin 2024 - Dupont J",
     icon: PDF,
+    iconName: 'pdf',
     color: 'text-red-primary',
     bg: "bg-red-secondary"
   },
@@ -22,11 +35,16 @@ const RecentExport = ref([
     title: "Exportation des données entreprise",
     desc: "18 Juin 2024 - Dupont J",
     icon: Check,
+    iconName: 'check',
     color: 'text-green-primary',
     bg: "bg-green-light"
   }
 ]);
 
+watch(RecentExport, (newVal) => {
+  const cleanData = newVal.map(({ icon, ...rest }) => rest);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanData));
+}, { deep: true });
 
 function handleExport(format: 'PDF' | 'Excel') {
   const currentUser = userStore.user?.name || userStore.user?.username || "Admin";
@@ -45,13 +63,13 @@ function handleExport(format: 'PDF' | 'Excel') {
     title: `Exportation des données ${format.toLowerCase()}`,
     desc: `${dateStr} - ${currentUser}`,
     icon: format === 'PDF' ? PDF : Excel,
+    iconName: format === 'PDF' ? 'pdf' : 'excel',
     color: format === 'PDF' ? 'text-red-primary' : 'text-green-primary',
     bg: format === 'PDF' ? 'bg-red-secondary' : 'bg-green-light'
   });
 }
 
-
-function handleImport(type: string, event) {
+function handleImport(type: string, event: any) {
   const file = event.target.files[0];
   const fileName = file ? file.name : "fichier_inconnu.csv";
   const currentUser = userStore.user?.name || userStore.user?.username || "Admin";
@@ -61,6 +79,7 @@ function handleImport(type: string, event) {
     title: `Importation ${type}`,
     desc: `${dateStr} - ${currentUser} (${fileName})`,
     icon: Check,
+    iconName: 'check',
     color: 'text-green-primary',
     bg: 'bg-green-light'
   });
@@ -72,7 +91,7 @@ function handleImport(type: string, event) {
     <div class="grid grid-cols-2 gap-6">
       <div class="flex flex-col space-y-4">
         <h1 class="font-bold text-xl">Importation des données d'apogée</h1>
-        <div class=" rounded-sm">
+        <div class="rounded-sm">
           <ImportData @change="(e) => handleImport('Apogée', e)" format="Fichier CSV ou XLS (Max 100mo)"/>
         </div>
       </div>
@@ -84,17 +103,16 @@ function handleImport(type: string, event) {
         </div>
       </div>
     </div>
+
     <h1 class="font-bold text-xl">Exportation des données</h1>
 
     <div class="bg-white p-8 rounded-xl border border-gray-border">
-
       <div class="grid grid-cols-3 gap-8 pb-10 border-gray-border">
         <div class="flex flex-col items-center text-center gap-4">
           <div class="bg-white p-4 rounded-xl">
             <PDF class="text-5xl text-red-primary"/>
           </div>
-          <p class="text-sm font-medium text-gray-primary-text text-[14px]">Exportation des données<br>sous format PDF
-          </p>
+          <p class="text-sm font-medium text-gray-primary-text text-[14px]">Exportation des données<br>sous format PDF</p>
           <button
             @click="handleExport('PDF')"
             class="bg-red-primary hover:bg-red-900 text-white px-8 py-2 rounded-lg w-full max-w-[160px] text-[14px]">
@@ -103,48 +121,47 @@ function handleImport(type: string, event) {
         </div>
 
         <div class="flex flex-col items-center text-center gap-4">
-          <div class=" p-4 rounded-xl">
+          <div class="p-4 rounded-xl">
             <Excel class="text-5xl text-green-primary"/>
           </div>
-          <p class="text-sm font-medium text-[14px]">Exportation des données<br>sous format Excel
-          </p>
+          <p class="text-sm font-medium text-[14px]">Exportation des données<br>sous format Excel</p>
           <button
             @click="handleExport('Excel')"
-            class="bg-green-light hover:bg-green-primary text-white px-8 py-2 rounded-lg w-full max-w-[160px] text-[14px]">
+            class="bg-green-primary hover:bg-green-primary text-white px-8 py-2 rounded-lg w-full max-w-[160px] text-[14px]">
             Exporter
           </button>
         </div>
 
         <div class="flex flex-col items-center text-center gap-4">
           <div class="p-4 rounded-xl">
-            <Settings class="text-5xl"/>
+            <Settings class="text-5xl text-gray-primary-text"/>
           </div>
-          <p class="text-sm font-medium">Exportation des données<br>sous format Excel
-          </p>
+          <p class="text-sm font-medium">Paramètres<br>d'exportation</p>
           <button
+            @click="alert('Ouverture de la configuration...')"
             class="bg-gray-primary-text hover:bg-gray-primary-text text-white px-8 py-2 rounded-lg w-full max-w-[160px] text-[14px]">
             Configurer
           </button>
         </div>
       </div>
     </div>
-    <h2 class="font-bold text-xl mb-4">Historique d'exportation</h2>
-    <div class="bg-white p-8 rounded-xl border border-gray-border">
-      <div>
 
-        <div class="flex flex-col">
-          <ActivityInfo
-            v-for="(item, index) in RecentExport"
-            :key="index"
-            :title="item.title"
-            :description="item.desc"
-            :icon="item.icon"
-            :icon-class="item.color"
-            :bg-class="item.bg"
-          />
+    <h2 class="font-bold text-xl mb-4 ">Historique d'exportation</h2>
+    <div class="bg-white p-8 rounded-xl border border-gray-border shadow-sm">
+      <div class="flex flex-col">
+        <ActivityInfo
+          v-for="(item, index) in RecentExport"
+          :key="index"
+          :title="item.title"
+          :description="item.desc"
+          :icon="item.icon"
+          :icon-class="item.color"
+          :bg-class="item.bg"
+        />
+        <div v-if="RecentExport.length === 0" class="text-center py-4 text-gray-400 italic">
+          Aucun historique disponible.
         </div>
       </div>
     </div>
-
   </div>
 </template>
