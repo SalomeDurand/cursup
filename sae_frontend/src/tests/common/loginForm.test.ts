@@ -19,12 +19,17 @@ describe('LoginForm.vue', () => {
             stubActions: true,
           }),
         ],
+        stubs: {
+          'router-link': {
+            template: '<a><slot /></a>'
+          }
+        }
       },
       ...options,
     })
   }
 
-  it('renders with default slot content', () => {
+  it('renders with default login mode', () => {
     const wrapper = createWrapper()
 
     expect(wrapper.text()).toContain('E-mail')
@@ -33,20 +38,26 @@ describe('LoginForm.vue', () => {
     expect(wrapper.text()).toContain('Se connecter')
   })
 
-  it('renders with custom slot content', () => {
+  it('renders in changePassword mode', () => {
     const wrapper = createWrapper({
-      slots: {
-        first_label: 'Nouveau e-mail',
-        second_label: 'Nouveau mot de passe',
-        password_lost: 'Aide',
-        button: 'Valider'
-      }
+      props: { mode: 'changePassword' }
     })
 
-    expect(wrapper.text()).toContain('Nouveau e-mail')
     expect(wrapper.text()).toContain('Nouveau mot de passe')
-    expect(wrapper.text()).toContain('Aide')
-    expect(wrapper.text()).toContain('Valider')
+    expect(wrapper.text()).toContain('Confirmer le mot de passe')
+    expect(wrapper.text()).toContain('Changer le mot de passe')
+    expect(wrapper.text()).not.toContain('E-mail')
+  })
+
+  it('renders in changeEmail mode', () => {
+    const wrapper = createWrapper({
+      props: { mode: 'changeEmail' }
+    })
+
+    expect(wrapper.text()).toContain('Nouvelle adresse e-mail')
+    expect(wrapper.text()).toContain('Confirmer l\'adresse e-mail')
+    expect(wrapper.text()).toContain('Changer l\'adresse e-mail')
+    expect(wrapper.text()).not.toContain('Mot de passe')
   })
 
   it('password input starts as type password', () => {
@@ -71,8 +82,26 @@ describe('LoginForm.vue', () => {
     expect(passwordInput.attributes('type')).toBe('password')
   })
 
-  it('renders both email and password inputs', () => {
+  it('renders both email and password inputs in login mode', () => {
     const wrapper = createWrapper()
+
+    const inputs = wrapper.findAll('input')
+    expect(inputs).toHaveLength(2)
+  })
+
+  it('renders two email inputs in changeEmail mode', () => {
+    const wrapper = createWrapper({
+      props: { mode: 'changeEmail' }
+    })
+
+    const inputs = wrapper.findAll('input')
+    expect(inputs).toHaveLength(2)
+  })
+
+  it('renders two password inputs in changePassword mode', () => {
+    const wrapper = createWrapper({
+      props: { mode: 'changePassword' }
+    })
 
     const inputs = wrapper.findAll('input')
     expect(inputs).toHaveLength(2)
