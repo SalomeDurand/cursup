@@ -44,6 +44,8 @@ import AdminLayout from '@/components/layouts/AdminLayout.vue'
 import LoginForm from '@/components/auth/LoginForm.vue'
 import forbidden from '@/views/forbiddenView.vue'
 import notFound from '@/views/notFound.vue'
+import ChangePasswordView from '@/views/ChangePasswordView.vue'
+import ChangeEmailView from '@/views/ChangeEmailView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -52,6 +54,16 @@ export const router = createRouter({
       path: '/',
       component: LoginForm,
       name: 'Login',
+    },
+    {
+      path: '/changePassword',
+      component: ChangePasswordView,
+      name: 'changePassword',
+    },
+    {
+      path: '/changeEmail',
+      component: ChangeEmailView,
+      name: 'changeEmail',
     },
     {
       path: '/403',
