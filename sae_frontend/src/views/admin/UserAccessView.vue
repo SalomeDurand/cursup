@@ -1,57 +1,60 @@
 <script setup lang="ts">
 import UserRoleTable from "@/components/admin/UserRoleTable.vue";
+import {ref} from "vue";
 
 const myData = [
   {
     name: 'John Doe',
     email: 'john.doe@univ.fr',
-    roles:  ['Teacher', 'admin'],
+    roles:  ['teacher', 'admin'],
     status: 'Actif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles:  ['Teacher', 'admin'],
+    roles:  ['student', 'admin'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles:  ['Teacher', 'admin'],
+    roles:  ['teacher', 'admin'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles: ['Teacher'],
+    roles: ['teacher'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles: ['Teacher', 'admin'],
+    roles: ['teacher', 'admin'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles:  ['Teacher', 'admin'],
+    roles:  ['teacher', 'admin'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
   {
     name: 'Jean Mongo',
     email: 'jean.mongo@univ.fr',
-    roles:  ['Teacher', 'admin'],
+    roles:  ['teacher', 'admin'],
     status: 'Inactif',
     lastAccess: '22/09/2025'
   },
 ];
+
+const chosenRole = ref("");
 </script>
 
 <template>
@@ -60,9 +63,11 @@ const myData = [
     <div class="flex items-center justify-between">
       <h1 class="text-xl font-bold ">Accès</h1>
 
-      <select class="border border-gray-border rounded-lg px-3 py-1.5 text-sm outline-none bg-white shadow-sm">
+      <select v-model="chosenRole" class="border border-gray-border rounded-lg px-3 py-1.5 text-sm outline-none bg-white shadow-sm">
+        <option value="">Tous les rôles</option>
         <option value="admin">Administrateur</option>
         <option value="student">Etudiant</option>
+        <option value="teacher">Professeur</option>
         <option value="educational_manager">Responsable pédagogique</option>
         <option value="academic_secretariat">Secrétariat pédagogique</option>
         <option value="management">Direction</option>
@@ -70,7 +75,7 @@ const myData = [
     </div>
 
     <div class="w-full">
-      <UserRoleTable :data="myData"/>
+      <UserRoleTable :data="myData" :selected-role="chosenRole"/>
     </div>
   </div>
 </template>

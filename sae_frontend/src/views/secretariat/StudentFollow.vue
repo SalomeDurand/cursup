@@ -8,9 +8,15 @@ import {useRoute} from "vue-router";
 
 const searchQuery = ref("");
 const isOpen = ref(false);
+
 const route = useRoute();
 
 const STORAGE_KEY = 'students_data_storage';
+onMounted(() => {
+  if (route.query.q) {
+    searchQuery.value = route.query.q as string;
+  }
+});
 
 const students = ref([
   {
@@ -98,7 +104,7 @@ function handleSaveAnnotation(newNote: Annotation) {
       <input
         v-model="searchQuery"
         type="text"
-        placeholder="Rechercher un étudiant (Hervé, Marie, p123...)"
+        placeholder="Rechercher un étudiant..."
         class="w-full p-2 border border-gray-border rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-primary"
       />
     </div>
@@ -107,9 +113,9 @@ function handleSaveAnnotation(newNote: Annotation) {
       <p class="text-gray-primary-text italic">En attente d'une recherche (Nom ou identifiant étudiant)...</p>
     </div>
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in duration-500">
+    <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-      <section class="bg-white border border-gray-border rounded-xl p-6 shadow-sm">
+      <section class="bg-white border border-gray-border rounded-xl p-6">
         <h2 class="text-xl font-bold mb-6">Données administratives</h2>
 
         <div class="flex flex-wrap gap-6">
@@ -126,11 +132,11 @@ function handleSaveAnnotation(newNote: Annotation) {
 
           <div class="flex flex-col gap-4">
             <div>
-              <p class="font-bold text-sm text-gray-primary-text uppercase">Nom</p>
+              <p class="font-bold text-sm text-gray-primary-text">Nom</p>
               <p class="text-lg font-medium">{{ selectedStudent.lastName }}</p>
             </div>
             <div>
-              <p class="font-bold text-sm text-gray-primary-text uppercase">Prénom</p>
+              <p class="font-bold text-sm text-gray-primary-text">Prénom</p>
               <p class="text-lg font-medium">{{ selectedStudent.firstName }}</p>
             </div>
           </div>
@@ -138,20 +144,20 @@ function handleSaveAnnotation(newNote: Annotation) {
 
         <div class="mt-8 space-y-4">
           <div>
-            <p class="font-bold text-sm text-gray-primary-text uppercase">Numéro étudiant</p>
+            <p class="font-bold text-sm text-gray-primary-text">Numéro étudiant</p>
             <p class="text-gray-primary-text">{{ selectedStudent.studentId }}</p>
           </div>
           <div>
-            <p class="font-bold text-sm text-gray-primary-text uppercase">Date de naissance</p>
+            <p class="font-bold text-sm text-gray-primary-text">Date de naissance</p>
             <p class="text-gray-primary-text">{{ selectedStudent.birthDate }}</p>
           </div>
         </div>
       </section>
 
-      <section class="md:col-span-2 bg-white border border-gray-border rounded-xl p-6 shadow-sm">
+      <section class="md:col-span-2 bg-white border border-gray-border rounded-xl p-6">
         <h2 class="text-xl font-bold mb-6">Expériences en entreprise</h2>
 
-        <div class="border rounded-lg overflow-hidden">
+        <div class="border border-transparent rounded-lg overflow-hidden">
           <button
             @click="isOpen = !isOpen"
             class="w-full flex justify-between items-center text-gray-primary-text p-4 rounded-lg">
@@ -165,31 +171,31 @@ function handleSaveAnnotation(newNote: Annotation) {
 
           <div v-show="isOpen" class="p-4 grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8 mt-2 border-t">
             <div class="flex flex-col">
-              <span class="text-xs font-bold text-gray-400 uppercase">Entreprise</span>
+              <span class="text-xs font-bold text-gray-primary-text">Entreprise</span>
               <span>{{ selectedStudent.internship.company }}</span>
             </div>
             <div class="flex flex-col">
-              <span class="text-xs font-bold text-gray-primary-text uppercase">Tuteur pédagogique</span>
+              <span class="text-xs font-bold text-gray-primary-text">Tuteur pédagogique</span>
               <span>{{ selectedStudent.internship.academicTutor }}</span>
             </div>
             <div class="flex flex-col">
-              <span class="text-xs font-bold text-gray-primary-text uppercase">Tuteur entreprise</span>
+              <span class="text-xs font-bold text-gray-primary-text">Tuteur entreprise</span>
               <span>{{ selectedStudent.internship.companyTutor }}</span>
             </div>
             <div class="flex flex-col">
-              <span class="text-xs font-bold text-gray-primary-text uppercase">Dates</span>
+              <span class="text-xs font-bold text-gray-primary-text">Dates</span>
               <span >{{ selectedStudent.internship.dates }}</span>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="md:col-span-3 bg-white border border-gray-border rounded-xl p-6 flex flex-col gap-6 shadow-sm">
+      <section class="md:col-span-3 bg-white border border-gray-border rounded-xl p-6 flex flex-col gap-6">
         <div class="flex w-full justify-between items-center">
           <h2 class="text-xl font-bold">Annotations pédagogiques</h2>
           <button
             @click="isModalOpen = true"
-            class="bg-blue-primary hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm font-bold shadow-md transition-all active:scale-95"
+            class="bg-blue-primary hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm transition-colors"
           >
             + Ajouter une annotation
           </button>

@@ -15,13 +15,16 @@ type UserTableInstance = InstanceType<typeof UserTable>;
 describe('UserTable.vue', () => {
   let wrapper: VueWrapper<UserTableInstance>;
   const users: User[] = [
-    { name: 'Alice', email: 'alice@example.com', roles: ['Admin'], status: 'Actif', lastAccess: '2026-01-01' },
-    { name: 'Bob', email: 'bob@example.com', roles: ['User'], status: 'Inactif', lastAccess: '2026-01-02' },
+    { name: 'Alice', email: 'alice@example.com', roles: ['admin'], status: 'Actif', lastAccess: '2026-01-01' },
+    { name: 'Bob', email: 'bob@example.com', roles: ['student'], status: 'Inactif', lastAccess: '2026-01-02' },
   ];
 
   beforeEach(() => {
     wrapper = mount(UserTable, {
-      props: { data: users },
+      props: {
+        data: users,
+        selectedRole: ''
+      },
       global: {
         stubs: {
           AccessModal: true,
