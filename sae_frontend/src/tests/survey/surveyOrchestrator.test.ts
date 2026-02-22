@@ -35,6 +35,7 @@ describe('SurveyOrchestrator.vue', () => {
     id: 1,
     title: 'Test Survey',
     description: 'Description',
+    targetGroup: 'M2',
     questions: [
       { id: 101, type: 'text', label: 'Q1', required: true },
     ],

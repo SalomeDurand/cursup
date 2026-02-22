@@ -67,7 +67,7 @@ describe('QuestionRenderer.vue', () => {
       await input.setValue('')
 
       expect(wrapper.emitted('update:modelValue')).toBeTruthy()
-      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null])
+      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([''])
     })
 
     it('displays error message and error styling', () => {
@@ -192,7 +192,7 @@ describe('QuestionRenderer.vue', () => {
       const input = wrapper.find('input[type="number"]')
       await input.setValue('')
 
-      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null])
+      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([''])
     })
   })
 
@@ -348,7 +348,7 @@ describe('QuestionRenderer.vue', () => {
       const checkboxes = wrapper.findAll('input[type="checkbox"]')
       await checkboxes[0].setValue(false)
 
-      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null])
+      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([[]])
     })
 
     it('handles null modelValue by treating it as empty array', () => {

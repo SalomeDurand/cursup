@@ -4,6 +4,13 @@ import SurveyListStudent from '@/components/survey/SurveyListStudent.vue'
 import SurveyCard from '@/components/survey/SurveyCard.vue'
 import { useSurveyStore, type Survey, type Answer } from '@/stores/surveyStore'
 import { useUserStore } from '@/stores/userStore'
+import { useRouter } from 'vue-router'
+
+// Mock du router
+const mockRouterPush = vi.fn()
+vi.mock('vue-router', () => ({
+  useRouter: vi.fn(),
+}))
 
 vi.mock('@/stores/surveyStore')
 vi.mock('@/stores/userStore')
@@ -23,6 +30,7 @@ describe('SurveyListStudent.vue', () => {
       id: 1,
       title: 'Survey 1',
       description: 'Description 1',
+      targetGroup: 'all', // AJOUTÉ
       questions: [
         { id: 101, type: 'text', label: 'Q1', required: true },
       ],
@@ -31,6 +39,7 @@ describe('SurveyListStudent.vue', () => {
       id: 2,
       title: 'Survey 2',
       description: 'Description 2',
+      targetGroup: 'all', // AJOUTÉ
       questions: [
         { id: 201, type: 'radio', label: 'Q2', required: false, options: ['A', 'B'] },
       ],
@@ -39,6 +48,7 @@ describe('SurveyListStudent.vue', () => {
       id: 3,
       title: 'Survey 3',
       description: 'Description 3',
+      targetGroup: 'L1', // AJOUTÉ
       questions: [
         { id: 301, type: 'checkbox', label: 'Q3', required: true, options: ['X', 'Y'] },
       ],
@@ -56,6 +66,11 @@ describe('SurveyListStudent.vue', () => {
 
   beforeEach(() => {
     vi.resetAllMocks()
+
+    // Mock du router
+    ;(useRouter as unknown as Mock).mockReturnValue({
+      push: mockRouterPush,
+    })
 
     userStore = {
       id: 42,
@@ -207,7 +222,8 @@ describe('SurveyListStudent.vue', () => {
       expect(wrapper.text()).not.toContain('Répondu le')
     })
 
-    it('emits answer event with correct survey when clicking Répondre', async () => {
+    // MODIFIÉ: Le composant utilise maintenant router.push au lieu d'émettre un événement
+    it('calls router.push with correct path when clicking Répondre', async () => {
       const wrapper = mount(SurveyListStudent, {
         global: {
           components: { SurveyCard },
@@ -217,8 +233,8 @@ describe('SurveyListStudent.vue', () => {
       const buttons = wrapper.findAll('button')
       await buttons[0].trigger('click')
 
-      expect(wrapper.emitted('answer')).toBeTruthy()
-      expect(wrapper.emitted('answer')?.[0]).toEqual([mockSurveys[0]])
+      // CHANGÉ: Vérifie que router.push a été appelé au lieu de l'événement 'answer'
+      expect(mockRouterPush).toHaveBeenCalledWith(`/student/surveys/${mockSurveys[0].id}/answer`)
     })
   })
 
@@ -280,6 +296,7 @@ describe('SurveyListStudent.vue', () => {
       expect(buttons[1].classes()).toContain('text-white')
     })
 
+    // MODIFIÉ: Le composant utilise maintenant router.push au lieu d'émettre un événement
     it('allows clicking on unanswered survey buttons', async () => {
       const wrapper = mount(SurveyListStudent, {
         global: {
@@ -290,7 +307,8 @@ describe('SurveyListStudent.vue', () => {
       const buttons = wrapper.findAll('button')
       await buttons[1].trigger('click')
 
-      expect(wrapper.emitted('answer')?.[0]).toEqual([mockSurveys[1]])
+      // CHANGÉ: Vérifie que router.push a été appelé au lieu de l'événement 'answer'
+      expect(mockRouterPush).toHaveBeenCalledWith(`/student/surveys/${mockSurveys[1].id}/answer`)
     })
   })
 

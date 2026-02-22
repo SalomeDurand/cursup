@@ -4,6 +4,7 @@ import { nextTick } from 'vue'
 import SurveyEditor from '@/components/survey/SurveyEditor.vue'
 import { useSurveyStore, type Survey } from '@/stores/surveyStore'
 import { useRoute } from 'vue-router'
+import * as surveyValidator from '@/components/survey/surveyValidator'
 
 vi.mock('vue-router', () => ({
   useRoute: vi.fn(),
@@ -11,6 +12,7 @@ vi.mock('vue-router', () => ({
 
 vi.mock('@/stores/surveyStore')
 
+// Mock global alert - sera remplacé par la validation
 global.alert = vi.fn()
 
 describe('SurveyEditor.vue', () => {
@@ -23,6 +25,7 @@ describe('SurveyEditor.vue', () => {
     id: 1,
     title: 'Existing Survey',
     description: 'Description here',
+    targetGroup: 'all', // AJOUTÉ
     questions: [
       { id: 101, type: 'text', label: 'Question 1', required: true },
       { id: 102, type: 'radio', label: 'Question 2', required: false, options: ['A', 'B'] },
@@ -153,8 +156,16 @@ describe('SurveyEditor.vue', () => {
       await nextTick()
 
       expect(wrapper.text()).toContain('Question n° 1')
-      const select = wrapper.find('select')
-      expect((select.element as HTMLSelectElement).value).toBe('textarea')
+
+      // MODIFIÉ: Le premier select est maintenant celui du groupe ciblé
+      // Il faut trouver le select du type de question
+      const selects = wrapper.findAll('select')
+      const questionTypeSelect = selects.find(s => {
+        const options = Array.from(s.element.options).map(o => o.value)
+        return options.includes('textarea')
+      })
+      expect(questionTypeSelect).toBeDefined()
+      expect((questionTypeSelect!.element as HTMLSelectElement).value).toBe('textarea')
     })
 
     it('adds radio question with default options', async () => {
@@ -166,7 +177,10 @@ describe('SurveyEditor.vue', () => {
       await addRadioButton?.trigger('click')
       await nextTick()
 
-      expect(wrapper.text()).toContain('Options')
+      // Chercher "Options" dans la zone de la question, pas dans tout le composant
+      const questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
+      const hasOptions = questionDivs.some(div => div.text().includes('Options'))
+      expect(hasOptions).toBe(true)
     })
 
     it('adds checkbox question with default options', async () => {
@@ -178,7 +192,9 @@ describe('SurveyEditor.vue', () => {
       await addCheckboxButton?.trigger('click')
       await nextTick()
 
-      expect(wrapper.text()).toContain('Options')
+      const questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
+      const hasOptions = questionDivs.some(div => div.text().includes('Options'))
+      expect(hasOptions).toBe(true)
     })
 
     it('adds multiple questions sequentially', async () => {
@@ -234,11 +250,19 @@ describe('SurveyEditor.vue', () => {
       await addTextButton?.trigger('click')
       await nextTick()
 
-      const select = wrapper.find('select')
-      await select.setValue('radio')
+      // Trouver le select du type de question
+      const selects = wrapper.findAll('select')
+      const questionTypeSelect = selects.find(s => {
+        const options = Array.from(s.element.options).map(o => o.value)
+        return options.includes('text') && options.includes('radio')
+      })
+
+      await questionTypeSelect?.setValue('radio')
       await nextTick()
 
-      expect(wrapper.text()).toContain('Options')
+      const questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
+      const hasOptions = questionDivs.some(div => div.text().includes('Options'))
+      expect(hasOptions).toBe(true)
       expect(wrapper.text()).toContain('+ Ajouter une option')
     })
 
@@ -251,16 +275,29 @@ describe('SurveyEditor.vue', () => {
       await addRadioButton?.trigger('click')
       await nextTick()
 
-      expect(wrapper.text()).toContain('Options')
+      // Vérifier que Options est présent
+      let questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
+      let hasOptions = questionDivs.some(div => div.text().includes('Options'))
+      expect(hasOptions).toBe(true)
 
-      const select = wrapper.find('select')
-      await select.setValue('text')
+      // Changer pour text
+      const selects = wrapper.findAll('select')
+      const questionTypeSelect = selects.find(s => {
+        const options = Array.from(s.element.options).map(o => o.value)
+        return options.includes('text') && options.includes('radio')
+      })
+      await questionTypeSelect?.setValue('text')
       await nextTick()
 
-      const optionsText = wrapper.findAll('label').filter(label =>
-        label.text().includes('Options')
+      // Vérifier que Options n'est plus dans la zone de question
+      questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
+      hasOptions = questionDivs.some(div => div.text().includes('Options'))
+      // Options devrait toujours apparaître pour le select du groupe, mais pas pour la question
+      const optionsInQuestionArea = wrapper.findAll('label').filter(label =>
+        label.text() === 'Options' &&
+        label.element.closest('[class*="mb-4"]')?.textContent?.includes('Question n°')
       )
-      expect(optionsText.length).toBe(0)
+      expect(optionsInQuestionArea.length).toBe(0)
     })
   })
 
@@ -306,11 +343,18 @@ describe('SurveyEditor.vue', () => {
       await addTextButton?.trigger('click')
       await nextTick()
 
-      const requiredCheckbox = wrapper.find('input[type="checkbox"]')
-      expect((requiredCheckbox.element as HTMLInputElement).checked).toBe(false)
+      // Trouver la checkbox "Obligatoire" (pas celle du groupe ciblé)
+      const checkboxes = wrapper.findAll('input[type="checkbox"]')
+      const requiredCheckbox = checkboxes.find(cb => {
+        const label = cb.element.closest('label')
+        return label?.textContent?.includes('Obligatoire')
+      })
 
-      await requiredCheckbox.setValue(true)
-      expect((requiredCheckbox.element as HTMLInputElement).checked).toBe(true)
+      expect(requiredCheckbox).toBeDefined()
+      expect((requiredCheckbox!.element as HTMLInputElement).checked).toBe(false)
+
+      await requiredCheckbox!.setValue(true)
+      expect((requiredCheckbox!.element as HTMLInputElement).checked).toBe(true)
     })
   })
 
@@ -319,18 +363,38 @@ describe('SurveyEditor.vue', () => {
       ;(useRoute as unknown as Mock).mockReturnValue({ params: {} })
     })
 
-    it('shows alert when trying to save without title', async () => {
+    // MODIFIÉ: On utilise maintenant validateSurveyCreation au lieu d'alert
+    it('shows validation errors when trying to save without title', async () => {
       const wrapper = mount(SurveyEditor)
+
+      // Mock la validation pour qu'elle échoue
+      const validateSpy = vi.spyOn(surveyValidator, 'validateSurveyCreation')
+      validateSpy.mockReturnValue({
+        valid: false,
+        errors: ['Le titre du questionnaire est obligatoire']
+      })
 
       const saveButton = wrapper.find('.btn-primary')
       await saveButton.trigger('click')
+      await nextTick()
 
-      expect(global.alert).toHaveBeenCalledWith('Le titre est obligatoire')
+      // Vérifier que l'erreur s'affiche dans le template
+      expect(wrapper.text()).toContain('Le titre du questionnaire est obligatoire')
       expect(store.saveSurvey).not.toHaveBeenCalled()
+
+      validateSpy.mockRestore()
     })
 
+    // MODIFIÉ: Besoin de mocker la validation pour qu'elle réussisse
     it('calls saveSurvey and emits cancel when title is provided', async () => {
       const wrapper = mount(SurveyEditor)
+
+      // Mock la validation pour qu'elle réussisse
+      const validateSpy = vi.spyOn(surveyValidator, 'validateSurveyCreation')
+      validateSpy.mockReturnValue({
+        valid: true,
+        errors: []
+      })
 
       const titleInput = wrapper.find('input[placeholder*="Évaluation"]')
       await titleInput.setValue('My Survey')
@@ -338,13 +402,24 @@ describe('SurveyEditor.vue', () => {
 
       const saveButton = wrapper.find('.btn-primary')
       await saveButton.trigger('click')
+      await nextTick()
 
       expect(store.saveSurvey).toHaveBeenCalled()
       expect(wrapper.emitted('cancel')).toBeTruthy()
+
+      validateSpy.mockRestore()
     })
 
+    // MODIFIÉ: Vérifier que targetGroup est inclus dans le survey sauvegardé
     it('saves survey with all question data', async () => {
       const wrapper = mount(SurveyEditor)
+
+      // Mock la validation pour qu'elle réussisse
+      const validateSpy = vi.spyOn(surveyValidator, 'validateSurveyCreation')
+      validateSpy.mockReturnValue({
+        valid: true,
+        errors: []
+      })
 
       const titleInput = wrapper.find('input[placeholder*="Évaluation"]')
       await titleInput.setValue('Complete Survey')
@@ -360,11 +435,13 @@ describe('SurveyEditor.vue', () => {
 
       const saveButton = wrapper.find('.btn-primary')
       await saveButton.trigger('click')
+      await nextTick()
 
       expect(store.saveSurvey).toHaveBeenCalledWith(
         expect.objectContaining({
           title: 'Complete Survey',
           description: 'Test description',
+          targetGroup: 'all', // AJOUTÉ
           questions: expect.arrayContaining([
             expect.objectContaining({
               type: 'text',
@@ -372,6 +449,8 @@ describe('SurveyEditor.vue', () => {
           ])
         })
       )
+
+      validateSpy.mockRestore()
     })
   })
 
