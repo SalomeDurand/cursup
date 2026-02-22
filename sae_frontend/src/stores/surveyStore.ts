@@ -14,6 +14,7 @@ export type Survey = {
   title: string
   description: string
   questions: Question[]
+  targetGroup: string
 }
 
 export type SurveyAnswerValue =

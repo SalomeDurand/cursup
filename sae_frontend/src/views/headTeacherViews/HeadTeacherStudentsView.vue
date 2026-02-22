@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import StudentCard from '../../components/student/StudentCard.vue'
 import { type Component, computed, ref, watch } from 'vue'
-import SutdentPanelComponent from '@/components/student/sutdentPanelComponent.vue'
 import TabNav from '@/components/common/TabNav.vue'
 import ResultsLayout from '@/components/layouts/ResultLayout.vue'
 import AnnotationComponent from '@/components/student/AnnotationComponent.vue'
 import ResultDropDown from '@/components/resultDropDown.vue'
 import GradeCardComponent from '@/components/student/gradeCardComponent.vue'
+import StudentSearchBar from '@/components/student/StudentSearchBar.vue'
 import CheckCircle from '~icons/material-symbols/check-circle'
 import Cancel from '~icons/material-symbols/cancel'
 import HourglassEmpty from '~icons/material-symbols/hourglass-empty'
@@ -15,11 +15,9 @@ import type { Subject } from '@/types/subject.ts'
 import type { Projet } from '@/types/projet.ts'
 import type { Annotation } from '@/types/annotation.ts'
 import { useRoute } from 'vue-router'
-import { router } from '@/router'
 import { mentionClass } from '@/util.ts'
 
 const route = useRoute()
-const studentId = computed(() => Number(route.params.id))
 
 const tabNavItems = [
   { label: 'Parcours académique', href: '#' },
@@ -28,40 +26,14 @@ const tabNavItems = [
   { label: 'Projets', href: '#' },
 ]
 
-const activeCard = ref(studentId.value)
+const activeCard = ref<number | undefined>(undefined)
 const activeIndex = ref(0)
-
-watch(
-  studentId,
-  (newId) => {
-    activeCard.value = newId
-  },
-  { immediate: true },
-)
-
-const setActiveCard = (id: number) => {
-  activeCard.value = id
-  router.push({
-    path: '/headteacher/students/' + id
-  })
-}
 
 const selectedCard = computed(() => activeCard.value)
 
 const setActive = (index: number) => {
   activeIndex.value = index
 }
-
-const selectedStudentData = computed(() => {
-  return (
-    studentsData.find((s) => s.id === selectedCard.value) ?? {
-      parcours: [],
-      annotations: [],
-      projets: [],
-      ueData: [],
-    }
-  )
-})
 
 type ParcoursSection = {
   label: string
@@ -77,6 +49,10 @@ type UE = {
 type StudentData = {
   id: number
   name: string
+  studentNumber: string
+  group: string
+  level: string
+  average?: number
   enDifficulte?: boolean
   parcours: ParcoursSection[]
   projets: Projet[]
@@ -87,7 +63,11 @@ type StudentData = {
 const studentsData: StudentData[] = [
   {
     id: 123,
-    name: 'test1',
+    name: 'Jean Dupond',
+    studentNumber: '2024001',
+    group: 'R3-G2',
+    level: 'BUT 2',
+    average: 13.7,
     enDifficulte: true,
     parcours: [
       {
@@ -132,7 +112,7 @@ const studentsData: StudentData[] = [
       {
         label: 'Projet IA',
         status: 'En cours',
-        description: 'Implémentation d’un modèle de classification',
+        description: 'Implémentation d\'un modèle de classification',
         dueDate: '30/06/2025',
         niveau: 'BUT 3',
       },
@@ -178,7 +158,11 @@ const studentsData: StudentData[] = [
   },
   {
     id: 3232,
-    name: 'test1',
+    name: 'Marie Martin',
+    studentNumber: '2024002',
+    group: 'R3-G1',
+    level: 'BUT 2',
+    average: 16,
     enDifficulte: false,
     parcours: [
       {
@@ -234,7 +218,11 @@ const studentsData: StudentData[] = [
   },
   {
     id: 2,
-    name: 'test1',
+    name: 'Pierre Durant',
+    studentNumber: '2024003',
+    group: 'R3-G2',
+    level: 'BUT 2',
+    average: 12.3,
     enDifficulte: true,
     parcours: [
       {
@@ -273,7 +261,7 @@ const studentsData: StudentData[] = [
       {
         label: 'Projet IA',
         status: 'En cours',
-        description: 'Implémentation d’un modèle de classification',
+        description: 'Implémentation d\'un modèle de classification',
         dueDate: '30/06/2025',
         niveau: 'BUT 2',
       },
@@ -297,7 +285,11 @@ const studentsData: StudentData[] = [
   },
   {
     id: 3,
-    name: 'test4',
+    name: 'Sophie Leclerc',
+    studentNumber: '2024004',
+    group: 'R3-G3',
+    level: 'BUT 2',
+    average: 9.5,
     enDifficulte: false,
     parcours: [
       {
@@ -343,7 +335,7 @@ const studentsData: StudentData[] = [
       },
     ],
     annotations: [
-      { author: 'Prof E', content: 'Doit s’améliorer en rédaction.', type: '', date: '10/04/2025' },
+      { author: 'Prof E', content: 'Doit s\'améliorer en rédaction.', type: '', date: '10/04/2025' },
     ],
     ueData: [
       {
@@ -357,7 +349,11 @@ const studentsData: StudentData[] = [
   },
   {
     id: 4,
-    name: 'test5',
+    name: 'Thomas Petit',
+    studentNumber: '2024005',
+    group: 'R3-G1',
+    level: 'BUT 3',
+    average: 17.8,
     enDifficulte: false,
     parcours: [
       {
@@ -388,14 +384,14 @@ const studentsData: StudentData[] = [
       {
         label: 'Projet Base de données',
         status: 'En cours',
-        description: 'Conception d’une base relationnelle et requêtes SQL avancées.',
+        description: 'Conception d\'une base relationnelle et requêtes SQL avancées.',
         dueDate: '30/04/2025',
         niveau: 'BUT 2',
       },
       {
         label: 'Projet Intelligence Artificielle',
         status: 'En cours',
-        description: 'Implémentation d’un modèle de classification supervisée.',
+        description: 'Implémentation d\'un modèle de classification supervisée.',
         dueDate: '15/06/2025',
         niveau: 'BUT 3',
       },
@@ -424,6 +420,45 @@ const studentsData: StudentData[] = [
   },
 ]
 
+const selectedStudentData = computed(() => {
+  if (activeCard.value === undefined) {
+    return undefined
+  }
+
+  return studentsData.find((s) => s.id === activeCard.value)
+})
+
+const initializeFromRoute = () => {
+  if (route.params.id) {
+    const id = Number(route.params.id)
+    if (!isNaN(id) && studentsData.some(s => s.id === id)) {
+      activeCard.value = id
+    }
+  }
+}
+
+initializeFromRoute()
+
+watch(
+  () => route.params.id,
+  (newId) => {
+    if (newId) {
+      const id = Number(newId)
+      if (!isNaN(id) && studentsData.some(s => s.id === id)) {
+        activeCard.value = id
+        activeIndex.value = 0
+      }
+    } else {
+      activeCard.value = undefined
+    }
+  }
+)
+
+const handleSelectStudent = (studentId: number) => {
+  activeCard.value = studentId
+  activeIndex.value = 0
+}
+
 const getStatusIcon = (status: string): Component => {
   if (status === 'valid') return CheckCircle
   if (status === 'invalid') return Cancel
@@ -437,6 +472,8 @@ const getStatusColor = (status: string): string => {
 }
 
 const projectsByLevel = computed(() => {
+  if (!selectedStudentData.value) return []
+
   const byLevel: Record<string, Projet[]> = {}
 
   selectedStudentData.value.projets.forEach((projet) => {
@@ -457,188 +494,199 @@ const projectsByLevel = computed(() => {
 </script>
 
 <template>
-  <div class="flex gap-4 h-screen">
-    <SutdentPanelComponent>
-      <template v-slot:title>
-        <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Mes étudiants</h2>
-      </template>
-      <template v-slot:content>
-        <StudentCard
-          v-for="student in studentsData"
-          :key="student.id"
-          :model-value="activeCard === student.id"
-          @update:model-value="setActiveCard(student.id)"
-          :selectedCard="student.id"
-          type="student"
-        />
-      </template>
-    </SutdentPanelComponent>
-
-    <div class="flex flex-col flex-1 pr-2">
-      <div class="pr-8">
-        <StudentCard
-          variant="banner"
-          :selectedCard="selectedCard"
-          type="student"
-          class="mt-6"
-        />
-      </div>
-      <ResultsLayout
-        v-model:activeIndex="activeIndex"
-        :tabs-order="['parcours', 'annotations', 'notes', 'projets']"
-      >
-        <template #tabNavComponent>
-          <TabNav
-            v-for="(item, index) in tabNavItems"
-            :key="index"
-            :href="item.href"
-            :label="item.label"
-            :model-value="activeIndex === index"
-            @update:model-value="setActive(index)"
+  <div class="flex flex-col h-screen bg-gray-light-bg">
+    <div class="sticky top-0 z-10">
+      <div class="px-6 py-3 flex justify-center">
+        <div class="w-full max-w-2xl">
+          <StudentSearchBar
+            :students="studentsData"
+            @select-student="handleSelectStudent"
           />
-        </template>
-        <template #tab-notes>
-          <h2 class="text-lg font-semibold mb-4">Notes</h2>
+        </div>
+      </div>
+    </div>
 
-          <div v-for="(ue, ueIndex) in selectedStudentData.ueData" :key="ueIndex" class="space-y-2">
-            <h3 class="mt-5 text-sm font-medium text-gray-secondary-text flex items-center gap-2">
-              {{ ue.ueLabel }}
-              <component
-                :is="getStatusIcon(ue.ueStatus)"
-                :class="getStatusColor(ue.ueStatus)"
-                class="w-5 h-5"
-              />
-            </h3>
+    <div class="flex-1 overflow-auto">
+      <div v-if="activeCard !== undefined && selectedStudentData" class="p-6">
+        <div>
+          <StudentCard
+            variant="banner"
+            :selectedCard="selectedCard"
+            type="student"
+            :studentData="selectedStudentData"
+            basePath="/headteacher/students/"
+            :clickable="false"
+          />
+        </div>
 
-            <ResultDropDown
-              v-for="(subject, index) in ue.subjects"
+        <ResultsLayout
+          v-model:activeIndex="activeIndex"
+          :tabs-order="['parcours', 'annotations', 'notes', 'projets']"
+        >
+          <template #tabNavComponent>
+            <TabNav
+              v-for="(item, index) in tabNavItems"
               :key="index"
-              :label="subject.label"
-              :note="subject.note"
-            >
-              <gradeCardComponent
-                v-for="(evaluation, evalIndex) in subject.evaluations"
-                :key="evalIndex"
-                :label="evaluation.label"
-                :note="evaluation.note"
-              />
-            </ResultDropDown>
-          </div>
-        </template>
-        <template #tab-annotations>
-          <h2 class="text-lg font-semibold mb-4">Annotations</h2>
-          <div v-for="(annotation, index) in selectedStudentData.annotations" :key="index">
-            <AnnotationComponent
-              :label="annotation.content"
-              :type="annotation.type"
-              :author="annotation.author"
-              :date="annotation.date"
+              :href="item.href"
+              :label="item.label"
+              :model-value="activeIndex === index"
+              @update:model-value="setActive(index)"
             />
-          </div>
-        </template>
-        <template #tab-projets>
-          <div class="space-y-4">
-            <div v-for="levelBlock in projectsByLevel" :key="levelBlock.level" class="p-4">
-              <h3 class="font-semibold mb-2 text-gray-secondary-text">{{ levelBlock.level }}</h3>
+          </template>
 
-              <div class="space-y-3">
-                <ResultDropDown
-                  v-for="(projet, index) in levelBlock.projets"
-                  :key="index"
-                  :label="projet.label"
-                  :status="projet.status"
-                >
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm">
-                    <p>
-                      <span class="text-gray-primary-text text-sm">Date de rendu : </span>
-                      <span class="text-gray-secondary-text text-sm">{{ projet.dueDate }}</span>
-                    </p>
+          <template #tab-notes>
+            <h2 class="text-lg font-semibold mb-4">Notes</h2>
 
-                    <p v-if="projet.note !== undefined">
-                      <span class="text-gray-primary-text text-sm">Note : </span>
-                      <span class="px-2 py-0.5 rounded text-xs ml-1 bg-blue-secondary text-blue-primary">
-                {{ projet.note }}/20
-              </span>
-                    </p>
+            <div v-for="(ue, ueIndex) in selectedStudentData.ueData" :key="ueIndex" class="space-y-2">
+              <h3 class="mt-5 text-sm font-medium text-gray-secondary-text flex items-center gap-2">
+                {{ ue.ueLabel }}
+                <component
+                  :is="getStatusIcon(ue.ueStatus)"
+                  :class="getStatusColor(ue.ueStatus)"
+                  class="w-5 h-5"
+                />
+              </h3>
 
-                    <p class="md:col-span-2">
-                      <span class="text-gray-primary-text text-sm">Description : </span>
-                      <span class="text-gray-secondary-text text-sm">{{ projet.description }}</span>
-                    </p>
-                    <p
-                      v-if="levelBlock.projets.length === 0"
-                      class="col-span-1 md:col-span-2 text-center text-sm text-gray-400 italic"
-                    >
-                      Aucun projet pour ce niveau.
-                    </p>
-                  </div>
-                </ResultDropDown>
-              </div>
+              <ResultDropDown
+                v-for="(subject, index) in ue.subjects"
+                :key="index"
+                :label="subject.label"
+                :note="subject.note"
+              >
+                <gradeCardComponent
+                  v-for="(evaluation, evalIndex) in subject.evaluations"
+                  :key="evalIndex"
+                  :label="evaluation.label"
+                  :note="evaluation.note"
+                />
+              </ResultDropDown>
             </div>
-          </div>
-        </template>
+          </template>
 
-        <template #tab-parcours>
-          <h2 class="text-lg font-semibold mb-4">Parcours académique</h2>
+          <template #tab-annotations>
+            <h2 class="text-lg font-semibold mb-4">Annotations</h2>
+            <div v-for="(annotation, index) in selectedStudentData.annotations" :key="index">
+              <AnnotationComponent
+                :label="annotation.content"
+                :type="annotation.type"
+                :author="annotation.author"
+                :date="annotation.date"
+              />
+            </div>
+          </template>
 
-          <div class="space-y-3">
-            <ResultDropDown
-              v-for="(section, index) in selectedStudentData.parcours"
-              :key="index"
-              :label="section.label"
-            >
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div
-                  v-for="(item, i) in section.items"
-                  :key="i"
-                  class="border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm"
-                >
-                  <p class="text-sm font-semibold text-gray-secondary-text">
-                    {{ item.établissement }}
-                  </p>
+          <template #tab-projets>
+            <div class="space-y-4">
+              <div v-for="levelBlock in projectsByLevel" :key="levelBlock.level" class="p-4">
+                <h3 class="font-semibold mb-2 text-gray-secondary-text">{{ levelBlock.level }}</h3>
 
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 mt-2 text-sm">
-                    <p v-if="item.adresse">
-                      <span class="text-gray-primary-text">Adresse : </span>
-                      <span class="text-gray-secondary-text">{{ item.adresse }}</span>
-                    </p>
+                <div class="space-y-3">
+                  <ResultDropDown
+                    v-for="(projet, index) in levelBlock.projets"
+                    :key="index"
+                    :label="projet.label"
+                    :status="projet.status"
+                  >
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 border border-gray-200 rounded-xl p-3 bg-gray-light-bg shadow-sm">
+                      <p>
+                        <span class="text-gray-primary-text text-sm">Date de rendu : </span>
+                        <span class="text-gray-secondary-text text-sm">{{ projet.dueDate }}</span>
+                      </p>
 
-                    <p v-if="item.diplôme">
-                      <span class="text-gray-primary-text">Diplôme : </span>
-                      <span class="text-gray-secondary-text">{{ item.diplôme }}</span>
-                    </p>
-
-                    <p v-if="item.option">
-                      <span class="text-gray-primary-text">Option : </span>
-                      <span class="text-gray-secondary-text">{{ item.option }}</span>
-                    </p>
-
-                    <p v-if="item.mention !== undefined">
-                      <span class="text-gray-primary-text">Mention :</span>
-
-                      <span
-                        v-if="item.mention"
-                        :class="['px-2 py-0.5 rounded text-xs ml-1', mentionClass(item.mention)]"
-                      >
-                  {{ item.mention }}
+                      <p v-if="projet.note !== undefined">
+                        <span class="text-gray-primary-text text-sm">Note : </span>
+                        <span class="px-2 py-0.5 rounded text-xs ml-1 bg-blue-secondary text-blue-primary">
+                  {{ projet.note }}/20
                 </span>
+                      </p>
 
-                      <span v-else class="ml-1 text-gray-400 italic">
-                  Sans mention
-                </span>
-                    </p>
-
-                    <p>
-                      <span class="text-gray-primary-text">Année : </span>
-                      <span class="text-gray-secondary-text">{{ item.année }}</span>
-                    </p>
-                  </div>
+                      <p class="md:col-span-2">
+                        <span class="text-gray-primary-text text-sm">Description : </span>
+                        <span class="text-gray-secondary-text text-sm">{{ projet.description }}</span>
+                      </p>
+                    </div>
+                  </ResultDropDown>
                 </div>
               </div>
-            </ResultDropDown>
+            </div>
+          </template>
+
+          <template #tab-parcours>
+            <h2 class="text-lg font-semibold mb-4">Parcours académique</h2>
+
+            <div class="space-y-3">
+              <ResultDropDown
+                v-for="(section, index) in selectedStudentData.parcours"
+                :key="index"
+                :label="section.label"
+              >
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div
+                    v-for="(item, i) in section.items"
+                    :key="i"
+                    class="border border-gray-200 rounded-xl p-3 bg-gray-light-bg shadow-sm"
+                  >
+                    <p class="text-sm font-semibold text-gray-secondary-text">
+                      {{ item.établissement }}
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 mt-2 text-sm">
+                      <p v-if="item.adresse">
+                        <span class="text-gray-primary-text">Adresse : </span>
+                        <span class="text-gray-secondary-text">{{ item.adresse }}</span>
+                      </p>
+
+                      <p v-if="item.diplôme">
+                        <span class="text-gray-primary-text">Diplôme : </span>
+                        <span class="text-gray-secondary-text">{{ item.diplôme }}</span>
+                      </p>
+
+                      <p v-if="item.option">
+                        <span class="text-gray-primary-text">Option : </span>
+                        <span class="text-gray-secondary-text">{{ item.option }}</span>
+                      </p>
+
+                      <p v-if="item.mention !== undefined">
+                        <span class="text-gray-primary-text">Mention :</span>
+
+                        <span
+                          v-if="item.mention"
+                          :class="['px-2 py-0.5 rounded text-xs ml-1', mentionClass(item.mention)]"
+                        >
+                    {{ item.mention }}
+                  </span>
+
+                        <span v-else class="ml-1 text-gray-400 italic">
+                    Sans mention
+                  </span>
+                      </p>
+
+                      <p>
+                        <span class="text-gray-primary-text">Année : </span>
+                        <span class="text-gray-secondary-text">{{ item.année }}</span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </ResultDropDown>
+            </div>
+          </template>
+        </ResultsLayout>
+      </div>
+
+      <div v-else class="flex items-center justify-center h-full p-6">
+        <div class="text-center max-w-md">
+          <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-blue-50 flex items-center justify-center">
+            <svg class="w-10 h-10 text-blue-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
           </div>
-        </template>
-      </ResultsLayout>
+          <h3 class="text-lg font-semibold text-gray-700 mb-2">Recherchez un étudiant</h3>
+          <p class="text-sm text-gray-500 mb-4">
+            Utilisez la barre de recherche ci-dessus pour trouver un étudiant par nom, numéro ou groupe.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </template>

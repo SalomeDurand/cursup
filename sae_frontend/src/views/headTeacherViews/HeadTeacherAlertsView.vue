@@ -6,12 +6,47 @@ import StudentCard from '@/components/student/StudentCard.vue'
 import type { Student } from '@/types/student.ts'
 
 const students: Student[] = [
-  { id: 3232, name: 'Alice', enDifficulte: true },
-  { id: 2232, name: 'Charlie', enDifficulte: true },
-  { id: 654344, name: 'Emma', enDifficulte: true },
-  { id: 43346, name: 'George', enDifficulte: true },
-  { id: 75343, name: 'Hugo', enDifficulte: true },
-]
+  {
+    id: 3232,
+    name: 'Alice',
+    enDifficulte: true,
+    studentNumber: 'S3232',
+    group: 'A',
+    level: '6ème'
+  },
+  {
+    id: 2232,
+    name: 'Charlie',
+    enDifficulte: true,
+    studentNumber: 'S2232',
+    group: 'B',
+    level: '5ème'
+  },
+  {
+    id: 654344,
+    name: 'Emma',
+    enDifficulte: true,
+    studentNumber: 'S654344',
+    group: 'A',
+    level: '6ème'
+  },
+  {
+    id: 43346,
+    name: 'George',
+    enDifficulte: true,
+    studentNumber: 'S43346',
+    group: 'C',
+    level: '4ème'
+  },
+  {
+    id: 75343,
+    name: 'Hugo',
+    enDifficulte: true,
+    studentNumber: 'S75343',
+    group: 'B',
+    level: '5ème'
+  },
+];
 </script>
 
 <template>

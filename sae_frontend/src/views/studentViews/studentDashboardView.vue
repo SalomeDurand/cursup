@@ -3,7 +3,7 @@ import { type Component } from 'vue'
 import CheckCircle from '~icons/material-symbols/check-circle'
 import Cancel from '~icons/material-symbols/cancel'
 import HourglassEmpty from '~icons/material-symbols/hourglass-empty'
-import { apiService } from '../../services/apiService'
+import { apiService } from '@/services/apiService.ts'
 
 const health = await apiService.healthCheck()
 console.log('API Health:', health)
@@ -66,19 +66,19 @@ const getNoteColor = (note: number): string => {
 <template>
   <div class="p-6 bg-gray-light-bg min-h-screen">
     <div class="grid grid-cols-2 gap-6">
-      
+
       <div class="bg-white rounded-lg p-4">
         <h2 class="text-base font-semibold mb-4">Statut des UE en cours</h2>
         <div class="space-y-3">
-          <div 
-            v-for="(ue, index) in ueStatusData" 
+          <div
+            v-for="(ue, index) in ueStatusData"
             :key="index"
             class="flex items-center gap-2"
           >
-            <component 
-              :is="getStatusIcon(ue.status)" 
-              :class="getStatusColor(ue.status)" 
-              class="w-5 h-5" 
+            <component
+              :is="getStatusIcon(ue.status)"
+              :class="getStatusColor(ue.status)"
+              class="w-5 h-5"
             />
             <span class="text-sm text-gray-secondary-text">{{ ue.label }}</span>
           </div>
@@ -88,8 +88,8 @@ const getNoteColor = (note: number): string => {
       <div class="bg-white rounded-lg p-4">
         <h2 class="text-base font-semibold mb-4">Annotations récentes</h2>
         <div class="space-y-3">
-          <div 
-            v-for="(annotation, index) in recentAnnotations" 
+          <div
+            v-for="(annotation, index) in recentAnnotations"
             :key="index"
             class="border-l-4 border-blue-primary bg-blue-secondary p-3"
           >
@@ -102,8 +102,8 @@ const getNoteColor = (note: number): string => {
       <div class="bg-white rounded-lg p-4">
         <h2 class="text-base font-semibold mb-4">Dernières campagnes</h2>
         <div class="space-y-3">
-          <div 
-            v-for="(campaign, index) in recentCampaigns" 
+          <div
+            v-for="(campaign, index) in recentCampaigns"
             :key="index"
             class="border-l-4 border-blue-primary bg-blue-secondary p-3"
           >
@@ -116,8 +116,8 @@ const getNoteColor = (note: number): string => {
       <div class="bg-white rounded-lg p-4">
         <h2 class="text-base font-semibold mb-4">Dernières notes</h2>
         <div class="space-y-3">
-          <div 
-            v-for="(grade, index) in recentGrades" 
+          <div
+            v-for="(grade, index) in recentGrades"
             :key="index"
             class="flex items-center gap-4"
           >

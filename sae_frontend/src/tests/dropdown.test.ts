@@ -94,10 +94,8 @@ describe('Dropdown.vue', () => {
       const button = wrapper.find('button')
       const chevron = wrapper.find('svg')
 
-      // Fermé - pas de rotation
       expect(chevron.classes()).not.toContain('rotate-90')
 
-      // Ouvert - rotation
       await button.trigger('click')
       expect(chevron.classes()).toContain('rotate-90')
     })
