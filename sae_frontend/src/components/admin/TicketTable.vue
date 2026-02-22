@@ -37,22 +37,33 @@ const localData = ref<Item[]>([]);
 const sortKey = ref<string>('');
 const sortOrder = ref<'asc' | 'desc'>('asc');
 
-const initializeData = (data: Item[]) => {
-  localData.value = data.map(newItem => {
-    const existingItem = localData.value.find(
-      oldItem => oldItem.id === newItem.id
-    );
+const STORAGE_KEY = 'tickets_data_storage';
 
-    return {
+const initializeData = (data: Item[]) => {
+  const saved = localStorage.getItem(STORAGE_KEY);
+
+  if (saved) {
+    const parsedSaved = JSON.parse(saved);
+    localData.value = parsedSaved;
+  } else {
+    localData.value = data.map(newItem => ({
       ...newItem,
-      detailVisible: existingItem ? existingItem.detailVisible : false
-    };
-  });
+      detailVisible: false
+    }));
+  }
 };
+
+watch(localData, (newVal) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(newVal));
+}, { deep: true });
 
 watch(
   () => props.data,
-  (newData: Item[]) => initializeData(newData),
+  (newData: Item[]) => {
+    if (localData.value.length === 0) {
+      initializeData(newData);
+    }
+  },
   {immediate: true, deep: true}
 );
 
@@ -134,8 +145,11 @@ const updateStatus = (id: string, newStatus: Item['status']) => {
 };
 
 const deleteItem = (id: string) => {
-  localData.value = localData.value.filter(i => i.id != id);
+  if(confirm("Supprimer ce ticket ?")) {
+    localData.value = localData.value.filter(i => i.id != id);
+  }
 }
+
 defineExpose({
   localData,
   toggleDetails

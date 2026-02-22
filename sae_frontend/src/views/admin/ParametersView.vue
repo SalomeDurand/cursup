@@ -55,9 +55,8 @@ const resetSettings = () => {
 
 <template>
   <div class="w-full p-8 flex flex-col gap-8 relative bg-white min-h-screen">
-
     <Transition name="fade">
-      <div v-if="showToast" class="fixed top-8 right-8 text-white px-6 py-3 rounded-lg shadow-2xl z-50 border border-gray-700 flex items-center gap-2">
+      <div v-if="showToast" class="fixed top-8 right-8 bg-gray-900 text-white px-6 py-3 rounded-lg shadow-2xl z-50 border border-gray-700 flex items-center gap-2">
         <div class="w-2 h-2 bg-green-primary rounded-full animate-pulse"></div>
         {{ toastMessage }}
       </div>

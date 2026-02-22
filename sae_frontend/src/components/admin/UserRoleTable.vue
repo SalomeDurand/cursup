@@ -40,14 +40,32 @@ const getRoleLabel = (role: string): string => {
   return roleLabels[role] || role;
 };
 
+const STORAGE_KEY = 'admin_users_storage';
 const localData = ref<User[]>([]);
+
+const initializeData = (data: User[]) => {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    localData.value = JSON.parse(saved);
+  } else {
+    localData.value = data.map(item => ({ ...item }));
+  }
+};
+
+watch(localData, (newVal) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(newVal));
+}, { deep: true });
+
+watch(() => props.data, (newData) => {
+  if (localData.value.length === 0) {
+    initializeData(newData);
+  }
+}, {immediate: true});
+
+
 const showRoleModal = ref(false);
 const showAccessModal = ref(false);
 const selectedUser = ref<User | null>(null);
-
-const initializeData = (data: User[]) => {
-  localData.value = data.map(item => ({ ...item }));
-};
 
 const openRoleModal = (user: User) => {
   selectedUser.value = user;
@@ -64,13 +82,9 @@ const handleRolesUpdate = (newRoles: string[]) => {
   const index = localData.value.findIndex(u => u.email === selectedUser.value?.email);
   if (index !== -1) {
     localData.value[index] = { ...localData.value[index], roles: [...newRoles] };
+    showRoleModal.value = false;
   }
 };
-
-watch(() => props.data, (newData) => {
-  initializeData(newData);
-}, {immediate: true});
-
 
 const filteredData = computed(() => {
   let result = [...localData.value];
@@ -80,11 +94,9 @@ const filteredData = computed(() => {
   return result.sort((a, b) => a.name.localeCompare(b.name));
 });
 
-const deleteRow = (index : number) => {
-  const userToDelete = filteredData.value[index];
-  const realIndex = localData.value.findIndex(u => u.email === userToDelete.email);
-  if (realIndex !== -1) {
-    localData.value.splice(realIndex, 1);
+const deleteRow = (email: string) => {
+  if (confirm(`Supprimer l'accès de l'utilisateur ${email} ?`)) {
+    localData.value = localData.value.filter(u => u.email !== email);
   }
 };
 
@@ -116,12 +128,14 @@ defineExpose({
       </thead>
 
       <tbody class="divide-y divide-gray-border">
-      <tr v-for="(user, index) in filteredData" :key="index">
+      <tr v-for="user in filteredData" :key="user.email">
         <td class="px-6 py-4">
           <div class="flex items-center gap-4">
-            <div class="w-10 h-10 bg-black rounded-full flex-shrink-0"></div>
+            <div class="w-10 h-10 border rounded-full flex-shrink-0 flex items-center justify-center text-blue-primary font-bold">
+              {{ user.name.charAt(0) }}
+            </div>
             <div class="flex flex-col">
-              <span class="font-semibold">{{ user.name }}</span>
+              <span class="font-semibold text-gray-primary-text">{{ user.name }}</span>
               <span class="text-sm text-gray-primary-text">{{ user.email }}</span>
             </div>
           </div>
@@ -129,11 +143,9 @@ defineExpose({
         <td class="px-6 py-4">
           <div class="flex items-center -space-x-2">
             <div v-for="(role, idx) in user.roles?.slice(0, 3)" :key="idx"
-                 class="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-[10px] font-bold text-gray-primary-text uppercase shadow-sm"
+                 class="w-8 h-8 rounded-full border-2 border-white bg-white flex items-center justify-center text-[10px] font-bold text-gray-primary-text"
                  :title="getRoleLabel(role)">
-
               {{ getRoleLabel(role).substring(0, 2) }}
-
             </div>
             <div v-if="user.roles.length > 3"
                  class="w-8 h-8 rounded-full border-2 bg-black border-white  text-white flex items-center justify-center text-[10px] font-bold">
@@ -141,7 +153,7 @@ defineExpose({
             </div>
 
             <button @click="openRoleModal(user)"
-                    class="ml-4 w-8 h-8 rounded-full border border-dashed border-gray-border flex items-center justify-center text-gray-primary-text hover:bg-black ">
+                    class="ml-4 w-8 h-8 rounded-full border border-dashed border-gray-border flex items-center justify-center text-gray-primary-text hover:bg-black hover:text-white transition-all">
               <span class="text-lg leading-none">+</span>
             </button>
           </div>
@@ -151,20 +163,20 @@ defineExpose({
               {{ user.status }}
             </span>
         </td>
-        <td class="px-6 py-4 text-gray-primary-text">{{ user.lastAccess }}</td>
+        <td class="px-6 py-4 text-gray-primary-text text-sm italic">{{ user.lastAccess }}</td>
         <td class="px-6 py-4">
           <div class="flex items-center justify-end gap-2">
-            <button @click="openRoleModal(user)" class="p-2 text-gray-primary-text hover:text-blue-primary rounded-full">
+            <button @click="openRoleModal(user)" class="p-2 text-gray-primary-text hover:text-blue-primary rounded-full" title="Modifier les rôles">
               <Edit />
             </button>
-            <button @click="deleteRow(index)" class="p-2 text-gray-primary-text hover:text-red-primary rounded-full">
+            <button @click="deleteRow(user.email)" class="p-2 text-gray-primary-text hover:text-red-primary rounded-full" title="Supprimer l'utilisateur">
               <Delete/>
             </button>
           </div>
         </td>
       </tr>
       <tr v-if="filteredData.length === 0">
-        <td colspan="5" class="px-6 py-10 text-center text-gray-500 italic">
+        <td colspan="5" class="px-6 py-10 text-center">
           Aucun utilisateur trouvé pour ce rôle.
         </td>
       </tr>
