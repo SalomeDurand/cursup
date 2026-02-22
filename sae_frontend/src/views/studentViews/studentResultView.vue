@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import TabNav from '@/components/common/TabNav.vue';
 import { ref, type Component } from 'vue'
+import { useRoute } from 'vue-router'
 import DropDown from '@/components/dropDown.vue';
 import gradeCardComponent from '@/components/student/gradeCardComponent.vue';
 import resultDropDown from '@/components/resultDropDown.vue';
@@ -130,7 +131,8 @@ const getStatusColor = (status: string): string => {
   return 'text-orange-primary'
 }
 
-const activeIndex = ref(0)
+const route = useRoute()
+const activeIndex = ref(Number(route.query.tab) || 0)
 
 const setActive = (index: number) => {
   activeIndex.value = index
