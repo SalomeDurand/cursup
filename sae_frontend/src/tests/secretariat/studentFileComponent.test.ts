@@ -6,6 +6,9 @@ interface StudentFileExposed {
   selectedStudentId: number | null;
   startEdit: (section: string) => void;
 }
+interface StudentFileExposed2 {
+  selectedStudentId: number | null;
+}
 const mockProps = {
   personalInfo: [
     { label: 'Nom', value: 'Dupont' },
@@ -231,13 +234,14 @@ describe('StudentFileComponent', () => {
 
   describe('Props rendering', () => {
     it('should render previous experience titles', async () => {
-      const wrapper = mount(StudentFileComponent, { props: mockProps });
-      const vm = (wrapper.vm as unknown as StudentFileExposed);
-      vm.selectedStudentId = 1;
-      await nextTick();
-      expect(wrapper.text()).toContain('Lycée Victor Hugo');
-      expect(wrapper.text()).toContain('Université Paris');
-    });
+      const wrapper = mount(StudentFileComponent, { props: mockProps })
+      const vm = (wrapper.vm as unknown as StudentFileExposed2)
+      vm.selectedStudentId = 1
+      await nextTick()
+      await nextTick()
+      expect(wrapper.text()).toContain('Lycée Victor Hugo')
+      expect(wrapper.text()).toContain('Université Paris')
+    })
     it('should render academic general data', async () => {
       const wrapper = mount(StudentFileComponent, { props: mockProps });
       (wrapper.vm as StudentFileExposed).selectedStudentId = 1;
@@ -245,12 +249,5 @@ describe('StudentFileComponent', () => {
       expect(wrapper.text()).toContain('Niveau');
       expect(wrapper.text()).toContain('L3');
     });
-
-    it('should render previous experience titles', () => {
-      const wrapper = mount(StudentFileComponent, { props: mockProps })
-
-      expect(wrapper.text()).toContain('Lycée Victor Hugo')
-      expect(wrapper.text()).toContain('Université Paris')
-    })
   })
 })
