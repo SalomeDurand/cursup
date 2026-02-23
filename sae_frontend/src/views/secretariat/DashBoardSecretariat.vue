@@ -7,7 +7,15 @@ import QuickInfoCard from "@/components/QuickInfoCard.vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 
-const historyItems = ref([
+interface HistoryItem {
+  id: number;
+  title: string;
+  subtitle: string;
+  filename: string;
+  type: 'import' | 'export';
+}
+
+const historyItems = ref<HistoryItem[]>([
   {
     id: 1,
     title: "Synchronisation des données",
@@ -31,13 +39,7 @@ const historyItems = ref([
   }
 ]);
 
-interface HistoryItem {
-  id: number;
-  title: string;
-  subtitle: string;
-  filename: string;
-  type: 'import' | 'export';
-}
+
 
 const router = useRouter();
 const quickSearchQuery = ref("");
