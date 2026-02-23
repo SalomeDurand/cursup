@@ -1,18 +1,37 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import TicketTable from '@/components/admin/TicketTable.vue'
 import Progress from '~icons/material-symbols/progress-activity'
 import Tickets from '~icons/material-symbols/sticky-note-2-rounded'
 import Check from '~icons/material-symbols/check-rounded'
 import Warning from '~icons/material-symbols/warning'
 import QuickInfoCard from '@/components/QuickInfoCard.vue'
-import { useTicketStore } from '@/stores/ticketsStore.ts'
+import type {Item} from "@/stores/ticketsStore.ts";
 
-const ticketStore = useTicketStore()
-onMounted(() => {
-  ticketStore.fetchTickets().catch((err) => console.error(err))
-})
-
+const mockTickets = ref<Item[]>([
+  {
+    id: 101,
+    objet: "Panne totale projecteur Salle 204",
+    demandeur: "M. Durand",
+    status: "En attente",
+    priorite: "Critique",
+    assigne: "Équipe IT",
+    description: "Le projecteur ne s'allume plus.",
+    groupeMatiere: "Informatique",
+    detailVisible: false
+  },
+  {
+    id: 102,
+    objet: "Accès WiFi refusé",
+    demandeur: "Mme. Martin",
+    status: "En cours",
+    priorite: "Moyenne",
+    assigne: "Julie Expert",
+    description: "Problème d'IP.",
+    groupeMatiere: "Réseau",
+    detailVisible: false
+  }
+])
 const tableHeaders = ref([
   {key: 'id', label: 'ID', sortable: true},
   {key: 'objet', label: 'Objet', sortable: true},
@@ -35,7 +54,7 @@ const tableHeaders = ref([
     <h1 class="font-bold text-xl p-2">Liste des tickets</h1>
 
     <div class="w-full">
-      <TicketTable :data="ticketStore.tickets" :headers="tableHeaders" />
+      <TicketTable :data="mockTickets" :headers="tableHeaders" />
     </div>
 
   </div>
