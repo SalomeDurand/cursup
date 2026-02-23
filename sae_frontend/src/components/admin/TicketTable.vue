@@ -16,6 +16,20 @@ interface Header {
   sortable?: boolean;
 }
 
+type TicketStatus = 'Résolu' | 'Avertissement' | 'En attente' | 'En cours';
+
+interface Item {
+  id: number | string;
+  objet: string;
+  demandeur: string;
+  status: TicketStatus;
+  priorite: string;
+  assigne: string;
+  description?: string;
+  groupeMatiere?: string;
+  detailVisible: boolean;
+}
+
 const props = defineProps<{
   data: Item[];
   headers: Header[];
@@ -117,21 +131,21 @@ const getStatusConfig = (status: Item['status']) => {
   }
 };
 
-const toggleDetails = (id: number) => {
+const toggleDetails = (id: number | string) => {
   const item = localData.value.find(i => i.id === id);
   if (item) {
     item.detailVisible = !item.detailVisible;
   }
 };
 
-const updateStatus = (id: string, newStatus: Item['status']) => {
+const updateStatus = (id: number | string, newStatus: Item['status']) => {
   const item = localData.value.find(i => i.id === id);
   if (item) {
     item.status = newStatus;
   }
 };
 
-const deleteItem = (id: string) => {
+const deleteItem = (id: number | string) => {
   if(confirm("Supprimer ce ticket ?")) {
     localData.value = localData.value.filter(i => i.id != id);
   }

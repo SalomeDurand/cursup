@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, computed } from 'vue';
+import {ref, onMounted, watch, computed, type Component} from 'vue';
 import QuickInfoCard from "@/components/QuickInfoCard.vue";
 import Person from '~icons/material-symbols/person';
 import Signal from '~icons/material-symbols/signal-cellular-4-bar-rounded';
@@ -9,11 +9,22 @@ import Check from '~icons/material-symbols/check-rounded'
 import Warning from '~icons/material-symbols/warning'
 import ActivityInfo from "@/components/admin/ActivityInfo.vue";
 
-const iconMap: Record<string, any> = { 'check': Check, 'warning': Warning };
+const iconMap: Record<string, Component> = {
+  'check': Check,
+  'warning': Warning
+};
 
+interface Activity {
+  title: string;
+  desc: string;
+  icon: Component;
+  iconName: string;
+  color: string;
+  bg: string;
+}
 const savedData = localStorage.getItem('recent_activity_multi');
 
-const allActivities = ref(savedData ? JSON.parse(savedData).map((item: any) => ({
+const allActivities = ref(savedData ? JSON.parse(savedData).map((item: Activity) => ({
   ...item,
   icon: iconMap[item.iconName] || Check
 })) : [
@@ -23,15 +34,15 @@ const allActivities = ref(savedData ? JSON.parse(savedData).map((item: any) => (
 ]);
 
 const validActivities = computed(() =>
-  allActivities.value.filter(a => a.color.includes('green'))
+  allActivities.value.filter((a : Activity) => a.color.includes('green'))
 );
 
 const errorActivities = computed(() =>
-  allActivities.value.filter(a => a.color.includes('orange'))
+  allActivities.value.filter((a : Activity) => a.color.includes('orange'))
 );
 
 watch(allActivities, (newVal) => {
-  const cleanData = newVal.map(({ icon, ...rest }) => rest);
+  const cleanData = newVal.map(({  ...rest }) => rest);
   localStorage.setItem('recent_activity_multi', JSON.stringify(cleanData));
 }, { deep: true });
 
@@ -39,7 +50,7 @@ onMounted(() => {
   window.addEventListener('storage', () => {
     const data = localStorage.getItem('recent_activity_multi');
     if (data) {
-      allActivities.value = JSON.parse(data).map((item: any) => ({
+      allActivities.value = JSON.parse(data).map((item: Activity) => ({
         ...item,
         icon: iconMap[item.iconName] || Check
       }));
