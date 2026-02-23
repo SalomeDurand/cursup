@@ -2,7 +2,10 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import StudentFileComponent from '@/components/secretariat/StudentFileComponent.vue'
 import {nextTick} from "vue";
-
+interface StudentFileExposed {
+  selectedStudentId: number | null;
+  startEdit: (section: string) => void;
+}
 const mockProps = {
   personalInfo: [
     { label: 'Nom', value: 'Dupont' },
@@ -238,12 +241,13 @@ describe('StudentFileComponent', () => {
       expect(wrapper.text()).toContain('Dupont')
     })
 
-    it('should render academic general data', () => {
-      const wrapper = mount(StudentFileComponent, { props: mockProps })
-
-      expect(wrapper.text()).toContain('Niveau')
-      expect(wrapper.text()).toContain('L3')
-    })
+    it('should render academic general data', async () => {
+      const wrapper = mount(StudentFileComponent, { props: mockProps });
+      (wrapper.vm as StudentFileExposed).selectedStudentId = 1;
+      await nextTick();
+      expect(wrapper.text()).toContain('Niveau');
+      expect(wrapper.text()).toContain('L3');
+    });
 
     it('should render previous experience titles', () => {
       const wrapper = mount(StudentFileComponent, { props: mockProps })
