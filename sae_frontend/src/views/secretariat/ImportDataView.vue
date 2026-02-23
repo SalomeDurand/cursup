@@ -100,14 +100,14 @@ function handleImport(type: string, event: Event) {
       <div class="flex flex-col space-y-4">
         <h1 class="font-bold text-xl">Importation des données d'apogée</h1>
         <div class="rounded-sm">
-          <ImportData @change="(e) => handleImport('Apogée', e)" format="Fichier CSV ou XLS (Max 100mo)"/>
+          <ImportData @change="(e: Event) => handleImport('Apogée', e)" format="Fichier CSV ou XLS (Max 100mo)"/>
         </div>
       </div>
 
       <div class="flex flex-col space-y-4">
         <h1 class="font-bold text-xl">Importation des données entreprise</h1>
         <div class="rounded-sm">
-          <ImportData @change="(e) => handleImport('Entreprise', e)" format="Fichier CSV ou XLS (Max 100mo)"/>
+          <ImportData @change="(e: Event) => handleImport('Entreprise', e)" format="Fichier CSV ou XLS (Max 100mo)"/>
         </div>
       </div>
     </div>
