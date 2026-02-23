@@ -30,30 +30,33 @@ const STORAGE_KEY = 'tickets_data_storage';
 
 const initializeData = (data: Item[]) => {
   const saved = localStorage.getItem(STORAGE_KEY);
+  const parsedSaved: Item[] = saved ? JSON.parse(saved) : [];
+  localData.value = data.map(newItem => {
+    const currentItem = localData.value.find(l => l.id === newItem.id);
+    const savedItem = parsedSaved.find(s => s.id === newItem.id);
 
-  if (saved) {
-    localData.value = JSON.parse(saved);
-  } else {
-    localData.value = data.map(newItem => ({
+    return {
       ...newItem,
-      detailVisible: false
-    }));
-  }
+      detailVisible: currentItem?.detailVisible ?? savedItem?.detailVisible ?? false
+    };
+  });
 };
+
+watch(
+  () => props.data,
+  (newData) => {
+    if (newData) {
+      initializeData(newData);
+    }
+  },
+  { immediate: true, deep: true }
+);
 
 watch(localData, (newVal) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(newVal));
 }, { deep: true });
 
-watch(
-  () => props.data,
-  (newData: Item[]) => {
-    if (localData.value.length === 0) {
-      initializeData(newData);
-    }
-  },
-  {immediate: true, deep: true}
-);
+
 
 const handleSort = (key: string) => {
   if (sortKey.value === key) {
