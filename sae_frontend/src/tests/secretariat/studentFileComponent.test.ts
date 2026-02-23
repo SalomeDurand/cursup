@@ -182,13 +182,15 @@ describe('StudentFileComponent', () => {
     })
 
     it('should show cancel and save buttons when in edit mode', async () => {
-      const wrapper = createWrapper()
-      wrapper.vm.startEdit('personal')
-      await nextTick()
-      const text = wrapper.text()
-      expect(text).toContain('Annuler')
-      expect(text).toContain('Valider')
-    })
+      const wrapper = createWrapper();
+      wrapper.vm.selectedStudentId = 1;
+      await nextTick();
+      wrapper.vm.startEdit('personal');
+      await nextTick();
+      const text = wrapper.text();
+      expect(text).toContain('Annuler');
+      expect(text).toContain('Valider');
+    });
 
     it('should not show cancel/save buttons when not in edit mode', () => {
       const wrapper = createWrapper()
