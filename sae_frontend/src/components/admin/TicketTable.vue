@@ -9,25 +9,12 @@ import Sort from '~icons/material-symbols/unfold-more-rounded';
 import ChevronRight from '~icons/material-symbols/chevron-right-rounded';
 import ArrowUp from '~icons/material-symbols/keyboard-arrow-up-rounded';
 import ArrowDown from '~icons/material-symbols/keyboard-arrow-down-rounded';
+import type {Item} from "@/stores/ticketsStore.ts";
 
 interface Header {
   key: string;
   label: string;
   sortable?: boolean;
-}
-
-type TicketStatus = 'Résolu' | 'Avertissement' | 'En attente' | 'En cours';
-
-interface Item {
-  id: number | string;
-  objet: string;
-  demandeur: string;
-  status: TicketStatus;
-  priorite: string;
-  assigne: string;
-  description?: string;
-  groupeMatiere?: string;
-  detailVisible: boolean;
 }
 
 const props = defineProps<{
@@ -268,7 +255,7 @@ defineExpose({
           </td>
         </tr>
 
-        <tr v-if="item.detailVisible">
+        <tr v-if="item.detailVisible" class="bg-gray-100">
           <td
             :colspan="headers.length + 1"
             class="px-6 py-6 border-l-4 border-gray-border"
