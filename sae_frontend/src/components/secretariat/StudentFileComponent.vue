@@ -30,7 +30,7 @@ const props = defineProps<Props>();
 const localPersonalInfo = ref<InfoField[]>([]);
 const localAcademicInfo = ref<Props['academicInfo']>({ generalData: [], previousExperience: [] });
 
-const selectedStudentId = ref<number>(1);
+const selectedStudentId = ref<number | null>(null);
 const showGeneral = ref(true);
 const openExperienceId = ref<number | null>(null);
 const editingSection = ref<string | null>(null);
