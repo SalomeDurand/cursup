@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted, watch, computed } from 'vue';
-import { useUserStore } from "@/stores/userStore";
 import QuickInfoCard from "@/components/QuickInfoCard.vue";
 import Person from '~icons/material-symbols/person';
 import Signal from '~icons/material-symbols/signal-cellular-4-bar-rounded';
@@ -10,7 +9,6 @@ import Check from '~icons/material-symbols/check-rounded'
 import Warning from '~icons/material-symbols/warning'
 import ActivityInfo from "@/components/admin/ActivityInfo.vue";
 
-const userStore = useUserStore();
 const iconMap: Record<string, any> = { 'check': Check, 'warning': Warning };
 
 const savedData = localStorage.getItem('recent_activity_multi');
