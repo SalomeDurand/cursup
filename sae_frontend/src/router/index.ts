@@ -4,7 +4,6 @@ import SurveyEditor from '@/components/survey/SurveyEditor.vue'
 import SurveyResult from '@/components/survey/SurveyResult.vue'
 import SurveyListStudent from '@/components/survey/SurveyListStudent.vue'
 import { useUserStore } from '@/stores/userStore.ts'
-import teacherStudentsView from '@/views/teacherViews/teacherStudentsView.vue'
 import teacherSubjectView from '@/views/teacherViews/teacherSubjectView.vue'
 import TeacherLayout from '@/components/layouts/TeacherLayout.vue'
 import HeadTeacherStudentsView from '@/views/headTeacherViews/HeadTeacherStudentsView.vue'
@@ -44,6 +43,11 @@ import AdminLayout from '@/components/layouts/AdminLayout.vue'
 import LoginForm from '@/components/auth/LoginForm.vue'
 import forbidden from '@/views/forbiddenView.vue'
 import notFound from '@/views/notFound.vue'
+import teacherStudentsViewV2 from '@/views/teacherViews/teacherStudentsViewV2.vue'
+import AnswerForm from '@/components/survey/AnswerForm.vue'
+import SurveyStatistics from '@/components/survey/SurveyStatistics.vue'
+import { PERMISSIONS } from '@/config/permissions'
+import DirectorSurveyView from '@/views/directorViews/DirectorSurveyView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -236,10 +240,22 @@ export const router = createRouter({
         { path: '', redirect: 'teacher/students' },
         {
           path: 'students',
-          component: teacherStudentsView,
+          component: teacherStudentsViewV2,
           meta: {
+            title: 'Mes étudiants',
             header: {
-              hasSearch: true,
+              hasSearch: false,
+            },
+          },
+        },
+        {
+          path: 'students/:id',
+          component: teacherStudentsViewV2,
+          props: true,
+          meta: {
+            title: 'Mes étudiants',
+            header: {
+              hasSearch: false,
             },
           },
         },
@@ -334,6 +350,16 @@ export const router = createRouter({
           },
         },
         {
+          path: 'students/:id',
+          component: HeadTeacherStudentsView,
+          props: true,
+          meta: {
+            header: {
+              hasSearch: true,
+            },
+          },
+        },
+        {
           path: 'groups',
           component: HeadTeacherGroupsView,
           meta: {
@@ -359,6 +385,7 @@ export const router = createRouter({
               path: '',
               component: SurveyListAdmin,
               meta: {
+                requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
                   hasSearch: true,
                 },
@@ -368,6 +395,7 @@ export const router = createRouter({
               path: 'new',
               component: SurveyEditor,
               meta: {
+                requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
                   hasSearch: true,
                 },
@@ -378,6 +406,7 @@ export const router = createRouter({
               component: SurveyEditor,
               props: true,
               meta: {
+                requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
                   hasSearch: true,
                 },
@@ -387,8 +416,20 @@ export const router = createRouter({
               path: 'results',
               component: SurveyResult,
               meta: {
+                requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
                   hasSearch: true,
+                },
+              },
+            },
+            {
+              path: 'statistics',
+              component: SurveyStatistics,
+              meta: {
+                requiresRole: PERMISSIONS.MANAGE_SURVEYS,
+                header: {
+                  title: 'Statistiques des questionnaires',
+                  hasSearch: false,
                 },
               },
             },
@@ -462,8 +503,21 @@ export const router = createRouter({
               path: '',
               component: SurveyListStudent,
               meta: {
+                requiresRole: PERMISSIONS.ANSWER_SURVEYS,
                 header: {
                   hasSearch: true,
+                },
+              },
+            },
+            {
+              path: ':id/answer',
+              component: AnswerForm,
+              props: true,
+              meta: {
+                requiresRole: PERMISSIONS.ANSWER_SURVEYS,
+                header: {
+                  title: 'Répondre au questionnaire',
+                  hasSearch: false,
                 },
               },
             },
@@ -532,12 +586,61 @@ export const router = createRouter({
         },
         {
           path: 'surveys',
-          component: SurveyResult,
-          meta: {
-            header: {
-              hasSearch: true,
+          component: DirectorSurveyView,
+          children: [
+            {
+              path: '',
+              component: SurveyListAdmin,
+              meta: {
+                requiresRole: PERMISSIONS.MANAGE_SURVEYS,
+                header: {
+                  hasSearch: true,
+                },
+              },
             },
-          },
+            {
+              path: 'new',
+              component: SurveyEditor,
+              meta: {
+                requiresRole: PERMISSIONS.MANAGE_SURVEYS,
+                header: {
+                  hasSearch: true,
+                },
+              },
+            },
+            {
+              path: ':id/edit',
+              component: SurveyEditor,
+              props: true,
+              meta: {
+                requiresRole: PERMISSIONS.MANAGE_SURVEYS,
+                header: {
+                  hasSearch: true,
+                },
+              },
+            },
+            {
+              path: 'results',
+              component: SurveyResult,
+              meta: {
+                requiresRole: PERMISSIONS.MANAGE_SURVEYS,
+                header: {
+                  hasSearch: true,
+                },
+              },
+            },
+            {
+              path: 'statistics',
+              component: SurveyStatistics,
+              meta: {
+                requiresRole: PERMISSIONS.MANAGE_SURVEYS,
+                header: {
+                  title: 'Statistiques des questionnaires',
+                  hasSearch: false,
+                },
+              },
+            },
+          ],
         },
         {
           path: 'settings',

@@ -25,6 +25,7 @@ describe('SurveyResults.vue', () => {
       id: 1,
       title: 'Questionnaire 1',
       description: 'Description 1',
+      targetGroup: 'M2',
       questions: [
         { id: 101, type: 'text', label: 'Question 1', required: true },
         { id: 102, type: 'radio', label: 'Question 2', required: false, options: ['Oui', 'Non'] },
@@ -34,6 +35,7 @@ describe('SurveyResults.vue', () => {
       id: 2,
       title: 'Questionnaire 2',
       description: 'Description 2',
+      targetGroup: 'L2',
       questions: [
         { id: 201, type: 'text', label: 'Question A', required: true },
       ],
