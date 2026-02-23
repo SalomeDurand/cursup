@@ -41,7 +41,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8080", "http://localhost:3000"],  # frontend
+    allow_origins=["http://localhost:8000", "http://localhost:8080"],  # frontend
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

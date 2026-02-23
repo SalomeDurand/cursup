@@ -7,10 +7,10 @@ import ResultsLayout from '@/components/layouts/ResultLayout.vue'
 import ResultDropDown from '@/components/resultDropDown.vue'
 import GradeCardComponent from '@/components/student/gradeCardComponent.vue'
 import ChartComponent from '@/components/charts/ChartComponent.vue'
+import type { Group } from '@/types/group'
 import QuickInfoCard from '@/components/QuickInfoCard.vue'
 import Alerts from '~icons/material-symbols/warning-rounded'
 import Stats from '~icons/material-symbols/monitoring-rounded'
-import type { Group } from '@/types/group'
 
 const tabNavItems = [
   { label: 'Étudiants', href: '#' },
