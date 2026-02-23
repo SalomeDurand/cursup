@@ -1,4 +1,3 @@
-
 from api.data.data_routes import router as data_router
 from core.config import settings
 from core.database.database import get_db, test_db_tables
