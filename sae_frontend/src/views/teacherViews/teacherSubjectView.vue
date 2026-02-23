@@ -41,7 +41,6 @@ const allSubjects = computed(() => {
   })
   return Array.from(subjects)
 })
-
 const groupsData: Group[] = [
   {
     id: 0,
