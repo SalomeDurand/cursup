@@ -57,7 +57,7 @@ function handleImport(sectionTitle: string, event: Event) {
 </script>
 <template>
   <h1 class="font-bold text-xl p-6">Importation des données</h1>
-  <ImportData @change="(e) => handleImport('Importation fichier',e)" format="CSV, XLSX (max. 10Mo)"></ImportData>
+  <ImportData @change="(e:Event) => handleImport('Importation fichier',e)" format="CSV, XLSX (max. 10Mo)"></ImportData>
 
   <h1 class="font-bold text-xl p-6">Import récents</h1>
   <div

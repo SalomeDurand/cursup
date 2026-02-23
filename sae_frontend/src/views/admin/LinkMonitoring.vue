@@ -58,15 +58,15 @@ function handleImport(sectionTitle: string, event: Event) {
 <template>
   <div>
     <h1 class="font-bold text-xl p-6">Importation du temps de suivi des temps de travail</h1>
-    <ImportData @change="(e) => handleImport('Suivi temps de travail', e)" format="CSV, XLSX (max. 10Mo)"></ImportData>
+    <ImportData @change="(e:Event) => handleImport('Suivi temps de travail', e)" format="CSV, XLSX (max. 10Mo)"></ImportData>
   </div>
   <div>
     <h1 class="font-bold text-xl p-6">Intégration des stages et alternances avec suivi par tuteur</h1>
-    <ImportData @change="(e) => handleImport('Stages & Alternances', e)" format="CSV, XLSX (max. 10Mo)"></ImportData>
+    <ImportData @change="(e:Event) => handleImport('Stages & Alternances', e)" format="CSV, XLSX (max. 10Mo)"></ImportData>
   </div>
   <div>
     <h1 class="font-bold text-xl p-6">Importation des projets réalisés</h1>
-    <ImportData @change="(e) => handleImport('Projets réalisés', e)" format="CSV, XLSX (max. 10Mo)"></ImportData>
+    <ImportData @change="(e:Event) => handleImport('Projets réalisés', e)" format="CSV, XLSX (max. 10Mo)"></ImportData>
   </div>
 
   <h1 class="font-bold text-xl p-6">Import récents</h1>
