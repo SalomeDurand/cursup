@@ -1,5 +1,3 @@
-from typing import List
-
 from api.data.data_routes import router as data_router
 from core.config import settings
 from core.database.database import get_db, test_db_tables
@@ -26,7 +24,6 @@ from repository.professional_experience_repository import (
 from repository.tickets_repository import (
     add_ticket,
     delete_ticket_by_id,
-    get_all_tickets,
     get_ticket_by_id,
 )
 from repository.user_repository import get_all_users
@@ -212,9 +209,10 @@ def delete_experience_route(
     return delete_experience_by_id(exp_id, db)
 
 
-@app.get("/tickets", response_model=List[Ticket])
-def read_tickets(db: Session = Depends(get_db)):
-    return get_all_tickets(db)
+# @app.get("/tickets", response_model=List[Ticket])
+# def read_tickets(db: Session = Depends(get_db)):
+# return get_all_tickets(db)
+#   return None
 
 
 @app.get("/tickets/{ticket_id}", response_model=Ticket)
