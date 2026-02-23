@@ -10,47 +10,6 @@ interface InfoField {
   value: string;
 }
 
-<<<<<<< HEAD
-const studentsData: Student[] = [
-  {
-    id: 0,
-    name: 'Jean Dupond',
-    studentNumber: '2024001',
-    group: 'R3-G2',
-    level: 'BUT 2',
-    average: 13.7,
-    enDifficulte: false,
-    previousExperience: [
-      { établissement: 'Lycée Victor Hugo', adresse: 'Paris 75015', diplôme: 'BAC S', mention: 'Bien', année: 2020 },
-      { établissement: 'BUT Informatique, Université Paris', adresse: 'Paris 75005', diplôme: 'DUT Info', option: 'Dev Logiciel', année: 2022 }
-    ]
-  },
-  {
-    id: 1,
-    name: 'Marie Martin',
-    studentNumber: '2024002',
-    group: 'R3-G1',
-    level: 'BUT 2',
-    average: 16,
-    enDifficulte: false,
-    previousExperience: [
-      { établissement: 'Lycée Louis Pasteur', adresse: 'Lyon 69007', diplôme: 'BAC S', mention: 'Très Bien', année: 2020 },
-      { établissement: 'BUT Info, Université Lyon', adresse: 'Lyon 69007', diplôme: 'DUT Info', option: 'Réseaux & sécurité', année: 2022 }
-    ]
-  },
-  {
-    id: 2,
-    name: 'Pierre Durant',
-    studentNumber: '2024003',
-    group: 'R3-G2',
-    level: 'BUT 2',
-    average: 12.3,
-    enDifficulte: false,
-    previousExperience: [
-      { établissement: 'Lycée Jean Jaurès', adresse: 'Marseille 13003', diplôme: 'BAC STI2D', mention: 'Assez Bien', année: 2020 },
-      { établissement: 'DUT Info, Université Aix-Marseille', adresse: 'Marseille 13003', diplôme: 'DUT Info', option: 'Multimédia', année: 2022 }
-    ]
-=======
 interface Experience {
   id: number;
   title: string;
@@ -87,7 +46,6 @@ const loadDataForStudent = (id: number) => {
   } else {
     localPersonalInfo.value = JSON.parse(JSON.stringify(props.personalInfo));
     localAcademicInfo.value = JSON.parse(JSON.stringify(props.academicInfo));
->>>>>>> fix/secretaria2
   }
 };
 
