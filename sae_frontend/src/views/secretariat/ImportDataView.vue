@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import {type Component, ref, watch} from 'vue';
 import { useUserStore } from "@/stores/userStore";
 import PDF from '~icons/material-symbols/picture-as-pdf'
 import Excel from '~icons/material-symbols/Description'
@@ -12,14 +12,21 @@ const userStore = useUserStore();
 
 const STORAGE_KEY = 'shared_admin_activity';
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, Component> = {
   'pdf': PDF,
   'excel': Excel,
   'check': Check
 };
-
+interface ExportItem {
+  title: string;
+  desc: string;
+  icon: Component;
+  iconName: 'pdf' | 'excel' | 'check';
+  color: string;
+  bg: string;
+}
 const savedData = localStorage.getItem(STORAGE_KEY);
-const RecentExport = ref(savedData ? JSON.parse(savedData).map((item: any) => ({
+const RecentExport = ref(savedData ? JSON.parse(savedData).map((item: ExportItem) => ({
   ...item,
   icon: iconMap[item.iconName] || Check
 })) : [
@@ -42,12 +49,12 @@ const RecentExport = ref(savedData ? JSON.parse(savedData).map((item: any) => ({
 ]);
 
 watch(RecentExport, (newVal) => {
-  const cleanData = newVal.map(({ icon, ...rest }) => rest);
+  const cleanData = newVal.map(({ ...rest }) => rest);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanData));
 }, { deep: true });
 
 function handleExport(format: 'PDF' | 'Excel') {
-  const currentUser = userStore.user?.name || userStore.user?.username || "Admin";
+  const currentUser = userStore.email || "Secrétariat";
   const dateStr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   const fileName = `Export_${format}_${Date.now()}.${format === 'PDF' ? 'pdf' : 'xlsx'}`;
 
@@ -69,10 +76,11 @@ function handleExport(format: 'PDF' | 'Excel') {
   });
 }
 
-function handleImport(type: string, event: any) {
-  const file = event.target.files[0];
+function handleImport(type: string, event: Event) {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
   const fileName = file ? file.name : "fichier_inconnu.csv";
-  const currentUser = userStore.user?.name || userStore.user?.username || "Admin";
+  const currentUser = userStore.email || "Secrétariat";
   const dateStr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 
   RecentExport.value.unshift({
@@ -138,7 +146,6 @@ function handleImport(type: string, event: any) {
           </div>
           <p class="text-sm font-medium">Paramètres<br>d'exportation</p>
           <button
-            @click="alert('Ouverture de la configuration...')"
             class="bg-gray-primary-text hover:bg-gray-primary-text text-white px-8 py-2 rounded-lg w-full max-w-[160px] text-[14px]">
             Configurer
           </button>
