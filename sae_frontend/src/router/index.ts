@@ -48,6 +48,8 @@ import AnswerForm from '@/components/survey/AnswerForm.vue'
 import SurveyStatistics from '@/components/survey/SurveyStatistics.vue'
 import { PERMISSIONS } from '@/config/permissions'
 import DirectorSurveyView from '@/views/directorViews/DirectorSurveyView.vue'
+import ChangePasswordView from '@/views/ChangePasswordView.vue'
+import ChangeEmailView from '@/views/ChangeEmailView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -56,6 +58,16 @@ export const router = createRouter({
       path: '/',
       component: LoginForm,
       name: 'Login',
+    },
+    {
+      path: '/changePassword',
+      component: ChangePasswordView,
+      name: 'changePassword',
+    },
+    {
+      path: '/changeEmail',
+      component: ChangeEmailView,
+      name: 'changeEmail',
     },
     {
       path: '/403',
