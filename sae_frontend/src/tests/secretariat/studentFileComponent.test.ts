@@ -1,20 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, VueWrapper } from '@vue/test-utils'
 import { nextTick } from "vue"
 import StudentFileComponent from '@/components/secretariat/StudentFileComponent.vue'
 
-// Interface complète mappée sur ton defineExpose
-interface StudentFileExposed {
-  selectedStudentId: number | null;
-  editingSection: string | null;
-  showGeneral: boolean;
-  openExperienceId: number | null;
-  startEdit: (section: string) => void;
-  cancelEdit: () => void;
-  saveEdit: () => void;
-  studentModel: (id: number) => { value: boolean };
-  toggleExperience: (id: number) => void;
-}
+type StudentFileInstance = InstanceType<typeof StudentFileComponent>;
 
 const mockProps = {
   personalInfo: [
@@ -48,167 +37,182 @@ const mockProps = {
 }
 
 describe('StudentFileComponent', () => {
-
-  // Helper de création avec intersection de type pour garder les méthodes du wrapper + le vm typé
-  const createWrapper = () => {
+  // Typage strict du wrapper pour la CI
+  const createWrapper = (): VueWrapper<StudentFileInstance> => {
     return mount(StudentFileComponent, {
-      props: mockProps
-    }) as unknown as ReturnType<typeof mount> & { vm: StudentFileExposed };
-  };
+      props: mockProps,
+      global: {
+        stubs: {
+          'Edit': true,
+          'ChevronDown': true,
+          'StudentCard': true,
+          'SutdentPanelComponent': true
+        }
+      }
+    })
+  }
 
   describe('Student selection', () => {
     it('should initialize with no student selected', () => {
-      const wrapper = createWrapper();
-      expect(wrapper.vm.selectedStudentId).toBeNull();
+      const wrapper = createWrapper()
+      expect(wrapper.vm.selectedStudentId).toBeNull()
     })
 
     it('should select a student when studentModel is used', async () => {
-      const wrapper = createWrapper();
-      const model = wrapper.vm.studentModel(5);
-      model.value = true;
-      expect(wrapper.vm.selectedStudentId).toBe(5);
+      const wrapper = createWrapper()
+      const model = wrapper.vm.studentModel(5)
+      model.value = true
+      expect(wrapper.vm.selectedStudentId).toBe(5)
     })
 
-    it('should return true when checking if student is selected via model', () => {
-      const wrapper = createWrapper();
-      wrapper.vm.selectedStudentId = 3;
-      expect(wrapper.vm.studentModel(3).value).toBe(true);
+    it('should return true when checking if student is selected', () => {
+      const wrapper = createWrapper()
+      wrapper.vm.selectedStudentId = 3
+      const model = wrapper.vm.studentModel(3)
+      expect(model.value).toBe(true)
     })
 
-    it('should return false when checking if student is not selected via model', () => {
-      const wrapper = createWrapper();
-      wrapper.vm.selectedStudentId = 3;
-      expect(wrapper.vm.studentModel(5).value).toBe(false);
+    it('should return false when checking if student is not selected', () => {
+      const wrapper = createWrapper()
+      wrapper.vm.selectedStudentId = 3
+      const model = wrapper.vm.studentModel(5)
+      expect(model.value).toBe(false)
     })
   })
 
   describe('Edit mode management', () => {
     it('should not be in edit mode initially', () => {
-      const wrapper = createWrapper();
-      expect(wrapper.vm.editingSection).toBeNull();
+      const wrapper = createWrapper()
+      expect(wrapper.vm.editingSection).toBeNull()
     })
 
     it('should enter edit mode for personal section', async () => {
-      const wrapper = createWrapper();
-      wrapper.vm.startEdit('personal');
-      expect(wrapper.vm.editingSection).toBe('personal');
+      const wrapper = createWrapper()
+      wrapper.vm.startEdit('personal')
+      expect(wrapper.vm.editingSection).toBe('personal')
     })
 
     it('should enter edit mode for general section', async () => {
-      const wrapper = createWrapper();
-      wrapper.vm.startEdit('general');
-      expect(wrapper.vm.editingSection).toBe('general');
+      const wrapper = createWrapper()
+      wrapper.vm.startEdit('general')
+      expect(wrapper.vm.editingSection).toBe('general')
     })
 
     it('should enter edit mode for experience section', async () => {
-      const wrapper = createWrapper();
-      wrapper.vm.startEdit('experience');
-      expect(wrapper.vm.editingSection).toBe('experience');
+      const wrapper = createWrapper()
+      wrapper.vm.startEdit('experience')
+      expect(wrapper.vm.editingSection).toBe('experience')
     })
 
     it('should exit edit mode when canceling', async () => {
-      const wrapper = createWrapper();
-      wrapper.vm.startEdit('personal');
-      wrapper.vm.cancelEdit();
-      expect(wrapper.vm.editingSection).toBeNull();
+      const wrapper = createWrapper()
+      wrapper.vm.startEdit('personal')
+      expect(wrapper.vm.editingSection).toBe('personal')
+      wrapper.vm.cancelEdit()
+      expect(wrapper.vm.editingSection).toBeNull()
     })
 
     it('should exit edit mode when saving', async () => {
-      const wrapper = createWrapper();
-      wrapper.vm.startEdit('general');
-      wrapper.vm.saveEdit();
-      expect(wrapper.vm.editingSection).toBeNull();
+      const wrapper = createWrapper()
+      wrapper.vm.startEdit('general')
+      expect(wrapper.vm.editingSection).toBe('general')
+      wrapper.vm.saveEdit()
+      expect(wrapper.vm.editingSection).toBeNull()
     })
   })
 
   describe('Accordion toggles', () => {
     it('should initialize with general info section visible', () => {
-      const wrapper = createWrapper();
-      expect(wrapper.vm.showGeneral).toBe(true);
+      const wrapper = createWrapper()
+      expect(wrapper.vm.showGeneral).toBe(true)
     })
 
     it('should toggle general info section visibility', async () => {
-      const wrapper = createWrapper();
-      wrapper.vm.showGeneral = false;
-      expect(wrapper.vm.showGeneral).toBe(false);
-      wrapper.vm.showGeneral = true;
-      expect(wrapper.vm.showGeneral).toBe(true);
+      const wrapper = createWrapper()
+      wrapper.vm.showGeneral = false
+      expect(wrapper.vm.showGeneral).toBe(false)
+      wrapper.vm.showGeneral = true
+      expect(wrapper.vm.showGeneral).toBe(true)
     })
 
     it('should initialize with no experience expanded', () => {
-      const wrapper = createWrapper();
-      expect(wrapper.vm.openExperienceId).toBeNull();
+      const wrapper = createWrapper()
+      expect(wrapper.vm.openExperienceId).toBeNull()
     })
 
     it('should open an experience when toggled', () => {
-      const wrapper = createWrapper();
-      wrapper.vm.toggleExperience(1);
-      expect(wrapper.vm.openExperienceId).toBe(1);
+      const wrapper = createWrapper()
+      wrapper.vm.toggleExperience(1)
+      expect(wrapper.vm.openExperienceId).toBe(1)
     })
 
     it('should close an open experience when toggled again', () => {
-      const wrapper = createWrapper();
-      wrapper.vm.toggleExperience(1);
-      wrapper.vm.toggleExperience(1);
-      expect(wrapper.vm.openExperienceId).toBeNull();
+      const wrapper = createWrapper()
+      wrapper.vm.toggleExperience(1)
+      expect(wrapper.vm.openExperienceId).toBe(1)
+      wrapper.vm.toggleExperience(1)
+      expect(wrapper.vm.openExperienceId).toBeNull()
     })
 
     it('should switch from one experience to another', () => {
-      const wrapper = createWrapper();
-      wrapper.vm.toggleExperience(1);
-      wrapper.vm.toggleExperience(2);
-      expect(wrapper.vm.openExperienceId).toBe(2);
+      const wrapper = createWrapper()
+      wrapper.vm.toggleExperience(1)
+      expect(wrapper.vm.openExperienceId).toBe(1)
+      wrapper.vm.toggleExperience(2)
+      expect(wrapper.vm.openExperienceId).toBe(2)
     })
   })
 
   describe('UI rendering based on state', () => {
+    it('should show edit button when not editing personal section', () => {
+      const wrapper = createWrapper()
+      expect(wrapper.vm.editingSection).toBeNull()
+      const cancelButton = wrapper.findAll('button').find(btn => btn.text().includes('Annuler'))
+      expect(cancelButton).toBeUndefined()
+    })
+
     it('should show input fields when editing personal section', async () => {
-      const wrapper = createWrapper();
-      wrapper.vm.selectedStudentId = 1;
-      await nextTick();
-
-      wrapper.vm.startEdit('personal');
-      await nextTick();
-
-      const inputs = wrapper.findAll('input[type="text"]');
-      expect(inputs.length).toBeGreaterThanOrEqual(mockProps.personalInfo.length);
+      const wrapper = createWrapper()
+      wrapper.vm.selectedStudentId = 1
+      await nextTick()
+      wrapper.vm.startEdit('personal')
+      await nextTick()
+      const inputs = wrapper.findAll('input[type="text"]')
+      expect(inputs.length).toBeGreaterThanOrEqual(mockProps.personalInfo.length)
     })
 
     it('should show cancel and save buttons when in edit mode', async () => {
-      const wrapper = createWrapper();
-      wrapper.vm.startEdit('personal');
-      await nextTick();
-
-      const text = wrapper.text();
-      expect(text).toContain('Annuler');
-      expect(text).toContain('Valider');
+      const wrapper = createWrapper()
+      wrapper.vm.startEdit('personal')
+      await nextTick()
+      const text = wrapper.text()
+      expect(text).toContain('Annuler')
+      expect(text).toContain('Valider')
     })
 
     it('should not show cancel/save buttons when not in edit mode', () => {
-      const wrapper = createWrapper();
-      const text = wrapper.text();
-      expect(text).not.toContain('Annuler');
-      expect(text).not.toContain('Valider');
+      const wrapper = createWrapper()
+      const text = wrapper.text()
+      expect(text).not.toContain('Annuler')
+      expect(text).not.toContain('Valider')
     })
   })
 
   describe('Props rendering', () => {
     it('should render previous experience titles', async () => {
-      const wrapper = createWrapper();
-      wrapper.vm.selectedStudentId = 1;
-      await nextTick();
-
-      expect(wrapper.text()).toContain('Lycée Victor Hugo');
-      expect(wrapper.text()).toContain('Université Paris');
+      const wrapper = createWrapper()
+      wrapper.vm.selectedStudentId = 1
+      await nextTick()
+      expect(wrapper.text()).toContain('Lycée Victor Hugo')
+      expect(wrapper.text()).toContain('Université Paris')
     })
 
     it('should render academic general data', async () => {
-      const wrapper = createWrapper();
-      wrapper.vm.selectedStudentId = 1;
-      await nextTick();
-
-      expect(wrapper.text()).toContain('Niveau');
-      expect(wrapper.text()).toContain('L3');
+      const wrapper = createWrapper()
+      wrapper.vm.selectedStudentId = 1
+      await nextTick()
+      expect(wrapper.text()).toContain('Niveau')
+      expect(wrapper.text()).toContain('L3')
     })
   })
 })

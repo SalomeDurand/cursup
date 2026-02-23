@@ -106,11 +106,25 @@ const studentModel = (id: number) => ({
 const toggleExperience = (id: number) => {
   openExperienceId.value = openExperienceId.value === id ? null : id;
 };
+
+defineExpose({
+  selectedStudentId,
+  editingSection,
+  showGeneral,
+  openExperienceId,
+  studentModel,
+  toggleExperience,
+  saveEdit,
+  startEdit: (section: string) => editingSection.value = section,
+  cancelEdit: () => {
+    editingSection.value = null;
+    if (selectedStudentId.value !== null) loadDataForStudent(selectedStudentId.value);
+  }
+});
 </script>
 
 <template>
-  <div class="flex gap-4 h-screen bg-white">
-
+  <div class="flex gap-4 h-screen bg-white overflow-hidden">
     <SutdentPanelComponent>
       <template v-slot:title>
         <div class="p-4 border-b border-gray-border">
@@ -142,8 +156,7 @@ const toggleExperience = (id: number) => {
       </template>
     </SutdentPanelComponent>
 
-    <div class="flex-1 flex flex-col gap-4 max-w-[1200px] m-2 overflow-y-auto pr-2">
-
+    <div class="flex-1 h-full overflow-y-auto p-4 pr-6 flex flex-col gap-4">
       <div v-if="selectedStudentId === null" class="flex-1 flex items-center justify-center border-2 border-dashed border-gray-200 rounded-xl bg-white">
         <div class="text-center space-y-2">
           <p class="text-gray-primary-text font-medium text-lg">Aucun étudiant sélectionné</p>
