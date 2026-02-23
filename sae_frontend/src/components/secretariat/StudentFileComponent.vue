@@ -50,16 +50,20 @@ const loadDataForStudent = (id: number) => {
 };
 
 const saveToLocalStorage = () => {
+  if (selectedStudentId.value === null) return;
+
   const data = {
     personalInfo: localPersonalInfo.value,
     academicInfo: localAcademicInfo.value
   };
-  localStorage.setItem(getStorageKey(selectedStudentId?.value), JSON.stringify(data));
+  localStorage.setItem(getStorageKey(selectedStudentId.value), JSON.stringify(data));
 };
 
 watch(selectedStudentId, (newId) => {
   editingSection.value = null;
-  loadDataForStudent(newId || null);
+  if (newId !== null) {
+    loadDataForStudent(newId);
+  }
 }, { immediate: true });
 
 const toggleExperience = (id: number) => {
@@ -75,7 +79,9 @@ const startEdit = (section: string) => editingSection.value = section;
 
 const cancelEdit = () => {
   editingSection.value = null;
-  loadDataForStudent(selectedStudentId?.value);
+  if (selectedStudentId.value !== null) {
+    loadDataForStudent(selectedStudentId.value);
+  }
 };
 
 const saveEdit = () => {
