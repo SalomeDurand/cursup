@@ -2,17 +2,7 @@
 import { ref } from 'vue'
 import { useExperiences } from '@/stores/useExperiencesPro.ts'
 import { useToast } from 'vue-toastification'
-
-type Experience = {
-  poste: string
-  entreprise: string
-  dateDebut: string
-  description: string
-  skills: 'yes' | 'no'
-  skillsDetails: string
-  improvement: string
-  dateFin: string
-}
+import type { Experience } from '@/stores/useExperiencesPro.ts'
 
 const { addExperience } = useExperiences()
 const toast = useToast()

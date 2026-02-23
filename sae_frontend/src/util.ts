@@ -1,3 +1,5 @@
+import { ref } from 'vue'
+
 export const formatDateFR = (date: string | Date) => {
   if (!date) return ''
   return new Intl.DateTimeFormat('fr-FR', {
@@ -6,6 +8,8 @@ export const formatDateFR = (date: string | Date) => {
     year: 'numeric',
   }).format(new Date(date))
 }
+
+export const difficultyFilter = ref<'all' | 'enDifficulte' | 'normal'>('all')
 
 export const mentionClass = (mention: string) => {
   switch (mention.toLowerCase()) {

@@ -77,7 +77,7 @@ describe('TabLayout', () => {
       const wrapper = mount(ResultLayout)
 
       const tabNavs = wrapper.findAllComponents(TabNav)
-      expect(tabNavs).toHaveLength(2) // Notes et Annotations
+      expect(tabNavs).toHaveLength(2)
     })
 
     it('should pass correct props to TabNav components', () => {

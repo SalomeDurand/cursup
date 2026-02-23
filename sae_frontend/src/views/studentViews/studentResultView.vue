@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import TabNav from '@/components/common/TabNav.vue';
-import { ref, type Component } from 'vue'
+import { useRoute } from 'vue-router'
+import { ref, computed, type Component } from 'vue'
 import DropDown from '@/components/dropDown.vue';
 import gradeCardComponent from '@/components/student/gradeCardComponent.vue';
 import resultDropDown from '@/components/resultDropDown.vue';
@@ -21,10 +22,13 @@ const dropDownItems = [
   { label: '2023-2024'},
 ]
 
+const selectedYear = ref('2025-2026')
+
 const ueData = [
   {
     ueLabel: 'UE1 - Programmation',
     ueStatus: 'valid',
+    year: '2025-2026',
     subjects: [
       {
         label: 'Mathématiques',
@@ -51,6 +55,7 @@ const ueData = [
   {
     ueLabel: 'UE2 - Programmation',
     ueStatus: 'invalid',
+    year: '2025-2026',
     subjects: [
       {
         label: 'Autre',
@@ -71,6 +76,7 @@ const ueData = [
   {
     ueLabel: 'UE3 - Programmation',
     ueStatus: 'pending',
+    year: '2024-2025',
     subjects: [
       {
         label: 'Autre',
@@ -102,21 +108,32 @@ const annotationsData = [
     type: 'positive',
     label: 'Excellent travail sur le projet de programmation. Code propre et bien documenté.',
     author: 'M. Dupont',
-    date: '15/12/2025'
+    date: '15/12/2025',
+    year: '2025-2026'
   },
   {
     type: 'negative',
     label: 'Retard répété aux cours de mathématiques. Merci de faire un effort de ponctualité.',
     author: 'Mme Martin',
-    date: '10/12/2025'
+    date: '10/12/2025',
+    year: '2025-2026'
   },
   {
     type: 'positive',
     label: 'Participation active en cours et bonne progression ce semestre.',
     author: 'M. Bernard',
-    date: '05/12/2025'
+    date: '05/12/2025',
+    year: '2024-2025'
   }
 ]
+
+const filteredUeData = computed(() => {
+  return ueData.filter(ue => ue.year === selectedYear.value)
+})
+
+const filteredAnnotationsData = computed(() => {
+  return annotationsData.filter(a => a.year === selectedYear.value)
+})
 
 const getStatusIcon = (status: string): Component => {
   if (status === 'valid') return CheckCircle
@@ -130,7 +147,8 @@ const getStatusColor = (status: string): string => {
   return 'text-orange-primary'
 }
 
-const activeIndex = ref(0)
+const route = useRoute()
+const activeIndex = ref(Number(route.query.tab) || 0)
 
 const setActive = (index: number) => {
   activeIndex.value = index
@@ -146,7 +164,7 @@ const setActive = (index: number) => {
         </slot>
         <div class="ml-auto">
         <slot name="listComponent">
-            <DropDown :options="dropDownItems" placeholder="Année scolaire" />
+            <DropDown :options="dropDownItems" placeholder="Année scolaire" v-model="selectedYear" />
         </slot>
         </div>
     </div>
@@ -154,7 +172,7 @@ const setActive = (index: number) => {
         <div v-show="activeIndex === 0" class="p-4 space-y-6 bg-white rounded-md mx-4 mb-4">
         <h2 class="text-lg font-semibold">Notes</h2>
 
-        <div v-for="(ue, ueIndex) in ueData" :key="ueIndex" class="space-y-2">
+        <div v-for="(ue, ueIndex) in filteredUeData" :key="ueIndex" class="space-y-2">
             <h3 class="text-sm font-medium text-gray-secondary-text flex items-center gap-2">
             {{ ue.ueLabel }}
             <component :is="getStatusIcon(ue.ueStatus)" :class="getStatusColor(ue.ueStatus)" class="w-5 h-5" />
@@ -178,7 +196,7 @@ const setActive = (index: number) => {
         <div v-show="activeIndex === 1" class="p-4 space-y-6 bg-white rounded-md mx-4 mb-4">
         <h2 class="text-lg font-semibold">Annotations</h2>
         <AnnotationComponent
-          v-for="(annotation, index) in annotationsData"
+          v-for="(annotation, index) in filteredAnnotationsData"
           :key="index"
           :type="annotation.type"
           :label="annotation.label"

@@ -7,6 +7,7 @@ import ResultsLayout from '@/components/layouts/ResultLayout.vue'
 import ResultDropDown from '@/components/resultDropDown.vue'
 import GradeCardComponent from '@/components/student/gradeCardComponent.vue'
 import ChartComponent from '@/components/charts/ChartComponent.vue'
+import type { Group } from '@/types/group'
 import QuickInfoCard from '@/components/QuickInfoCard.vue'
 import Alerts from '~icons/material-symbols/warning-rounded'
 import Stats from '~icons/material-symbols/monitoring-rounded'
@@ -33,29 +34,13 @@ const allSubjects = computed(() => {
   const subjects = new Set<string>()
   groupsData.forEach((group) => {
     group.students.forEach((student) => {
-      student.subjects.forEach((subject) => {
+      student.subjects?.forEach((subject) => {
         subjects.add(subject.label)
       })
     })
   })
   return Array.from(subjects)
 })
-
-type Student = {
-  id: number
-  name: string
-  subjects: {
-    label: string
-    evaluations: { label: string; note: number }[]
-  }[]
-}
-
-type Group = {
-  id: number
-  label: string
-  students: Student[]
-}
-
 const groupsData: Group[] = [
   {
     id: 0,
@@ -64,17 +49,47 @@ const groupsData: Group[] = [
       {
         id: 0,
         name: 'Alice',
+        studentNumber: 'S0',
+        group: 'A',
+        level: '6ème',
         subjects: [
-          { label: 'Math', evaluations: [{ label: 'Évaluation n°1', note: 11 }, { label: 'Évaluation n°2', note: 13 }] },
-          { label: 'Physique', evaluations: [{ label: 'Évaluation n°1', note: 14 }, { label: 'Évaluation n°2', note: 12 }] },
+          {
+            label: 'Math',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 11 },
+              { label: 'Évaluation n°2', note: 13 },
+            ],
+          },
+          {
+            label: 'Physique',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 14 },
+              { label: 'Évaluation n°2', note: 12 },
+            ],
+          },
         ],
       },
       {
         id: 1,
         name: 'Bob',
+        studentNumber: 'S1',
+        group: 'A',
+        level: '6ème',
         subjects: [
-          { label: 'Math', evaluations: [{ label: 'Évaluation n°1', note: 15 }, { label: 'Évaluation n°2', note: 12 }] },
-          { label: 'Physique', evaluations: [{ label: 'Évaluation n°1', note: 10 }, { label: 'Évaluation n°2', note: 16 }] },
+          {
+            label: 'Math',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 15 },
+              { label: 'Évaluation n°2', note: 12 },
+            ],
+          },
+          {
+            label: 'Physique',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 10 },
+              { label: 'Évaluation n°2', note: 16 },
+            ],
+          },
         ],
       },
     ],
@@ -86,29 +101,59 @@ const groupsData: Group[] = [
       {
         id: 2,
         name: 'Charlie',
+        studentNumber: 'S2',
+        group: 'B',
+        level: '5ème',
         subjects: [
-          { label: 'Math', evaluations: [{ label: 'Évaluation n°1', note: 13 }, { label: 'Évaluation n°2', note: 15 }] },
-          { label: 'Physique', evaluations: [{ label: 'Évaluation n°1', note: 12 }, { label: 'Évaluation n°2', note: 14 }] },
+          {
+            label: 'Math',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 13 },
+              { label: 'Évaluation n°2', note: 15 },
+            ],
+          },
+          {
+            label: 'Physique',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 12 },
+              { label: 'Évaluation n°2', note: 14 },
+            ],
+          },
         ],
       },
       {
         id: 3,
         name: 'David',
+        studentNumber: 'S3',
+        group: 'B',
+        level: '5ème',
         subjects: [
-          { label: 'Math', evaluations: [{ label: 'Évaluation n°1', note: 10 }, { label: 'Évaluation n°2', note: 9 }] },
-          { label: 'Physique', evaluations: [{ label: 'Évaluation n°1', note: 15 }, { label: 'Évaluation n°2', note: 13 }] },
+          {
+            label: 'Math',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 10 },
+              { label: 'Évaluation n°2', note: 9 },
+            ],
+          },
+          {
+            label: 'Physique',
+            evaluations: [
+              { label: 'Évaluation n°1', note: 15 },
+              { label: 'Évaluation n°2', note: 13 },
+            ],
+          },
         ],
       },
     ],
   },
-]
+];
 
 const subjectsStats = computed(() => {
   return groupsData.map((group) => {
     const groupStats: Record<string, number[]> = {}
 
     group.students.forEach((student) => {
-      student.subjects.forEach((subject) => {
+      student.subjects?.forEach((subject) => {
         subject.evaluations.forEach((evalItem) => {
           if (!groupStats[subject.label]) groupStats[subject.label] = []
           groupStats[subject.label].push(evalItem.note)
@@ -138,7 +183,6 @@ const handleSelectSubject = (label: string, index: number) => {
   setActiveCard(index)
 }
 
-// Initialiser le premier élément comme sélectionné
 onMounted(() => {
   if (allSubjects.value.length > 0) {
     cardStates.value[0] = true
@@ -271,7 +315,7 @@ const pieChartOptions = ref({
                 >
                   <div class="flex flex-col gap-2">
                     <div
-                      v-for="subject in student.subjects.filter(
+                      v-for="subject in student.subjects?.filter(
                         (s) => !selectedSubjectLabel || s.label === selectedSubjectLabel,
                       )"
                       :key="subject.label"
