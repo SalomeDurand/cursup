@@ -70,7 +70,7 @@ onMounted(() => {
             :bg-class="activity.bg"
           />
         </div>
-        <p v-if="validActivities.length === 0" class="text-sm text-gray-400 italic">Aucune activité récente.</p>
+        <p v-if="validActivities.length === 0" class="text-sm text-gray-primary-text italic">Aucune activité récente.</p>
       </div>
     </div>
 

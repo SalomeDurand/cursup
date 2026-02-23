@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import {type Component, ref, watch} from 'vue';
 import { useUserStore } from "@/stores/userStore";
 import ImportData from "@/components/admin/ImportData.vue";
 import ActivityInfo from "@/components/admin/ActivityInfo.vue";
@@ -8,13 +8,22 @@ import Warning from '~icons/material-symbols/warning'
 
 const userStore = useUserStore();
 
-const iconMap: Record<string, any> = {
+interface Activity {
+  title: string;
+  desc: string;
+  icon: Component;
+  iconName: string;
+  color: string;
+  bg: string;
+}
+
+const iconMap: Record<string, Component> = {
   'check': Check,
   'warning': Warning
 };
 
 const savedData = localStorage.getItem('recent_activity_multi');
-const RecentActivity = ref(savedData ? JSON.parse(savedData).map((item: any) => ({
+const RecentActivity = ref(savedData ? JSON.parse(savedData).map((item: Activity) => ({
   ...item,
   icon: iconMap[item.iconName] || Check
 })) : [
@@ -24,15 +33,15 @@ const RecentActivity = ref(savedData ? JSON.parse(savedData).map((item: any) => 
 ]);
 
 watch(RecentActivity, (newVal) => {
-  const cleanData = newVal.map(({ icon, ...rest }) => rest);
+  const cleanData = newVal.map(({ ...rest }) => rest);
   localStorage.setItem('recent_activity_multi', JSON.stringify(cleanData));
 }, { deep: true });
 
-function handleImport(sectionTitle: string, event: any) {
-  const file = event.target.files[0];
+function handleImport(sectionTitle: string, event: Event) {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
   const fileName = file ? file.name : "fichier_inconnu.csv";
-  const currentUser = userStore.user?.name || userStore.user?.username || "Admin";
-
+  const currentUser = userStore.email || "Admin";
   RecentActivity.value.unshift({
     title: `Import : ${sectionTitle}`,
     desc: `Par ${currentUser} (${fileName})`,

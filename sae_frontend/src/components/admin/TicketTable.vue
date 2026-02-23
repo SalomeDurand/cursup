@@ -31,8 +31,7 @@ const initializeData = (data: Item[]) => {
   const saved = localStorage.getItem(STORAGE_KEY);
 
   if (saved) {
-    const parsedSaved = JSON.parse(saved);
-    localData.value = parsedSaved;
+    localData.value = JSON.parse(saved);
   } else {
     localData.value = data.map(newItem => ({
       ...newItem,
