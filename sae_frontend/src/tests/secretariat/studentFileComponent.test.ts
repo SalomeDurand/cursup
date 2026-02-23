@@ -191,14 +191,15 @@ describe('StudentFileComponent', () => {
     })
 
     it('should show input fields when editing personal section', async () => {
-      const wrapper = mount(StudentFileComponent, { props: mockProps })
-
-      wrapper.vm.startEdit('personal')
-      await wrapper.vm.$nextTick()
-
-      const inputs = wrapper.findAll('input[type="text"]')
-      expect(inputs.length).toBeGreaterThanOrEqual(mockProps.personalInfo.length)
-    })
+      const wrapper = mount(StudentFileComponent, { props: mockProps });
+      const vm = (wrapper.vm as unknown as StudentFileExposed);
+      vm.selectedStudentId = 1;
+      await nextTick();
+      vm.startEdit('personal');
+      await nextTick();
+      const inputs = wrapper.findAll('input[type="text"]');
+      expect(inputs.length).toBeGreaterThanOrEqual(mockProps.personalInfo.length);
+    });
 
     it('should show cancel and save buttons when in edit mode', async () => {
       const wrapper = mount(StudentFileComponent, { props: mockProps })
@@ -229,18 +230,14 @@ describe('StudentFileComponent', () => {
   })
 
   describe('Props rendering', () => {
-    it('should render personal info fields', async () => {
-      const wrapper = mount(StudentFileComponent, {
-        props: mockProps
-      })
-      const vm = wrapper.vm as unknown as { selectedStudentId: number | null }
-      vm.selectedStudentId = 1
-      await nextTick()
-      await wrapper.vm.$nextTick()
-      expect(wrapper.text()).toContain('Nom')
-      expect(wrapper.text()).toContain('Dupont')
-    })
-
+    it('should render previous experience titles', async () => {
+      const wrapper = mount(StudentFileComponent, { props: mockProps });
+      const vm = (wrapper.vm as unknown as StudentFileExposed);
+      vm.selectedStudentId = 1;
+      await nextTick();
+      expect(wrapper.text()).toContain('Lycée Victor Hugo');
+      expect(wrapper.text()).toContain('Université Paris');
+    });
     it('should render academic general data', async () => {
       const wrapper = mount(StudentFileComponent, { props: mockProps });
       (wrapper.vm as StudentFileExposed).selectedStudentId = 1;
