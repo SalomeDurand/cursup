@@ -6,19 +6,21 @@ from sqlalchemy.orm import Session
 
 def get_all_tickets():
     pass
-#def get_all_tickets(db: Session):
- #   query = text(
-  #      "SELECT id, objet, demandeur, status, priorite, assigne,"
- #       "description, created_at "
- #       "FROM Tickets"
- #   )
- #   result = db.execute(query)
- #   tickets = []
- #   for row in result:
- #       row_dict = dict(row._mapping)
- #       ticket = Ticket(**row_dict)
- #       tickets.append(ticket)
-  #  return [t.__dict__ for t in tickets]
+
+
+# def get_all_tickets(db: Session):
+#   query = text(
+#      "SELECT id, objet, demandeur, status, priorite, assigne,"
+#       "description, created_at "
+#       "FROM Tickets"
+#   )
+#   result = db.execute(query)
+#   tickets = []
+#   for row in result:
+#       row_dict = dict(row._mapping)
+#       ticket = Ticket(**row_dict)
+#       tickets.append(ticket)
+#  return [t.__dict__ for t in tickets]
 
 
 def get_tickets(db: Session):
