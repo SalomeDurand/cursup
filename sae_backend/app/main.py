@@ -1,4 +1,3 @@
-from typing import List
 
 from api.data.data_routes import router as data_router
 from core.config import settings
@@ -26,7 +25,6 @@ from repository.professional_experience_repository import (
 from repository.tickets_repository import (
     add_ticket,
     delete_ticket_by_id,
-    get_all_tickets,
     get_ticket_by_id,
 )
 from repository.user_repository import get_all_users
