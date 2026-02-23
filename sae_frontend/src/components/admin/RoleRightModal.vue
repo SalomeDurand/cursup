@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import ModalComponent from '@/components/common/ModalComponent.vue'
-import Add from '~icons/material-symbols/add'
-import Close from '~icons/material-symbols/close'
 import Shield from '~icons/material-symbols/shield-person-outline'
 
 interface User {
@@ -17,123 +15,87 @@ const props = defineProps<{
 
 const emit = defineEmits(['close', 'update'])
 
-const roleLabels: Record<string, string> = {
-  admin: 'Administrateur',
-  student: 'Étudiant',
-  teacher: 'Enseignant',
-  alumni: 'Alumni',
-  'head teacher': 'Responsable pédagogique',
-  director: 'Directeur',
-  secretariat: 'Secrétariat pédagogique'
-};
+const roleDefinitions = [
+  { id: 'admin', label: 'Administrateur', desc: 'Gestion totale' },
+  { id: 'director', label: 'Directeur', desc: 'Pilotage stratégique' },
+  { id: 'head teacher', label: 'Resp. pédagogique', desc: 'Gestion des programmes' },
+  { id: 'teacher', label: 'Enseignant', desc: 'Cours et évaluations' },
+  { id: 'secretariat', label: 'Secrétariat', desc: 'Suivi administratif' },
+  { id: 'student', label: 'Étudiant', desc: 'Accès apprenant' },
+  { id: 'alumni', label: 'Alumni', desc: 'Réseau anciens' },
+];
 
-const getRoleLabel = (role: string): string => {
-  return roleLabels[role] || role;
-};
+const selectedRoles = ref<string[]>(props.user ? [...props.user.roles] : [])
 
-const userRoles = ref<string[]>(props.user ? [...props.user.roles] : [])
-const newRoleSelection = ref('')
-
-function addRole() {
-  if (newRoleSelection.value && !userRoles.value.includes(newRoleSelection.value)) {
-    userRoles.value.push(newRoleSelection.value)
-    newRoleSelection.value = ''
+function toggleRole(roleId: string) {
+  const index = selectedRoles.value.indexOf(roleId)
+  if (index === -1) {
+    selectedRoles.value.push(roleId)
+  } else {
+    selectedRoles.value.splice(index, 1)
   }
 }
 
-function removeRole(index: number) {
-  userRoles.value.splice(index, 1)
-}
-
 function saveChanges() {
-  emit('update', userRoles.value)
+  emit('update', selectedRoles.value)
   emit('close')
 }
 </script>
 
 <template>
-  <ModalComponent
-    :isOpen="true"
-    size="md"
-    @close="$emit('close')"
-  >
+  <ModalComponent :isOpen="true" size="md" @close="$emit('close')">
     <template #header>
       <div class="flex items-center gap-3">
         <Shield class="w-6 h-6 text-blue-primary"/>
         <div>
-          <h2 class="text-lg font-bold">Rôles de l'utilisateur</h2>
+          <h2 class="text-lg font-bold">Gestion des accès</h2>
           <p class="text-xs text-gray-primary-text">{{ user?.name }}</p>
         </div>
       </div>
     </template>
 
-    <div class="space-y-6 py-2">
-      <div>
-        <label class="text-[11px] font-bold block mb-2 uppercase text-gray-500">Ajouter un nouveau rôle</label>
-        <div class="flex gap-2">
-          <select
-            v-model="newRoleSelection"
-            class="flex-1 border border-gray-border rounded-xl p-2.5 text-sm focus:border-blue-primary outline-none bg-white"
-          >
-            <option value="" disabled>Choisir un rôle...</option>
+    <div class="py-2">
+      <p class="text-[11px] font-bold uppercase text-gray-primary-text mb-3">Sélectionnez les rôles</p>
 
-            <option
-              v-for="(label, key) in roleLabels"
-              :key="key"
-              :value="key"
-              :disabled="userRoles.includes(String(key))"
-            >
-              {{ label }}
-            </option>
-          </select>
-          <button
-            @click="addRole"
-            :disabled="!newRoleSelection"
-            class="bg-blue-secondary text-blue-primary p-2.5 rounded-xl hover:bg-blue-primary hover:text-white transition-colors disabled:opacity-50"
-          >
-            <Add class="w-5 h-5"/>
-          </button>
-        </div>
-      </div>
-
-      <div>
-        <label class="text-[11px] font-bold block mb-2 uppercase text-gray-500">Rôles attribués ({{ userRoles.length }})</label>
-        <div class="space-y-2 max-h-[250px] overflow-y-auto pr-1">
-          <div v-if="userRoles.length === 0" class="text-center py-8 border-2 border-dashed border-gray-100 rounded-xl text-gray-400 text-sm">
-            Aucun rôle attribué
+      <div class="space-y-2 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+        <div
+          v-for="role in roleDefinitions"
+          :key="role.id"
+          @click="toggleRole(role.id)"
+          :class="[
+            'flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all',
+            selectedRoles.includes(role.id)
+              ? 'border-blue-primary'
+              : 'border-gray-border bg-white hover:bg-white'
+          ]"
+        >
+          <div class="flex flex-col">
+            <span class="text-sm font-bold" :class="selectedRoles.includes(role.id) ? 'text-blue-primary' : 'text-gray-primary-text'">
+              {{ role.label }}
+            </span>
+            <span class="text-[11px] text-gray-primary-text">{{ role.desc }}</span>
           </div>
+
           <div
-            v-for="(role, index) in userRoles"
-            :key="role"
-            class="flex justify-between items-center px-4 py-3 rounded-xl border border-gray-border bg-gray-50/50"
+            class="w-5 h-5 rounded border flex items-center justify-center transition-colors"
+            :class="selectedRoles.includes(role.id) ? 'bg-blue-primary border-blue-primary' : 'border-gray-border'"
           >
-            <span class="text-sm font-medium">{{ getRoleLabel(role) }}</span>
-
-            <button
-              @click="removeRole(index)"
-              class="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-red-primary hover:bg-red-50 transition-colors"
-            >
-              <Close class="w-4 h-4" />
-            </button>
+            <div v-if="selectedRoles.includes(role.id)" class="w-1.5 h-3 border-r-2 border-b-2 border-white rotate-45 mb-1"></div>
           </div>
-
         </div>
       </div>
     </div>
 
     <template #footer>
       <div class="flex justify-end gap-3 w-full">
-        <button
-          @click="$emit('close')"
-          class="px-6 py-2.5 rounded-xl text-sm font-bold border border-gray-border hover:bg-gray-50"
-        >
+        <button @click="$emit('close')" class="px-6 py-2.5 rounded-xl text-sm  border border-gray-border hover:bg-gray-white">
           Annuler
         </button>
         <button
           @click="saveChanges"
-          class="bg-blue-primary text-white px-8 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 transition-shadow shadow-lg shadow-blue-200"
+          class="bg-blue-primary text-white px-8 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 shadow-lg  transition-all active:scale-95"
         >
-          Enregistrer
+          Enregistrer ({{ selectedRoles.length }})
         </button>
       </div>
     </template>

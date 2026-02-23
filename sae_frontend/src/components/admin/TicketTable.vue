@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import {computed, ref, watch} from 'vue';
 import Check from '~icons/material-symbols/check-rounded';
 import Progress from '~icons/material-symbols/progress-activity';
 import Delete from '~icons/material-symbols/scan-delete';
@@ -7,7 +7,9 @@ import Warning from '~icons/material-symbols/warning-rounded';
 import Pending from '~icons/material-symbols/pending-actions-rounded';
 import Sort from '~icons/material-symbols/unfold-more-rounded';
 import ChevronRight from '~icons/material-symbols/chevron-right-rounded';
-import type { Item } from '@/stores/ticketsStore.ts'
+import ArrowUp from '~icons/material-symbols/keyboard-arrow-up-rounded';
+import ArrowDown from '~icons/material-symbols/keyboard-arrow-down-rounded';
+import type {Item} from "@/stores/ticketsStore.ts";
 
 interface Header {
   key: string;
@@ -21,46 +23,123 @@ const props = defineProps<{
 }>();
 
 const localData = ref<Item[]>([]);
+const sortKey = ref<string>('');
+const sortOrder = ref<'asc' | 'desc'>('asc');
+
+const STORAGE_KEY = 'tickets_data_storage';
 
 const initializeData = (data: Item[]) => {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  const parsedSaved: Item[] = saved ? JSON.parse(saved) : [];
   localData.value = data.map(newItem => {
-    const existingItem = localData.value.find(
-      oldItem => oldItem.id === newItem.id
-    );
+    const currentItem = localData.value.find(l => l.id === newItem.id);
+    const savedItem = parsedSaved.find(s => s.id === newItem.id);
 
     return {
       ...newItem,
-      detailVisible: existingItem ? existingItem.detailVisible : false
+      detailVisible: currentItem?.detailVisible ?? savedItem?.detailVisible ?? false
     };
   });
 };
 
 watch(
   () => props.data,
-  (newData: Item[]) => initializeData(newData),
+  (newData) => {
+    if (newData) {
+      initializeData(newData);
+    }
+  },
   { immediate: true, deep: true }
 );
+
+watch(localData, (newVal) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(newVal));
+}, { deep: true });
+
+
+
+const handleSort = (key: string) => {
+  if (sortKey.value === key) {
+    if (sortOrder.value === 'asc') {
+      sortOrder.value = 'desc';
+    } else {
+      sortOrder.value = 'asc';
+    }
+  } else {
+    sortKey.value = key;
+    sortOrder.value = 'asc';
+  }
+};
+
+const sortedData = computed(() => {
+  const result = [...localData.value];
+
+  if (sortKey.value === '') {
+    return result;
+  }
+
+  result.sort((a, b) => {
+    const valueA = a[sortKey.value as keyof Item];
+    const valueB = b[sortKey.value as keyof Item];
+
+    const valA = (valueA as string | number);
+    const valB = (valueB as string | number);
+
+    if (sortOrder.value === 'asc') {
+      if (valA < valB) {
+        return -1;
+      } else if (valA > valB) {
+        return 1;
+      } else {
+        return 0;
+      }
+    } else {
+      if (valA < valB) {
+        return 1;
+      } else if (valA > valB) {
+        return -1;
+      } else {
+        return 0;
+      }
+    }
+  });
+
+  return result;
+});
 
 const getStatusConfig = (status: Item['status']) => {
   switch (status) {
     case 'Résolu':
-      return { container: 'bg-green-50 text-green-primary', icon: Check, spin: false };
+      return {container: 'bg-green-50 text-green-primary', icon: Check, spin: false};
     case 'Avertissement':
-      return { container: 'bg-orange-50 text-orange-primary', icon: Warning, spin: false };
+      return {container: 'bg-orange-50 text-orange-primary', icon: Warning, spin: false};
     case 'En attente':
-      return { container: 'bg-red-50 text-red-primary', icon: Pending, spin: false };
+      return {container: 'bg-red-50 text-red-primary', icon: Pending, spin: false};
     case 'En cours':
     default:
-      return { container: 'bg-blue-50 text-blue-primary', icon: Progress, spin: true };
+      return {container: 'bg-blue-50 text-blue-primary', icon: Progress, spin: true};
   }
 };
 
-const toggleDetails = (id: number) => {
+const toggleDetails = (id: number | string) => {
   const item = localData.value.find(i => i.id === id);
   if (item) {
     item.detailVisible = !item.detailVisible;
   }
 };
+
+const updateStatus = (id: number | string, newStatus: Item['status']) => {
+  const item = localData.value.find(i => i.id === id);
+  if (item) {
+    item.status = newStatus;
+  }
+};
+
+const deleteItem = (id: number | string) => {
+  if(confirm("Supprimer ce ticket ?")) {
+    localData.value = localData.value.filter(i => i.id != id);
+  }
+}
 
 defineExpose({
   localData,
@@ -81,17 +160,28 @@ defineExpose({
         >
           <div class="flex items-center gap-1">
             {{ h.label }}
-            <Sort v-if="h.sortable" class="text-base cursor-pointer" />
+            <template v-if="h.sortable">
+              <div v-if="sortKey !== h.key" @click="handleSort(h.key)" class="cursor-pointer">
+                <Sort class="text-base"/>
+              </div>
+              <div v-else @click="handleSort(h.key)"
+                   class="flex flex-col -space-y-2 cursor-pointer">
+                <ArrowUp class="text-base"
+                         :class="sortOrder === 'asc' ? 'text-blue-primary' : 'text-gray-primary-text'"/>
+                <ArrowDown class="text-base"
+                           :class="sortOrder === 'desc' ? 'text-blue-primary' : 'text-gray-primary-text'"/>
+              </div>
+            </template>
           </div>
         </th>
-        <th class="px-6 py-4 text-sm font-semibold uppercase text-right whitespace-nowrap">
+        <th class="px-2 py-4 text-sm font-semibold uppercase whitespace-nowrap">
           Action
         </th>
       </tr>
       </thead>
 
       <tbody class="divide-y divide-gray-border">
-      <template v-for="item in localData" :key="item.id">
+      <template v-for="item in sortedData" :key="item.id">
         <tr class="cursor-pointer">
           <td class="pl-6 pr-10 py-4 font-medium text-sm whitespace-nowrap">
             #{{ item.id }}
@@ -124,45 +214,45 @@ defineExpose({
           <td class="px-6 py-4 text-right">
             <div class="flex items-center justify-end gap-1">
               <button
+                @click.stop="updateStatus(item.id, 'Résolu')"
                 type="button"
                 class="p-1.5"
-                :class="
-                    item.status === 'Résolu'
-                      ? 'text-green-primary'
-                      : 'text-gray-400 hover:text-green-primary'
-                  "
+                :class="item.status === 'Résolu' ? 'text-green-primary' : 'text-gray-primary-text hover:text-green-primary'"
               >
-                <Check />
+                <Check/>
               </button>
+
               <button
+                @click.stop="updateStatus(item.id, 'En cours')"
                 type="button"
                 class="p-1.5"
-                :class="
-                    item.status === 'En cours'
-                      ? 'text-blue-primary animate-spin'
-                      : 'text-gray-400 hover:text-blue-primary'
-                  "
+                :class="item.status === 'En cours' ? 'text-blue-primary animate-spin' : 'text-gray-primary-text hover:text-blue-primary'"
               >
-                <Progress />
+                <Progress/>
               </button>
+
               <button
+                @click.stop="updateStatus(item.id, 'En attente')"
                 type="button"
                 class="p-1.5"
-                :class="
-                    item.status === 'En attente'
-                      ? 'text-red-primary'
-                      : 'text-gray-400 hover:text-red-primary'
-                  "
+                :class="item.status === 'En attente' ? 'text-red-primary' : 'text-gray-primary-text hover:text-red-primary'"
               >
-                <Pending v-if="item.status === 'En attente'" />
-                <Delete v-else />
+                <Pending/>
+              </button>
+
+              <button
+                @click.stop="deleteItem(item.id)"
+                type="button"
+                class="p-1.5 text-gray-primary-text hover:text-red-primary"
+              >
+                <Delete/>
               </button>
               <button
                 @click.stop="toggleDetails(item.id)"
                 class="p-1.5 text-gray-primary-text hover:text-orange-primary"
                 :class="{ 'rotate-90 text-orange-primary': item.detailVisible }"
               >
-                <ChevronRight class="text-xl" />
+                <ChevronRight class="text-xl"/>
               </button>
             </div>
           </td>

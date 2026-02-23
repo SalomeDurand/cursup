@@ -14,14 +14,13 @@ onMounted(() => {
 })
 
 const tableHeaders = ref([
-  { key: 'id', label: 'ID', sortable: true },
-  { key: 'objet', label: 'Objet', sortable: true },
-  { key: 'demandeur', label: 'Demandeur', sortable: true },
-  { key: 'status', label: 'Status', sortable: true },
-  { key: 'priorite', label: 'Priorité', sortable: true },
-  { key: 'assigne', label: 'Assigné à', sortable: true },
-  { key: 'action', label: 'Action', sortable: false },
-])
+  {key: 'id', label: 'ID', sortable: true},
+  {key: 'objet', label: 'Objet', sortable: true},
+  {key: 'demandeur', label: 'Demandeur', sortable: true},
+  {key: 'status', label: 'Status', sortable: true},
+  {key: 'priorite', label: 'Priorité', sortable: true},
+  {key: 'assigne', label: 'Assigné à', sortable: true},
+]);
 </script>
 
 <template>
@@ -38,5 +37,6 @@ const tableHeaders = ref([
     <div class="w-full">
       <TicketTable :data="ticketStore.tickets" :headers="tableHeaders" />
     </div>
+
   </div>
 </template>
