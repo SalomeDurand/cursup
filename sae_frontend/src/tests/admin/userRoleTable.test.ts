@@ -91,9 +91,9 @@ describe('UserTable.vue', () => {
 
 
   it('updates localData if props.data changes', async () => {
-    const newUsers = [{ name: 'Charlie', email: 'charlie@example.com', roles: ['Admin'], status: 'Actif', lastAccess: '2026-01-03' }];
+    const newUsers = [{ name: 'Alice', email: 'alice@example.com', roles: ['Admin'], status: 'Actif', lastAccess: '2026-01-03' }];
     await wrapper.setProps({ data: newUsers });
-    expect(wrapper.vm.localData[0].name).toBe('Charlie');
+    expect(wrapper.vm.localData[0].name).toBe('Alice');
   });
 
   it('renders AccessModal only when showAccessModal is true', async () => {

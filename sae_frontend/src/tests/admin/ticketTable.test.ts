@@ -102,7 +102,7 @@ describe('ItemTable.vue', () => {
     const newItems: Item[] = [
       { id: 4, objet: 'Obj4', demandeur: 'David', status: 'Avertissement', priorite: 'Haute', assigne: 'Frank' }
     ];
-    await wrapper.setProps({ data: newItems });
+    await wrapper.setProps({ data : newItems });
     expect(wrapper.vm.localData.length).toBe(1);
     expect(wrapper.vm.localData[0].id).toBe(4);
   });

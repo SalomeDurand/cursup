@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 export interface Item {
-  id: number;
+  id: number | string;
   objet: string;
   demandeur: string;
   status: 'Résolu' | 'Avertissement' | 'En attente' | 'En cours';
