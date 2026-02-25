@@ -151,7 +151,5 @@ async def refresh_token(refresh_token: str = Body(...)) -> Any:
 
 
 @router.get("/data-student")
-def get_data(
-    _: Annotated[bool, Depends(RoleChecker(allowed_roles=["admin", "student"]))],
-):
+def get_data():
     return {"data": "Donnée étudiant, accessible par étudiant et admin"}

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {type Component, ref, watch} from 'vue';
+import {type Component, onMounted, ref, watch} from 'vue';
 import { useUserStore } from "@/stores/userStore";
 import PDF from '~icons/material-symbols/picture-as-pdf'
 import Excel from '~icons/material-symbols/Description'
@@ -7,6 +7,7 @@ import Settings from '~icons/material-symbols/settings'
 import Check from '~icons/material-symbols/check-circle'
 import ImportData from "@/components/admin/ImportData.vue";
 import ActivityInfo from "@/components/secretariat/ActivityInfo.vue";
+import axios from "axios";
 
 const userStore = useUserStore();
 
@@ -91,6 +92,46 @@ function handleImport(type: string, event: Event) {
     color: 'text-green-primary',
     bg: 'bg-green-light'
   });
+}
+
+onMounted(() => {
+  scheduleNextCall();
+});
+
+const scheduleNextCall = () => {
+  const now = new Date();
+  const target = new Date();
+  target.setHours(10, 0, 0, 0);
+  if (now > target) {
+    target.setDate(target.getDate() + 1);
+  }
+  const delay = target.getTime() - now.getTime();
+  console.log(`Prochain appel dans ${Math.round(delay / 1000 / 60)} minutes`);
+  setTimeout(() => {
+    getStudentCompany();
+    scheduleNextCall();
+  }, delay);
+};
+
+const getStudentCompany = () => {
+  const apiClient = axios.create({
+    baseURL: '/api-nexus',
+    headers: {
+      'X-API-Key': 'eak_n4dOKPn4DqRq.15e1x6Teja92fgU1bLUiO4rO_coaeqkw'
+    }
+  });
+
+  apiClient.get('/export/global')
+    .then(response => {
+      console.log("Succès !", response.data);
+    })
+    .catch(error => {
+      if (error.response) {
+        console.error(`Erreur API (${error.response.status}):`, error.response.data);
+      } else {
+        console.error("Erreur réseau ou configuration:", error.message);
+      }
+    });
 }
 </script>
 
