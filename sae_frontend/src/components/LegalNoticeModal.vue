@@ -23,7 +23,7 @@ function closeModal() {
       </div>
     </template>
 
-    <div class="bg-[#f4f7fa] px-10 py-10 max-h-[75vh] overflow-y-auto custom-scrollbar">
+    <div class="px-10 py-10 max-h-[75vh] overflow-y-auto custom-scrollbar">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-10 text-[13.5px] leading-[1.6] text-gray-800">
 
         <div class="space-y-8">
