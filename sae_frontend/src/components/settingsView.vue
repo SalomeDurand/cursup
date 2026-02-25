@@ -1,4 +1,3 @@
-<!-- filepath: c:\Users\nicolas_\Desktop\iut\sae_anne_3\sae_frontend\src\components\settingsView.vue -->
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import DropDown from './dropDown.vue'
@@ -6,6 +5,7 @@ import Visibility from '~icons/material-symbols/visibility'
 import VisibilityOff from '~icons/material-symbols/visibility-off'
 import { type Item, useTicketStore } from '@/stores/ticketsStore'
 import { useToast } from 'vue-toastification'
+import LegalNoticeModal from "@/components/LegalNoticeModal.vue";
 
 const ticketStore = useTicketStore()
 const toast = useToast()
@@ -74,6 +74,13 @@ const submitTicket = async () => {
     toast.error('Erreur lors de l’envoi du ticket')
   }
 }
+
+const showAccessModal = ref(false);
+
+const openLegalNoticeModal = () => {
+  showAccessModal.value = true;
+};
+
 </script>
 
 <template>
@@ -211,9 +218,14 @@ const submitTicket = async () => {
     </div>
 
     <slot name="footer">
-      <a href="#" class="inline-block mt-6 text-sm text-blue-primary hover:underline">
+      <a href="#" @click.prevent="openLegalNoticeModal" class="inline-block mt-6 text-sm text-blue-primary hover:underline">
         Voir les mentions légales de l'application ↗
       </a>
     </slot>
+
+    <LegalNoticeModal
+      v-if="showAccessModal"
+      @close="showAccessModal = false"
+    />
   </div>
 </template>
