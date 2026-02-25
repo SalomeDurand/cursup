@@ -25,5 +25,14 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './vitest.setup.js',
     include: ['src/**/*.test.{js,ts}']
+  },
+  server: {
+    proxy: {
+      '/api-nexus': {
+        target: 'https://api.nexusportal.tech/external',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api-nexus/, '')
+      }
+    }
   }
 })
