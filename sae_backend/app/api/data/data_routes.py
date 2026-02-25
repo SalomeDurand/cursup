@@ -37,7 +37,7 @@ async def get_data(
         raise
     except Exception as e:
         print(f"[ERROR] {traceback.format_exc()}")
-    raise HTTPException(
+        raise HTTPException(
         status_code=500, detail=f"Erreur lors du parsing du fichier: {str(e)}"
     )
 
