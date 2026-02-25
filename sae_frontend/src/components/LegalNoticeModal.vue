@@ -19,7 +19,7 @@ function closeModal() {
   >
     <template #header>
       <div class="flex items-center gap-3">
-        <h2 class="text-xl font-bold">Gestion des rôles et accès</h2>
+        <h2 class="text-xl font-bold">Mentions légales</h2>
       </div>
     </template>
 
