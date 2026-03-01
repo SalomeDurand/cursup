@@ -41,6 +41,17 @@ services:
       - /app/node_modules
     depends_on:
       - backend
-
+  cas-server:
+    image: apereo/cas:6.6.15
+    container_name: cas-server
+    ports:
+      - "8888:8443"
+    environment:
+      - CAS_SERVER_TOMCAT_HTTP_ENABLED=true
+      - CAS_SERVER_TOMCAT_HTTP_PORT=8443
+      - SERVER_SSL_ENABLED=false
+      - CAS_SERVER_NAME=http://localhost:8888
+      - CAS_SERVER_PREFIX=/cas
+      - CAS_AUTHN_ACCEPT_USERS=casuser::pass
 volumes:
   sae_db_data:

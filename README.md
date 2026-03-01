@@ -30,3 +30,7 @@ Frontend (Vue),http://localhost:8080
 Backend (API),http://localhost:8000
 
 Documentation API,http://localhost:8000/docs
+
+# CAS 
+
+http://localhost:8888/cas/login
