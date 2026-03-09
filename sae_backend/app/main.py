@@ -1,5 +1,6 @@
 from api.data.data_routes import router as data_router
 from core.config import settings
+from typing import List
 from core.database.database import get_db, test_db_tables
 from core.security import (
     ALGORITHM,
@@ -209,10 +210,10 @@ def delete_experience_route(
     return delete_experience_by_id(exp_id, db)
 
 
-# @app.get("/tickets", response_model=List[Ticket])
-# def read_tickets(db: Session = Depends(get_db)):
-# return get_all_tickets(db)
-#   return None
+@app.get("/tickets", response_model=List[Ticket])
+def read_tickets(db: Session = Depends(get_db)):
+    return get_all_tickets(db)
+    return None
 
 
 @app.get("/tickets/{ticket_id}", response_model=Ticket)
