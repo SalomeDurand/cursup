@@ -8,12 +8,12 @@ from core.database.database import get_db
 from api.data.data_routes import router as data_router
 from routers import auth, users, experiences, tickets
 
-app = FastAPI(
+router = FastAPI(
     title=settings.PROJECT_NAME,
     openapi_url=f"{settings.API_STR}/openapi.json"
 )
 
-app.add_middleware(
+router.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:8000", "http://localhost:8080"],
     allow_credentials=True,
@@ -21,21 +21,21 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth.router, tags=["Authentication"])
-app.include_router(users.router, prefix=settings.API_STR, tags=["Users"])
-app.include_router(data_router, prefix="/api", tags=["Data"])
-app.include_router(experiences.router, tags=["Experiences"])
-app.include_router(tickets.router, tags=["Tickets"])
+router.include_router(auth.router, tags=["Authentication"])
+router.include_router(users.router, prefix=settings.API_STR, tags=["Users"])
+router.include_router(data_router, prefix="/api", tags=["Data"])
+router.include_router(experiences.router, tags=["Experiences"])
+router.include_router(tickets.router, tags=["Tickets"])
 
-@app.get("/")
+@router.get("/")
 async def root():
     return {"message": "Welcome to FastAPI Project"}
 
-@app.get("/health")
+@router.get("/health")
 async def health_check():
     return {"status": "ok"}
 
-@app.get("/test-db")
+@router.get("/test-db")
 def test_db_connection(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
