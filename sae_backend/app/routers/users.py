@@ -5,11 +5,11 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from starlette import status
 
-from sae_backend.app.api.auth.auth import FAKE_USERS_DB
-from sae_backend.app.auth.jwt_bearer import get_current_user, get_current_user_with_roles
-from sae_backend.app.core.database.database import get_db
-from sae_backend.app.models.user import User
-from sae_backend.app.repository.user_repository import get_all_users
+from api.auth.auth import FAKE_USERS_DB
+from auth.jwt_bearer import get_current_user, get_current_user_with_roles
+from core.database.database import get_db
+from models.user import User
+from repository.user_repository import get_all_users
 
 fake_users_db = {
     "john@example.com": {

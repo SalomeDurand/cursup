@@ -1,11 +1,9 @@
-from pathlib import Path
-
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Path
 from sqlalchemy.orm import Session
 
-from sae_backend.app.core.database.database import get_db
-from sae_backend.app.models.professional_experience import ProfessionalExperience
-from sae_backend.app.repository.professional_experience_repository import get_experiences, add_experience, \
+from core.database.database import get_db
+from models.professional_experience import ProfessionalExperience
+from repository.professional_experience_repository import get_experiences, add_experience, \
     delete_experience_by_id
 
 router = APIRouter(prefix="/experiences", tags=["experiences"])

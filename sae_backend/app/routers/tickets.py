@@ -1,12 +1,11 @@
-from pathlib import Path
 from typing import List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Path
 from sqlalchemy.orm import Session
 
-from sae_backend.app.core.database.database import get_db
-from sae_backend.app.models.tickets import Ticket
-from sae_backend.app.repository.tickets_repository import get_all_tickets, get_ticket_by_id, add_ticket, \
+from core.database.database import get_db
+from models.tickets import Ticket
+from repository.tickets_repository import get_all_tickets, get_ticket_by_id, add_ticket, \
     delete_ticket_by_id
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])

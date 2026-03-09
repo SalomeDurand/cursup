@@ -3,8 +3,8 @@ from http.client import HTTPException
 from fastapi import Depends, APIRouter
 from starlette import status
 
-from sae_backend.app.auth.jwt_bearer import get_current_user
-from sae_backend.app.models.user import User
+from auth.jwt_bearer import get_current_user
+from models.user import User
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 def check_admin_role(current_user: User = Depends(get_current_user)):

@@ -6,13 +6,13 @@ from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from jose import JWTError, jwt
 from pydantic import ValidationError
 
-from sae_backend.app.auth.jwt_handler import decode_token, create_refresh_token
-from sae_backend.app.core.config import settings
-from sae_backend.app.core.security import ALGORITHM, SECRET_KEY, verify_password, create_access_token
-from sae_backend.app.models.token import Token
-from sae_backend.app.models.user import User
-from sae_backend.app.models.user_login import UserLogin
-from sae_backend.app.routers.users import get_user_by_number
+from auth.jwt_handler import decode_token, create_refresh_token
+from core.config import settings
+from core.security import ALGORITHM, SECRET_KEY, verify_password, create_access_token
+from models.token import Token
+from models.user import User
+from models.user_login import UserLogin
+from routers.users import get_user_by_number
 
 fake_users_db = {
     "student@example.com": {

@@ -338,7 +338,7 @@ CREATE TABLE Tickets (
                          status VARCHAR(50) DEFAULT 'En attente',
                          priorite VARCHAR(50) DEFAULT 'Normale',
                          assigne VARCHAR(255) DEFAULT 'Non assigné',
-                         description TEXT,
+                         description TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 --
