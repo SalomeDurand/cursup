@@ -66,7 +66,7 @@ defineExpose({
           </div>
         </div>
         <slot name="mainElement">
-          <div v-for="tab in tabs" :key="tab" v-show="activeIndex === tabIndexMap[tab]" class="p-4 border border-gray-border bg-white h-[550px] rounded-md mx-4 mb-4">
+          <div v-for="tab in tabs" :key="tab" v-show="activeIndex === tabIndexMap[tab]" class="p-4 border border-gray-border bg-white min-h-[450px] rounded-md mx-4 mb-4">
             <slot :name="'tab-' + tab"></slot>
           </div>
         </slot>

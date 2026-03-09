@@ -1,12 +1,55 @@
-from core.security import ALGORITHM, SECRET_KEY, create_access_token, verify_password
-from fastapi import Depends, FastAPI, HTTPException, status
+from api.data.data_routes import router as data_router
+from core.config import settings
+from core.database.database import get_db, test_db_tables
+from core.security import (
+    ALGORITHM,
+    SECRET_KEY,
+    create_access_token,
+    verify_password,
+)
+from fastapi import Depends, FastAPI, HTTPException, Path, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
+from models.professional_experience import ProfessionalExperience
+from models.tickets import Ticket
 from models.token import Token
 from models.user import User
 from models.user_login import UserLogin
+from repository.annotation_repository import get_all_annotation
+from repository.professional_experience_repository import (
+    add_experience,
+    delete_experience_by_id,
+    get_experiences,
+)
+from repository.tickets_repository import (
+    add_ticket,
+    delete_ticket_by_id,
+    get_ticket_by_id,
+)
+from repository.user_repository import get_all_users
+from routers import auth, users
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+from starlette.middleware.cors import CORSMiddleware
 
-app = FastAPI()
+app = FastAPI(
+    title=settings.PROJECT_NAME, openapi_url=f"{settings.API_STR}/openapi.json"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:8000", "http://localhost:8080"],  # frontend
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(data_router, prefix="/api")
+
+
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
 
 
 FAKE_USERS_DB = {
@@ -30,23 +73,26 @@ def get_user_by_number(user_number: str):
     return FAKE_USERS_DB.get(user_number)
 
 
+app.include_router(auth.router)
+app.include_router(users.router, prefix=settings.API_STR)
+
+
+@app.get("/")
+async def root():
+    return {"message": "Welcome to FastAPI JWT Auth Example"}
+
+
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
 def authenticate_user(user_number: str, password: str):
-    """Vérifie les identifiants utilisateur en utilisant
-    le user_number (str)."""
-    user = get_user_by_user_number(user_number)
+    user = get_user_by_number(user_number)
     if user and verify_password(password, user.password):
         return user
     return None
 
 
-# --- Dans main.py ---
-
-
 def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
-    """Décode et valide le token pour obtenir l'utilisateur actuel (via ID)."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Impossible de valider les identifiants",
@@ -72,19 +118,14 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
 
 
 def get_user_by_user_number(number: str):
-    """Recherche un utilisateur par son user_number."""
     for user in FAKE_USERS_DB.values():
         if user.user_number == number:
             return user
     return None
 
 
-# --- Dans main.py ---
-
-
 @app.post("/token", response_model=Token)
 async def login_for_access_token(form_data: UserLogin):
-    """Route pour échanger le user_number/mot de passe contre un JWT."""
     user = authenticate_user("p2301778", form_data.password)
 
     if not user:
@@ -97,11 +138,8 @@ async def login_for_access_token(form_data: UserLogin):
     return {"access_token": access_token, "token_type": "bearer"}
 
 
-# Route Protégée
 @app.get("/users/me")
 async def read_users_me(current_user: User = Depends(get_current_user)):
-    """Route protégée qui retourne l'utilisateur actuellement connecté."""
-    # Le user est directement injecté par la dépendance `get_current_user`
     return {
         "id": current_user.id,
         "email": current_user.email,
@@ -127,3 +165,72 @@ async def get_admin_status(user: User = Depends(check_admin_role)):
         "user_email": user.email,
         "message": "Accès administrateur accordé.",
     }
+
+
+@app.get("/test-db")
+def test_db_connection(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+        return {"status": "success", "message": "Connexion à MariaDB réussie !"}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+
+@app.get("/check-my-tables")
+def check_tables(db: Session = Depends(get_db)):
+    return test_db_tables(db)
+
+
+@app.get("/get_all_users")
+def read_users(db: Session = Depends(get_db)):
+    return get_all_users(db)
+
+
+@app.get("/get_all_annotation")
+def read_annotation(db: Session = Depends(get_db)):
+    return get_all_annotation(db)
+
+
+@app.get("/get_experiences")
+def read_experiences(db: Session = Depends(get_db)):
+    return get_experiences(db)
+
+
+@app.post("/add_experience")
+def post_experiences(data: ProfessionalExperience, db: Session = Depends(get_db)):
+    return add_experience(data, db)
+
+
+@app.delete("/experiences/{exp_id}")
+def delete_experience_route(
+    exp_id: int = Path(..., description="ID de l'expérience à supprimer"),
+    db: Session = Depends(get_db),
+):
+    return delete_experience_by_id(exp_id, db)
+
+
+# @app.get("/tickets", response_model=List[Ticket])
+# def read_tickets(db: Session = Depends(get_db)):
+# return get_all_tickets(db)
+#   return None
+
+
+@app.get("/tickets/{ticket_id}", response_model=Ticket)
+def read_ticket(
+    ticket_id: int = Path(..., description="ID du ticket"),
+    db: Session = Depends(get_db),
+):
+    return get_ticket_by_id(ticket_id, db)
+
+
+@app.post("/tickets", response_model=dict)
+def create_ticket(ticket: Ticket, db: Session = Depends(get_db)):
+    return add_ticket(ticket, db)
+
+
+@app.delete("/tickets/{ticket_id}", response_model=dict)
+def delete_ticket(
+    ticket_id: int = Path(..., description="ID du ticket à supprimer"),
+    db: Session = Depends(get_db),
+):
+    return delete_ticket_by_id(ticket_id, db)

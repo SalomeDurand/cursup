@@ -1,10 +1,9 @@
 import { mount } from '@vue/test-utils'
 import { describe, it, expect } from 'vitest'
 import QuickInfoCard from '@/components/QuickInfoCard.vue'
+import { markRaw } from 'vue'
 
-const DummyIcon = {
-  template: '<svg />',
-}
+const DummyIcon = markRaw({ template: '<svg />' })
 
 describe('QuickInfoCard.vue', () => {
   it('display main props', () => {

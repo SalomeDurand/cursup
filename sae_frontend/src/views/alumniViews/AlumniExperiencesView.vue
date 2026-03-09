@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useExperiences } from '@/stores/useExperiencesPro.ts'
+import { useToast } from 'vue-toastification'
+import type { Experience } from '@/stores/useExperiencesPro.ts'
 
-type Experience = {
-  poste: string
-  entreprise: string
-  dateDebut: string
-  description: string
-  skills: 'yes' | 'no'
-  skillsDetails: string
-  improvement: string
-}
+const { addExperience } = useExperiences()
+const toast = useToast()
 
 const experience = ref<Experience>({
   poste: '',
@@ -19,10 +15,27 @@ const experience = ref<Experience>({
   skills: 'yes',
   skillsDetails: '',
   improvement: '',
+  dateFin: ''
 })
 
-const submitForm = () => {
-  console.log('Expérience ajoutée :', experience.value)
+const submitForm = async () => {
+  await addExperience(experience.value)
+
+  toast.success(
+    `Expérience ajoutée : ${experience.value.poste} (${experience.value.entreprise}).
+Retrouvez-la dans votre Tableau de bord.`
+  )
+
+  experience.value = {
+    poste: '',
+    entreprise: '',
+    dateDebut: '',
+    description: '',
+    skills: 'yes',
+    skillsDetails: '',
+    improvement: '',
+    dateFin: ''
+  }
 }
 </script>
 
@@ -69,10 +82,9 @@ const submitForm = () => {
         </div>
       </div>
 
-      <div class="flex flex-col gap-1">
-        <label for="dateDebut" class="text-sm font-medium text-gray-secondary-text">
+      <div class="flex gap-4 w-full">
+        <label for="dateDebut" class="text-sm font-medium text-gray-secondary-text w-full">
           Date de début
-        </label>
         <input
           id="dateDebut"
           v-model="experience.dateDebut"
@@ -80,6 +92,17 @@ const submitForm = () => {
           class="w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           required
         />
+        </label>
+        <label for="dateFin" class="text-sm font-medium text-gray-secondary-text w-full">
+          Date de fin
+
+        <input
+          id="dateFin"
+          v-model="experience.dateFin"
+          type="date"
+          class="w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        </label>
       </div>
 
       <div class="flex flex-col gap-1">

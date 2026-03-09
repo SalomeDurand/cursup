@@ -35,6 +35,9 @@ __pycache__/
 *.pyo
 *.pyd
 
+# log
+/sae_backend/debug_log.txt
+
 # Environment.env
 .env.*
 !.env.example

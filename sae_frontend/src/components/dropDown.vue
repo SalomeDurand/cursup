@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import ChevronRight from '~icons/material-symbols/chevron-right'
 
 /**
@@ -23,8 +23,17 @@ const props = defineProps({
   placeholder: {
     type: String,
     default: 'Sélectionner'
+  },
+  modelValue: {
+    type: String,
+    default: null
   }
 })
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: string): void
+  (e: 'select', option: { label: string }): void
+}>()
 
 /**
  * Indique si le menu est ouvert.
@@ -34,7 +43,17 @@ const isOpen = ref(false)
 /**
  * Option actuellement sélectionnée.
  */
-const selectedOption = ref<{ label: string } | null>(null)
+const selectedOption = ref<{ label: string } | null>(
+  props.modelValue ? { label: props.modelValue } : null
+)
+
+watch(() => props.modelValue, (newVal) => {
+  if (newVal) {
+    selectedOption.value = { label: newVal }
+  } else {
+    selectedOption.value = null
+  }
+})
 
 /**
  * Ouvre ou ferme le menu déroulant.
@@ -50,7 +69,10 @@ const toggleDropdown = () => {
 const selectOption = (option: { label: string }) => {
   selectedOption.value = option
   isOpen.value = false
+  emit('update:modelValue', option.label)
+  emit('select', option)
 }
+
 
 /**
  * Exposition de l’API interne du composant

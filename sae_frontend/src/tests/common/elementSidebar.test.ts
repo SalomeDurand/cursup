@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import ElementSidebar from '@/components/common/ElementSidebar.vue'
 import { vi } from 'vitest'
 import { createRouter, createMemoryHistory } from 'vue-router'
+import { markRaw } from 'vue'
 
 const mockRouterPush = vi.fn()
 const router = createRouter({
@@ -10,7 +11,7 @@ const router = createRouter({
 })
 router.push = mockRouterPush
 
-const DummyIcon = { template: '<svg />' }
+const DummyIcon = markRaw({ template: '<svg />' })
 
 describe('ElementSidebar.vue', () => {
   let wrapper: ReturnType<typeof mount>

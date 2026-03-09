@@ -15,6 +15,7 @@ const activeTab = computed(() => {
   const path = route.path
   if (path.includes('/new') || path.includes('/edit')) return 'create'
   if (path.includes('/results')) return 'results'
+  if (path.includes('/statistics')) return 'statistics'
   return 'list'
 })
 
@@ -32,6 +33,10 @@ function editSurvey(survey: Survey) {
 
 function viewResults() {
   router.push(`/headteacher/surveys/results`)
+}
+
+function viewStatistics() {
+  router.push(`/headteacher/surveys/statistics`)
 }
 
 function deleteSurvey(id: number) {
@@ -63,24 +68,37 @@ const totalAnswersCount = computed(() => answers.value.length)
 
 <template>
   <div class="max-w-6xl mx-auto p-6">
-    <div class="flex gap-4 overflow-x-auto">
+    <div class="flex gap-4 overflow-x-auto mb-6">
       <QuickInfoCard class="w-full" title="Campagnes en cours" :data="ongoingSurveysCount" :icon="HourGlass" info="" color="yellow" />
-      <QuickInfoCard class="w-full" title="Réponses aux camapgnes" :data="totalAnswersCount" :icon="Edit" info="" color="yellow" />
+      <QuickInfoCard class="w-full" title="Réponses aux campagnes" :data="totalAnswersCount" :icon="Edit" info="" color="yellow" />
       <QuickInfoCard class="w-full" title="Campagnes terminées" :data="completedSurveysCount" :icon="taskCompleted" info="" color="green" />
     </div>
+
     <div class="flex space-x-4 mb-6 border-b">
       <button
         @click="backToList"
         :class="['px-4 py-2', activeTab === 'list' ? 'border-b-2 border-blue-primary font-semibold' : 'text-gray-600']"
-      >Liste</button>
+      >
+        Liste
+      </button>
       <button
         @click="createSurvey"
         :class="['px-4 py-2', activeTab === 'create' ? 'border-b-2 border-blue-primary font-semibold' : 'text-gray-600']"
-      >Créer</button>
+      >
+        Créer
+      </button>
       <button
         @click="viewResults"
         :class="['px-4 py-2', activeTab === 'results' ? 'border-b-2 border-blue-primary font-semibold' : 'text-gray-600']"
-      >Résultats</button>
+      >
+        Résultats
+      </button>
+      <button
+        @click="viewStatistics"
+        :class="['px-4 py-2', activeTab === 'statistics' ? 'border-b-2 border-blue-primary font-semibold' : 'text-gray-600']"
+      >
+        Statistiques
+      </button>
     </div>
 
     <RouterView
