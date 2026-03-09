@@ -22,7 +22,7 @@ def read_ticket(ticket_id: int, db: Session = Depends(get_db)):
 def create_ticket(ticket: Ticket, db: Session = Depends(get_db)):
     return add_ticket(ticket, db)
 
-@router.delete("/tickets/{ticket_id}", response_model=dict)
+@router.delete("/{ticket_id}", response_model=dict)
 def delete_ticket(
     ticket_id: int = Path(..., description="ID du ticket à supprimer"),
     db: Session = Depends(get_db),

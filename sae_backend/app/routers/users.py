@@ -5,28 +5,13 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from starlette import status
 
-from api.auth.auth import FAKE_USERS_DB
 from auth.jwt_bearer import get_current_user, get_current_user_with_roles
 from core.database.database import get_db
 from models.user import User
 from repository.user_repository import get_all_users
 
-fake_users_db = {
-    "john@example.com": {
-        "id": 1,
-        "email": "john@example.com",
-        "full_name": "John Doe",
-        "roles": ["user"],
-        "is_active": True,
-    },
-    "admin@example.com": {
-        "id": 2,
-        "email": "admin@example.com",
-        "full_name": "Admin User",
-        "roles": ["user", "admin"],
-        "is_active": True,
-    },
-}
+from core.constant import fake_users_db
+
 router = APIRouter(prefix="/users", tags=["users"])
 
 
@@ -72,4 +57,4 @@ def read_users(db: Session = Depends(get_db)):
 
 def get_user_by_number(user_number: str):
     """Simule la récupération d'un utilisateur depuis la base de données."""
-    return FAKE_USERS_DB.get(user_number)
+    return fake_users_db.get(user_number)

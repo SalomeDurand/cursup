@@ -15,7 +15,7 @@ def check_admin_role(current_user: User = Depends(get_current_user)):
         )
     return current_user
 
-@router.get("/admin/status")
+@router.get("/status")
 async def get_admin_status(user: User = Depends(check_admin_role)):
     return {
         "status": "OK",

@@ -6,26 +6,12 @@ from models.token import Token
 from models.user import User
 from models.user_login import UserLogin
 
+from core.constant import fake_users_db
+
 app = FastAPI()
 
-FAKE_USERS_DB = {
-    "jean.dupont@test.com": User(
-        id=1,
-        user_number="p2301778",
-        last_name="Dupont",
-        first_name="Jean",
-        email="jean.dupont@test.com",
-        password=(
-            "$2b$12$6uQkI6Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X"
-            "5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2Y2X5Y2"
-        ),  # Hachage de "pass123"
-        roles=["user", "admin"],
-    )
-}
-
-
 def get_user_by_email(email: str):
-    return FAKE_USERS_DB.get(email)
+    return fake_users_db.get(email)
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
