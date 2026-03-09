@@ -1,8 +1,9 @@
 import os
+
+from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
-from dotenv import load_dotenv
 
 load_dotenv()
 
