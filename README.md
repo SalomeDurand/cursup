@@ -33,4 +33,4 @@ Documentation API,http://localhost:8000/docs
 
 # CAS 
 
-http://localhost:8888/cas/login
+    http://localhost:8888/cas/login

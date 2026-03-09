@@ -32,6 +32,10 @@ export default defineConfig({
         target: 'https://api.nexusportal.tech/external',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api-nexus/, '')
+      },
+      '/api': {
+        target: 'http://backend:8000', // backend correspond au docker
+        changeOrigin: true,
       }
     }
   }

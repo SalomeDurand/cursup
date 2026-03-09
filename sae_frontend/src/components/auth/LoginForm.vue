@@ -33,12 +33,12 @@ const toggleConfirmPasswordVisibility = () => {
 }
 
 const handleLogin = async () => {
-    const formData = new FormData()
+    /*const formData = new FormData()
     formData.append("username", email.value)
     formData.append("password", password.value)
+    window.location.href = "http://localhost:8000/api/v1/auth/cas-login";
 
     const response = await axios.post('http://localhost:8000/api/auth/login', formData)
-
     userStore.login(response.data.access_token)
 
     if (userStore.role == "admin") {
@@ -57,7 +57,8 @@ const handleLogin = async () => {
       router.push('/headteacher/dashboard')
     } else {
       router.push('/404')
-    }
+    }*/
+  window.location.href = "http://localhost:8080/api/auth/login-cas";
 }
 
 const handleChangePassword = async () => {
