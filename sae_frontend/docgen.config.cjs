@@ -1,11 +1,11 @@
 module.exports = {
   componentsRoot: 'src',
-  
+
   components: '**/*.vue',
-  
+
   outDir: 'docs/components',
-  
-  getDestFile: (file, config) => {
+
+  getDestFile: (file) => {
    return file.replace(/\.vue$/, '.md')
   }
 }
