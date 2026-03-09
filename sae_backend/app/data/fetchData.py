@@ -50,4 +50,3 @@ def parse_excel_to_objects(file_path: str, header_row: int = 0) -> List[Dict[str
 
     records = df.to_dict(orient="records")
     return records
-

@@ -10,6 +10,7 @@ router = APIRouter(prefix="/data", tags=["Data"])
 
 DATA_DIR = "/app/app/data/data"
 
+
 @router.get("/", response_model=List[Dict[str, Any]])
 async def get_data(
     file_path: Optional[str] = Query(
@@ -38,8 +39,9 @@ async def get_data(
     except Exception as e:
         print(f"[ERROR] {traceback.format_exc()}")
         raise HTTPException(
-        status_code=500, detail=f"Erreur lors du parsing du fichier: {str(e)}"
-    )
+            status_code=500, detail=f"Erreur lors du parsing du fichier: {str(e)}"
+        )
+
 
 @router.post("/upload", response_model=List[Dict[str, Any]])
 async def upload_and_parse_excel(
