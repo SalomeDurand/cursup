@@ -1,14 +1,18 @@
 from datetime import timedelta
 from typing import Any
 
-from auth.jwt_handler import create_access_token, create_refresh_token, decode_token
-from auth.utils import verify_password
-from core.config import settings
 from fastapi import APIRouter, Body, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordRequestForm
-from jose import JWTError
-from models.token import Token
+from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
+from jose import JWTError, jwt
 from pydantic import ValidationError
+
+from sae_backend.app.auth.jwt_handler import decode_token, create_refresh_token
+from sae_backend.app.core.config import settings
+from sae_backend.app.core.security import ALGORITHM, SECRET_KEY, verify_password, create_access_token
+from sae_backend.app.models.token import Token
+from sae_backend.app.models.user import User
+from sae_backend.app.models.user_login import UserLogin
+from sae_backend.app.routers.users import get_user_by_number
 
 fake_users_db = {
     "student@example.com": {
@@ -148,7 +152,50 @@ async def refresh_token(refresh_token: str = Body(...)) -> Any:
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
-@router.get("/data-student")
-def get_data():
-    return {"data": "Donnée étudiant, accessible par étudiant et admin"}
+
+def authenticate_user(user_number: str, password: str):
+    user = get_user_by_number(user_number)
+    if user and verify_password(password, user.password):
+        return user
+    return None
+
+
+def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Impossible de valider les identifiants",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id_str: str = payload.get("sub")
+        if user_id_str is None:
+            raise credentials_exception
+
+        user_id = int(user_id_str)
+
+    except JWTError:
+        raise credentials_exception
+    except ValueError:
+        raise credentials_exception
+
+    user = get_user_by_number(user_id)
+    if user is None:
+        raise credentials_exception
+    return user
+
+@router.post("/token", response_model=Token)
+async def login_for_access_token(form_data: UserLogin):
+    user = authenticate_user("p2301778", form_data.password)
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Identifiants incorrects",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token = create_access_token(data={"sub": user.email, "roles": user.roles})
+    return {"access_token": access_token, "token_type": "bearer"}
+
