@@ -1,12 +1,15 @@
+import os
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
+from dotenv import load_dotenv
+load_dotenv()
 
-DB_USER = "user_sae"
-DB_PASSWORD = "user_password"
-DB_NAME = "sae"
-DB_HOST = "db"
-DB_PORT = 3306
+DB_USER = os.getenv("MARIADB_USER")
+DB_PASSWORD = os.getenv("MARIADB_PASSWORD")
+DB_NAME = os.getenv("MARIADB_DATABASE")
+DB_HOST = os.getenv("DB_HOST")
+DB_PORT = int(os.getenv("DB_PORT"))
 
 SQLALCHEMY_DATABASE_URL = URL.create(
     drivername="mysql+pymysql",
