@@ -57,11 +57,6 @@ sonarqube:
     GIT_DEPTH: 0 
   script:
     - sonar-scanner
-      -Dsonar.projectKey=sae_backend
-      -Dsonar.projectName="SAE Backend"
-      -Dsonar.sources=sae_backend/app
-      -Dsonar.python.version=3.11
-      -Dsonar.python.coverage.reportPaths=coverage.xml
       -Dsonar.host.url=$SONAR_HOST_URL
       -Dsonar.token=$SONAR_TOKEN
   needs:
