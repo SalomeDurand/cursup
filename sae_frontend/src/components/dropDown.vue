@@ -76,7 +76,6 @@ defineExpose({
 </script>
 
 <template>
-  # Test de vitepress marckdown
   <div class="relative inline-block text-right">
     <button
       @click="toggleDropdown"
