@@ -47,6 +47,15 @@ DB_PORT=3306
 docker compose up --build
 ```
 
+### 4. Générer la documentation front
+
+```shell
+cd sae_frontend
+npm install -D vitepress
+npm run docs:generate
+npm run docs:dev
+```
+
 ## Accès aux services
 
 Frontend (Vue),http://localhost:8080
@@ -54,3 +63,5 @@ Frontend (Vue),http://localhost:8080
 Backend (API),http://localhost:8000
 
 Documentation API,http://localhost:8000/docs
+
+Documentation Front, http://localhost:5173/

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, defineExpose } from "vue";
+import { ref, watch, onMounted } from "vue";
 import Chart, { type ChartData, type ChartOptions, type ChartType } from 'chart.js/auto';
 
 interface Props {
