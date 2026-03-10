@@ -1,22 +1,7 @@
 <script setup lang="ts">
-/**
- * En-tête principal de l'application.
- *
- * Affiche le titre de la page, une description optionnelle,
- * une barre de recherche et les informations utilisateur.
- *
- * @displayName AppHeader
- * @example
- * <AppHeader :hasSearch="true">
- *   <template #title>Tableau de bord</template>
- *   <template #description>Bienvenue sur votre espace</template>
- *   <template #user_name>Jean Dupont</template>
- * </AppHeader>
- */
-
 const props = defineProps({
   /**
-   * Affiche ou masque la barre de recherche
+   * Shows or hides the search bar
    */
   hasSearch: {
     type: Boolean,
@@ -29,12 +14,12 @@ const props = defineProps({
   <header class="w-full flex items-center justify-between p-4 bg-white border-b sticky top-0 left-0 z-10">
     <div class="flex flex-col items-start gap-2">
       <h2 v-if="$slots.title" class="font-bold text-[22px] my-1 tracking-tight">
-        <!-- @slot Titre principal de la page -->
+        <!-- @slot Main title of the page -->
         <slot name="title" />
       </h2>
 
       <p v-if="$slots.description">
-        <!-- @slot Description ou sous-titre de la page -->
+        <!-- @slot Page description or subtitle -->
         <slot name="description" />
       </p>
     </div>
@@ -47,8 +32,10 @@ const props = defineProps({
     </div>
 
     <div class="flex items-center gap-3">
-      <!-- @slot Nom de l'utilisateur connecté -->
-      <h2 class="text-md font-medium"><slot name="user_name">Utilisateur</slot></h2>
+      <h2 class="text-md font-medium">
+        <!-- @slot Logged-in user name -->
+        <slot name="user_name">Utilisateur</slot>
+      </h2>
       <img class="h-11 w-11 object-contain" src="https://images.squarespace-cdn.com/content/v1/54a5505fe4b0d132f64e0e9b/1541518210666-CFZH7CU134I9ALHU7T7P/Influenz-000000-Noir_animal.png" alt="Avatar"/>
     </div>
   </header>

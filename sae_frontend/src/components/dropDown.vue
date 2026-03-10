@@ -2,32 +2,19 @@
 import { ref, watch } from 'vue'
 import ChevronRight from '~icons/material-symbols/chevron-right'
 
-/**
- * Composant de sélection déroulante (dropdown).
- *
- * Permet à l’utilisateur de sélectionner une option parmi une liste.
- * Utilisé notamment pour le choix d’un groupe, d’un semestre ou d’un statut.
- */
-
-/**
- * Propriétés du composant.
- * #marckdown test
- * @prop options Liste des options affichées dans le menu déroulant
- * @prop placeholder Texte affiché lorsqu’aucune option n’est sélectionnée
- */
 const props = defineProps({
   options: {
     type: Array as () => { label: string }[],
-    default: () => []
+    default: () => [],
   },
   placeholder: {
     type: String,
-    default: 'Sélectionner'
+    default: 'Sélectionner',
   },
   modelValue: {
     type: String,
-    default: null
-  }
+    default: null,
+  },
 })
 
 const emit = defineEmits<{
@@ -36,35 +23,38 @@ const emit = defineEmits<{
 }>()
 
 /**
- * Indique si le menu est ouvert.
+ * Indicates whether the menu is open.
  */
 const isOpen = ref(false)
 
 /**
- * Option actuellement sélectionnée.
+ * Currently selected option.
  */
 const selectedOption = ref<{ label: string } | null>(
-  props.modelValue ? { label: props.modelValue } : null
+  props.modelValue ? { label: props.modelValue } : null,
 )
 
-watch(() => props.modelValue, (newVal) => {
-  if (newVal) {
-    selectedOption.value = { label: newVal }
-  } else {
-    selectedOption.value = null
-  }
-})
+watch(
+  () => props.modelValue,
+  (newVal) => {
+    if (newVal) {
+      selectedOption.value = { label: newVal }
+    } else {
+      selectedOption.value = null
+    }
+  },
+)
 
 /**
- * Ouvre ou ferme le menu déroulant.
+ * Opens or closes the drop-down menu.
  */
 const toggleDropdown = () => {
   isOpen.value = !isOpen.value
 }
 
 /**
- * Sélectionne une option et ferme le menu.
- * @param option Option choisie par l’utilisateur
+ * Selects an option and closes the menu.
+ * @param option Option selected by the user
  */
 const selectOption = (option: { label: string }) => {
   selectedOption.value = option
@@ -73,10 +63,9 @@ const selectOption = (option: { label: string }) => {
   emit('select', option)
 }
 
-
 /**
- * Exposition de l’API interne du composant
- * afin de permettre un contrôle depuis le parent.
+ * Exposure of the component's internal API
+ * to enable control from the parent.
  */
 defineExpose({
   isOpen,
@@ -97,10 +86,7 @@ defineExpose({
       <ChevronRight class="ml-2 text-gray-primary-text" :class="{ 'rotate-90': isOpen }" />
     </button>
 
-    <div
-      v-if="isOpen"
-      class="absolute right-0 z-10 mt-2 w-full rounded-md bg-white shadow-lg"
-    >
+    <div v-if="isOpen" class="absolute right-0 z-10 mt-2 w-full rounded-md bg-white shadow-lg">
       <div class="py-1">
         <button
           v-for="(option, index) in props.options"

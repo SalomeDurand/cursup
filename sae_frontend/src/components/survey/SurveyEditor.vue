@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { type Survey, type Question, useSurveyStore } from '@/stores/surveyStore'
 import { useRoute } from 'vue-router'
-import { validateSurveyCreation } from './surveyValidator'
+import { validateSurveyCreation } from '../../surveyValidator.ts'
 
 const route = useRoute()
 const store = useSurveyStore()

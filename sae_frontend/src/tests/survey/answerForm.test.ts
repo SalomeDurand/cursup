@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 import { nextTick } from 'vue'
 import AnswerForm from '@/components/survey/AnswerForm.vue'
 import QuestionRenderer from '@/components/survey/QuestionRenderer.vue'
-import * as surveyValidator from '@/components/survey/surveyValidator'
+import * as surveyValidator from '@/surveyValidator.ts'
 import {
   type Answer,
   type Survey,

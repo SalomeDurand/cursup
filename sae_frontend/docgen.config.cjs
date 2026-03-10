@@ -1,11 +1,9 @@
 module.exports = {
-  componentsRoot: 'src',
-
+  componentsRoot: 'src/components',
   components: '**/*.vue',
-
   outDir: 'docs/components',
-
+  ignore: ['**/surveyValidator.ts', '**/survey/surveyValidator*'],
   getDestFile: (file) => {
-   return file.replace(/\.vue$/, '.md')
+    return file.replace(/\.vue$/, '.md')
   }
 }
