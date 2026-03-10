@@ -6,22 +6,30 @@ from sqlalchemy.orm import Session
 from core.database.database import get_db
 from models.tickets import Ticket
 
-from repository.tickets_repository import get_all_tickets, get_ticket_by_id, add_ticket, \
-    delete_ticket_by_id
+from repository.tickets_repository import (
+    get_all_tickets,
+    get_ticket_by_id,
+    add_ticket,
+    delete_ticket_by_id,
+)
 
 router = APIRouter(prefix="/tickets")
+
 
 @router.get("/", response_model=List[Ticket])
 def read_tickets(db: Session = Depends(get_db)):
     return get_all_tickets(db)
 
+
 @router.get("/{ticket_id}", response_model=Ticket)
 def read_ticket(ticket_id: int, db: Session = Depends(get_db)):
     return get_ticket_by_id(ticket_id, db)
 
+
 @router.post("/", response_model=dict)
 def create_ticket(ticket: Ticket, db: Session = Depends(get_db)):
     return add_ticket(ticket, db)
+
 
 @router.delete("/{ticket_id}", response_model=dict)
 def delete_ticket(

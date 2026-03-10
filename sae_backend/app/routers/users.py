@@ -23,8 +23,7 @@ async def read_users_me(current_user_email: str = Depends(get_current_user)):
     user = fake_users_db.get(current_user_email)
     if not user:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Utilisateur non trouvé"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur non trouvé"
         )
     return {
         "id": user.get("id"),
@@ -37,7 +36,7 @@ async def read_users_me(current_user_email: str = Depends(get_current_user)):
 
 @router.get("/", response_model=List[dict])
 async def read_all_users(
-        current_user: str = Depends(get_current_user_with_roles(required_roles=["admin"])),
+    current_user: str = Depends(get_current_user_with_roles(required_roles=["admin"])),
 ):
     """
     Get all users - seulement pour les admins
@@ -56,9 +55,11 @@ async def read_users(
     users = list(fake_users_db.values())
     return users
 
+
 @router.get("/get_all_users")
 def read_users(db: Session = Depends(get_db)):
     return get_all_users(db)
+
 
 def get_user_by_number(user_number: str):
     """Simule la récupération d'un utilisateur depuis la base de données."""

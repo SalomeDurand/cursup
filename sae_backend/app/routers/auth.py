@@ -17,6 +17,7 @@ ALGORITHM = settings.ALGORITHM
 router = APIRouter(prefix=f"{settings.API_STR}/auth")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/auth/login")
 
+
 def authenticate_user(user_number: str, password: str) -> User:
     print(f"Tentative de connexion pour : {user_number}")
     user = get_user_by_number(user_number)
@@ -31,7 +32,9 @@ def authenticate_user(user_number: str, password: str) -> User:
         hashed_pw = user["hashed_password"]
     except KeyError:
         # Au cas où la clé s'appelle différemment dans ta DB (ex: 'password')
-        print("Erreur : La clé 'hashed_password' n'existe pas dans le dictionnaire user")
+        print(
+            "Erreur : La clé 'hashed_password' n'existe pas dans le dictionnaire user"
+        )
         return None
 
     if not verify_password(password, hashed_pw):
@@ -64,7 +67,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
 
 @router.post("/login")
 async def login_for_access_token(
-        form_data: OAuth2PasswordRequestForm = Depends()
+    form_data: OAuth2PasswordRequestForm = Depends(),
 ) -> Any:
     """Route de connexion standard (OAuth2)."""
     user = authenticate_user(form_data.username, form_data.password)
@@ -81,7 +84,7 @@ async def login_for_access_token(
         "access_token": create_access_token(
             subject=user["email"],
             roles=user.get("roles", []),
-            expires_delta=access_token_expires
+            expires_delta=access_token_expires,
         ),
         "refresh_token": create_refresh_token(subject=user["email"]),
         "token_type": "bearer",
@@ -94,18 +97,26 @@ async def refresh_access_token(refresh_token: str = Body(..., embed=True)) -> An
     try:
         payload = decode_token(refresh_token)
         if payload.get("token_type") != "refresh":
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token type")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token type"
+            )
 
         email = payload.get("sub")
         if not email:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token payload")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token payload"
+            )
 
         user = get_user_by_number(email)
         if not user or not user.get("is_active", True):
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User unavailable")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="User unavailable"
+            )
 
         return {
-            "access_token": create_access_token(subject=user["email"], roles=user.get("roles", [])),
+            "access_token": create_access_token(
+                subject=user["email"], roles=user.get("roles", [])
+            ),
             "refresh_token": create_refresh_token(subject=user["email"]),
             "token_type": "bearer",
         }

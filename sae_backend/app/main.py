@@ -9,8 +9,7 @@ from api.data.data_routes import router as data_router
 from routers import auth, users, experiences, tickets
 
 router = FastAPI(
-    title=settings.PROJECT_NAME,
-    openapi_url=f"{settings.API_STR}/openapi.json"
+    title=settings.PROJECT_NAME, openapi_url=f"{settings.API_STR}/openapi.json"
 )
 
 router.add_middleware(
@@ -31,13 +30,16 @@ router.include_router(data_router, prefix="/api", tags=["Data"])
 router.include_router(experiences.router, tags=["Experiences"])
 router.include_router(tickets.router, tags=["Tickets"])
 
+
 @router.get("/")
 async def root():
     return {"message": "Welcome to FastAPI Project"}
 
+
 @router.get("/health")
 async def health_check():
     return {"status": "ok"}
+
 
 @router.get("/test-db")
 def test_db_connection(db: Session = Depends(get_db)):
