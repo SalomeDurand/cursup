@@ -62,7 +62,7 @@ sonarqube:
       -Dsonar.python.version=3.11
       -Dsonar.python.coverage.reportPaths=coverage.xml
       -Dsonar.host.url=$SONAR_HOST_URL
-      -Dsonar.login=$SONAR_TOKEN
+      -Dsonar.token=$SONAR_TOKEN
   needs:
     - backend_test 
   rules:
