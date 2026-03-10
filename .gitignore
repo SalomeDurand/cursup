@@ -50,3 +50,7 @@ venv/
 env/
 ENV/
 .venv
+
+# Docs front
+sae_frontend/docs/.vitepress/cache/
+sae_frontend/docs/src/
