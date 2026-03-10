@@ -6,52 +6,52 @@ const myData = [
   {
     name: 'John Doe',
     email: 'john.doe@univ.fr',
-    roles:  ['teacher', 'admin'],
+    roles: ['teacher', 'admin'],
     status: 'Actif',
     lastAccess: '22/09/2025'
   },
   {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
-    roles:  ['student', 'admin'],
-    status: 'Inactif',
-    lastAccess: '22/09/2025'
+    name: 'Alice Martin',
+    email: 'alice.martin@univ.fr',
+    roles: ['student'],
+    status: 'Actif',
+    lastAccess: '15/02/2026'
   },
   {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
-    roles:  ['teacher', 'admin'],
-    status: 'Inactif',
-    lastAccess: '22/09/2025'
-  },
-  {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
+    name: 'Robert Durand',
+    email: 'r.durand@univ.fr',
     roles: ['teacher'],
     status: 'Inactif',
-    lastAccess: '22/09/2025'
+    lastAccess: '10/01/2025'
   },
   {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
+    name: 'Sophie Lefebvre',
+    email: 's.lefebvre@univ.fr',
+    roles: ['admin'],
+    status: 'Actif',
+    lastAccess: '26/02/2026'
+  },
+  {
+    name: 'Marc Morel',
+    email: 'marc.morel@univ.fr',
+    roles: ['student', 'admin'],
+    status: 'Actif',
+    lastAccess: '05/12/2025'
+  },
+  {
+    name: 'Léa Bernard',
+    email: 'lea.bernard@univ.fr',
     roles: ['teacher', 'admin'],
-    status: 'Inactif',
-    lastAccess: '22/09/2025'
+    status: 'Actif',
+    lastAccess: '20/02/2026'
   },
   {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
-    roles:  ['teacher', 'admin'],
+    name: 'Thomas Petit',
+    email: 't.petit@univ.fr',
+    roles: ['student'],
     status: 'Inactif',
-    lastAccess: '22/09/2025'
-  },
-  {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
-    roles:  ['teacher', 'admin'],
-    status: 'Inactif',
-    lastAccess: '22/09/2025'
-  },
+    lastAccess: '30/11/2024'
+  }
 ];
 
 const chosenRole = ref("");
