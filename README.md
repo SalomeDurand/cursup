@@ -17,7 +17,31 @@ cd sae_anne_3
 ```
 Attention, une connexion a la forge lyon 1 est requise.
 
-### 3. Lancer le docker
+### 3. Création des .env
+
+Créez un fichier .env à la racine du projet (au même niveau que votre fichier docker-compose.yml). Il définit les identifiants que MariaDB utilisera lors de son initialisation.
+
+```dotenv
+# Configuration de l'instance MariaDB
+MARIADB_ROOT_PASSWORD=root_password
+MARIADB_DATABASE=sae
+MARIADB_USER=user_sae
+MARIADB_PASSWORD=user_password
+```
+
+Créez un second fichier .env dans le dossier sae_backend/app/core/database/. Ce fichier permet à SQLAlchemy de savoir où chercher la base de données à l'intérieur du réseau Docker.
+
+```dotenv
+# Identifiants de connexion (doivent matcher le .env racine)
+MARIADB_USER=user_sae
+MARIADB_PASSWORD=user_password
+MARIADB_DATABASE=sae
+
+# Configuration réseau Docker
+DB_HOST=db
+DB_PORT=3306
+```
+### 4. Lancer le docker
 
 ```shell
 docker compose up --build
