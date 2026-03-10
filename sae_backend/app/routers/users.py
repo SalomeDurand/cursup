@@ -12,32 +12,37 @@ from repository.user_repository import get_all_users
 
 from core.constant import fake_users_db
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter(prefix="/users")
 
 
-@router.get("/users/me")
-async def read_users_me(current_user: User = Depends(get_current_user)):
+@router.get("/me")  # J'ai simplifié le chemin pour éviter les doublons
+async def read_users_me(current_user_email: str = Depends(get_current_user)):
+    """
+    Récupère l'utilisateur courant à partir de l'email contenu dans le token.
+    """
+    user = fake_users_db.get(current_user_email)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Utilisateur non trouvé"
+        )
     return {
-        "id": current_user.id,
-        "email": current_user.email,
-        "first_name": current_user.first_name,
-        "roles": current_user.roles,
+        "id": user.get("id"),
+        "email": user.get("email"),
+        "full_name": user.get("full_name"),
+        "roles": user.get("roles"),
         "message": "Ceci est une route protégée par JWT!",
     }
 
 
-
-@router.get("/me", response_model=User)
-async def read_users_me(current_user: str = Depends(get_current_user)):
+@router.get("/", response_model=List[dict])
+async def read_all_users(
+        current_user: str = Depends(get_current_user_with_roles(required_roles=["admin"])),
+):
     """
-    Get current user
+    Get all users - seulement pour les admins
     """
-    user = fake_users_db.get(current_user)
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
-    return user
+    return list(fake_users_db.values())
 
 
 @router.get("/", response_model=List[User])

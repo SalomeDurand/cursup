@@ -5,10 +5,11 @@ from sqlalchemy.orm import Session
 
 from core.database.database import get_db
 from models.tickets import Ticket
+
 from repository.tickets_repository import get_all_tickets, get_ticket_by_id, add_ticket, \
     delete_ticket_by_id
 
-router = APIRouter(prefix="/tickets", tags=["tickets"])
+router = APIRouter(prefix="/tickets")
 
 @router.get("/", response_model=List[Ticket])
 def read_tickets(db: Session = Depends(get_db)):

@@ -6,7 +6,7 @@ from starlette import status
 from auth.jwt_bearer import get_current_user
 from models.user import User
 
-router = APIRouter(prefix="/admin", tags=["admin"])
+router = APIRouter(prefix="/admin")
 def check_admin_role(current_user: User = Depends(get_current_user)):
     if "admin" not in current_user.roles:
         raise HTTPException(
