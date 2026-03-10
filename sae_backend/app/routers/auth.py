@@ -1,14 +1,14 @@
 from datetime import timedelta
 from typing import Any
-from fastapi import APIRouter, Depends, HTTPException, status, Body
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from jose import jwt, JWTError
-from pydantic import ValidationError
 
 from auth.jwt_handler import create_access_token, create_refresh_token, decode_token
 from auth.utils import verify_password
 from core.config import settings
+from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from jose import JWTError, jwt
 from models.user import User
+from pydantic import ValidationError
 from routers.users import get_user_by_number
 
 SECRET_KEY = settings.SECRET_KEY

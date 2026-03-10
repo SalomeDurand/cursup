@@ -1,12 +1,11 @@
-from fastapi import FastAPI, Depends
-from starlette.middleware.cors import CORSMiddleware
-from sqlalchemy import text
-from sqlalchemy.orm import Session
-
+from api.data.data_routes import router as data_router
 from core.config import settings
 from core.database.database import get_db
-from api.data.data_routes import router as data_router
-from routers import auth, users, experiences, tickets
+from fastapi import Depends, FastAPI
+from routers import auth, experiences, tickets, users
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+from starlette.middleware.cors import CORSMiddleware
 
 router = FastAPI(
     title=settings.PROJECT_NAME, openapi_url=f"{settings.API_STR}/openapi.json"

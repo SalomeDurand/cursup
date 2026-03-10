@@ -1,3 +1,4 @@
+from core.constant import fake_users_db
 from core.security import ALGORITHM, SECRET_KEY, create_access_token, verify_password
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -5,8 +6,6 @@ from jose import JWTError, jwt
 from models.token import Token
 from models.user import User
 from models.user_login import UserLogin
-
-from core.constant import fake_users_db
 
 app = FastAPI()
 

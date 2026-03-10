@@ -1,16 +1,14 @@
 from http.client import HTTPException
 from typing import List
 
-from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
-from starlette import status
-
 from auth.jwt_bearer import get_current_user, get_current_user_with_roles
+from core.constant import fake_users_db
 from core.database.database import get_db
+from fastapi import APIRouter, Depends
 from models.user import User
 from repository.user_repository import get_all_users
-
-from core.constant import fake_users_db
+from sqlalchemy.orm import Session
+from starlette import status
 
 router = APIRouter(prefix="/users")
 

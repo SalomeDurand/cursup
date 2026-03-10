@@ -1,10 +1,9 @@
 from http.client import HTTPException
 
-from fastapi import Depends, APIRouter
-from starlette import status
-
 from auth.jwt_bearer import get_current_user
+from fastapi import APIRouter, Depends
 from models.user import User
+from starlette import status
 
 router = APIRouter(prefix="/admin")
 

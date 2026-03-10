@@ -1,17 +1,15 @@
 from typing import List
 
-from fastapi import APIRouter, Depends, Path
-from sqlalchemy.orm import Session
-
 from core.database.database import get_db
+from fastapi import APIRouter, Depends, Path
 from models.tickets import Ticket
-
 from repository.tickets_repository import (
-    get_all_tickets,
-    get_ticket_by_id,
     add_ticket,
     delete_ticket_by_id,
+    get_all_tickets,
+    get_ticket_by_id,
 )
+from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/tickets")
 
