@@ -50,6 +50,7 @@ backend_test:
 
 sonarqube:
   stage: quality
+  timeout: 10 minutes
   image: sonarsource/sonar-scanner-cli:latest
   variables:
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
