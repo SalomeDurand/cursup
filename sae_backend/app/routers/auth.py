@@ -1,8 +1,7 @@
 from datetime import timedelta
-from typing import Annotated, Any
+from typing import Any
 
 from auth.jwt_handler import create_access_token, create_refresh_token, decode_token
-from auth.role_checker import RoleChecker
 from auth.utils import verify_password
 from core.config import settings
 from fastapi import APIRouter, Body, Depends, HTTPException, status
@@ -151,7 +150,5 @@ async def refresh_token(refresh_token: str = Body(...)) -> Any:
 
 
 @router.get("/data-student")
-def get_data(
-    _: Annotated[bool, Depends(RoleChecker(allowed_roles=["admin", "student"]))],
-):
+def get_data():
     return {"data": "Donnée étudiant, accessible par étudiant et admin"}

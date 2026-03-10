@@ -4,7 +4,7 @@ from typing import Any, Dict, List
 
 import pandas as pd
 
-DEFAULT_FILE_PATH = os.path.join("data", "testExel2.xls")
+DEFAULT_FILE_PATH = os.path.join(os.path.dirname(__file__), "data", "testExel2.xls")
 
 allowed_fields_student = [
     "n° etudiant",
@@ -80,8 +80,3 @@ def parse_excel_to_objects(file_path: str, mode: str, header_row: int = 0) -> Li
 
     records = df.to_dict(orient="records")
     return records
-
-
-if __name__ == "__main__":
-    data = parse_excel_to_objects(DEFAULT_FILE_PATH)
-    print(data)
