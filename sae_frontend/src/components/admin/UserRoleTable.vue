@@ -43,25 +43,20 @@ const getRoleLabel = (role: string): string => {
 const STORAGE_KEY = 'admin_users_storage';
 const localData = ref<User[]>([]);
 
-const initializeData = (data: User[]) => {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    localData.value = JSON.parse(saved);
-  } else {
-    localData.value = data.map(item => ({ ...item }));
-  }
-};
-
 watch(localData, (newVal) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(newVal));
 }, { deep: true });
 
 watch(() => props.data, (newData) => {
-  if (localData.value.length === 0) {
-    initializeData(newData);
-  }
-}, {immediate: true});
+  const saved = localStorage.getItem(STORAGE_KEY);
+  const currentLocal = saved ? JSON.parse(saved) : [];
+  const updatedData = newData.map(parentUser => {
+    const localVersion = currentLocal.find((u: User) => u.email === parentUser.email);
+    return localVersion ? { ...parentUser, ...localVersion } : { ...parentUser };
+  });
 
+  localData.value = updatedData;
+}, { immediate: true, deep: true });
 
 const showRoleModal = ref(false);
 const showAccessModal = ref(false);
