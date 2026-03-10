@@ -1,7 +1,7 @@
 from fastapi import HTTPException
+from models.tickets import Ticket
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-from models.tickets import Ticket
 
 
 def get_all_tickets(db: Session):
