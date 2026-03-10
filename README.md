@@ -23,6 +23,15 @@ Attention, une connexion a la forge lyon 1 est requise.
 docker compose up --build
 ```
 
+### 4. Générer la documentation front
+
+```shell
+cd sae_frontend
+npm install -D vitepress
+npm run docs:generate
+npm run docs:dev
+```
+
 ## Accès aux services
 
 Frontend (Vue),http://localhost:8080
@@ -30,3 +39,5 @@ Frontend (Vue),http://localhost:8080
 Backend (API),http://localhost:8000
 
 Documentation API,http://localhost:8000/docs
+
+Documentation Front, http://localhost:5173/
