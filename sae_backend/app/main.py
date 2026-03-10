@@ -20,13 +20,13 @@ from repository.annotation_repository import get_all_annotation
 from repository.professional_experience_repository import (
     add_experience,
     delete_experience_by_id,
-    get_experiences
+    get_experiences,
 )
 from repository.tickets_repository import (
     add_ticket,
     delete_ticket_by_id,
     get_ticket_by_id,
-    get_all_tickets
+    get_all_tickets,
 )
 from repository.user_repository import get_all_users
 from routers import auth, users
@@ -214,6 +214,7 @@ def delete_experience_route(
 @app.get("/tickets", response_model=List[Ticket])
 def read_tickets(db: Session = Depends(get_db)):
     return get_all_tickets(db)
+
 
 @app.get("/tickets/{ticket_id}", response_model=Ticket)
 def read_ticket(
