@@ -45,7 +45,7 @@ async def read_all_users(
 
 
 @router.get("/", response_model=List[User])
-async def read_users(
+async def read_users_admin(
     current_user: str = Depends(get_current_user_with_roles(required_roles=["admin"])),
 ):
     """
