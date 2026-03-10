@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 def get_all_tickets(db: Session):
     query = text(
         "SELECT id, objet, demandeur, status, priorite, assigne, "
-        "description FROM Tickets"
+        "description, created_at FROM Tickets"
     )
     result = db.execute(query)
     tickets = []
@@ -56,7 +56,7 @@ def delete_ticket_by_id(ticket_id: int, db: Session):
 def get_ticket_by_id(ticket_id: int, db: Session):
     query = text(
         "SELECT id, objet, demandeur, status, priorite, assigne, "
-        "description FROM Tickets WHERE id = :id"
+        "description, created_at FROM Tickets WHERE id = :id"
     )
     result = db.execute(query, {"id": ticket_id}).first()
     if not result:

@@ -326,7 +326,7 @@ UNLOCK
 TABLES;
 
 --
--- Table structure for table `User`
+-- Table structure for table `Tickets`
 --
 DROP TABLE IF EXISTS `Tickets`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
