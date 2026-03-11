@@ -1,4 +1,6 @@
-HASHED_SECRET = "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW" # NOSONAR
+HASHED_SECRET = (
+    "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW"  # NOSONAR
+)
 
 fake_users_db = {
     "student@example.com": {

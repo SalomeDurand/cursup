@@ -18,6 +18,7 @@ allowed_fields = [
 
 regex = r"^.*-A6B((RS|RT)\d{3}|S\d{3}|UE\d{2}|R\d{4})$"
 
+
 def check_header(columns: List[str]) -> List[str]:
     validated_columns = []
     allowed_lower = {s.lower() for s in allowed_fields}
