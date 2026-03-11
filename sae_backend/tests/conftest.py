@@ -37,10 +37,25 @@ def setup_db():
                 ")"
             )
         )
+        conn.execute(
+            text(
+                "CREATE TABLE IF NOT EXISTS ProfessionalExperience ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                "company_name VARCHAR(255) NOT NULL, "
+                "job_title VARCHAR(255) NOT NULL, "
+                "start_date DATE, "
+                "end_date DATE, "
+                "description TEXT, "
+                "skills_details TEXT, "
+                "improvement TEXT"
+                ")"
+            )
+        )
         conn.commit()
     yield
     with engine.connect() as conn:
         conn.execute(text("DROP TABLE IF EXISTS Tickets"))
+        conn.execute(text("DROP TABLE IF EXISTS ProfessionalExperience"))
         conn.commit()
 
 
