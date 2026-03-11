@@ -3,9 +3,6 @@ from datetime import datetime, timedelta
 from jose import jwt  # , JWTError
 from passlib.context import CryptContext
 
-# from typing import Optional
-
-
 SECRET_KEY = "59bfa1e18249e207de0456b68780990f2f8bebd557c839d09eb9141f11570db9"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
