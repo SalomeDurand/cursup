@@ -30,3 +30,7 @@ use_parentheses = true
 [tool.flake8]
 max-line-length = 88       
 extend-ignore = ["E203"]   
+
+[tool.pytest.ini_options]
+pythonpath = ["sae_backend/app"]
+testpaths = ["sae_backend/tests"]
