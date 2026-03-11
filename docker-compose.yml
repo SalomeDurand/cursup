@@ -20,6 +20,7 @@ services:
       - "8000:8000"
     volumes:
       - ./sae_backend:/app
+      - ./certs:/certs:ro
     depends_on:
       - db
     env_file: .env
@@ -40,6 +41,7 @@ services:
     volumes:
       - ./sae_frontend:/app
       - /app/node_modules
+      - ./certs:/certs:ro
     depends_on:
       - backend
 

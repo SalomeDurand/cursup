@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import Icons from 'unplugin-icons/vite'
+import fs from 'fs'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -11,12 +12,12 @@ export default defineConfig({
     vueDevTools(),
     Icons({
       compiler: 'vue3',
-      autoInstall:true
-    })
+      autoInstall: true,
+    }),
   ],
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   // @ts-expect-error: Vitest section not part of Vite's types
@@ -30,15 +31,22 @@ export default defineConfig({
       reporter: ['lcov'],
       reportsDirectory: './coverage',
       include: ['src/**/*.{js,ts,vue}'],
-    }
+    },
   },
   server: {
+    host: '0.0.0.0',
+    port: 8080,
+    https: {
+      key: fs.readFileSync('/certs/localhost.key'),
+      cert: fs.readFileSync('/certs/localhost.crt'),
+    },
     proxy: {
-      '/api-nexus': {
-        target: 'https://api.nexusportal.tech/external',
+      '/api': {
+        target: 'https://localhost:8000',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api-nexus/, '')
-      }
-    }
-  }
+        secure: false,
+        rewrite: (path) => path.replace(/^\/api/, '/api'),
+      },
+    },
+  },
 })
