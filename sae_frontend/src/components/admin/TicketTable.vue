@@ -149,7 +149,8 @@ defineExpose({
 
 <template>
   <div class="w-full border border-gray-border rounded-xl bg-white overflow-hidden">
-    <table class="w-full text-left table-auto border-collapse">
+    <table class="w-full text-left table-auto border-collapse"
+           aria-label="Liste des tickets">
       <thead>
       <tr class="border-b border-gray-border">
         <th
