@@ -393,3 +393,23 @@ TABLES;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2025-12-12  8:35:09
+
+--
+-- Table structure for table `StudentGrade`
+--
+
+DROP TABLE IF EXISTS `StudentGrade`;
+CREATE TABLE `StudentGrade` (
+    `id`                  INT(11) NOT NULL AUTO_INCREMENT,
+    `student_last_name`   VARCHAR(255) NOT NULL,
+    `student_first_name`  VARCHAR(255) NOT NULL,
+    `code`                VARCHAR(100) NOT NULL,
+    `label`               VARCHAR(255) NOT NULL,
+    `ue_code`             VARCHAR(50)  DEFAULT NULL,
+    `ue_label`            VARCHAR(255) DEFAULT NULL,
+    `parent_subject_code` VARCHAR(100) DEFAULT NULL,
+    `value`               DOUBLE       DEFAULT NULL,
+    `school_year`         VARCHAR(20)  DEFAULT '2025-2026',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `unique_grade` (`student_last_name`, `student_first_name`, `code`, `school_year`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

@@ -31,6 +31,8 @@ allowed_fields_ressource = [
 ]
 
 allowed_fields_project = [
+    "nom",
+    "prenom",
     "description",
     "progression",
     "note",
@@ -40,18 +42,17 @@ allowed_fields_project = [
 
 regexStudent = r"^.+-A6B(RS|RT)\d{3}$|^.+-A6BS\d{3}$|^.+-A6BUE\d{2}$|^.+-A6BR\d{4}$"
 
+RE_UE = re.compile(r"^(.+)-A6BUE(\d{2})$")
+RE_SUBJECT_RS = re.compile(r"^(.+)-A6BRS(\d{3})$")
+RE_SUBJECT_RT = re.compile(r"^(.+)-A6BRT(\d{3})$")
+RE_SUBJECT_S = re.compile(r"^(.+)-A6BS(\d{3})$")
+RE_EVAL = re.compile(r"^(.+)-A6BR(\d{4})$")
+
+
 def check_header(columns: List[str], mode: str) -> List[str]:
     validated_columns = []
     if mode == "student":
         allowed_lower = {s.lower() for s in allowed_fields_student}
-        
-        for c in columns:
-            c_clean = str(c).strip()
-            if re.fullmatch(regexStudent, c_clean):
-                validated_columns.append(c_clean)
-            if c_clean.lower() in allowed_lower:
-                validated_columns.append(c_clean)
-            
     elif mode == "ressource":
         allowed_lower = {s.lower() for s in allowed_fields_ressource}
     elif mode == "project":
@@ -59,7 +60,18 @@ def check_header(columns: List[str], mode: str) -> List[str]:
     else:
         raise ValueError(f"Mode non supporté: {mode}")
 
-    print(f"Colonnes validées: {validated_columns}")
+    for c in columns:
+        c_clean = str(c).strip()
+        c_lower = c_clean.lower()
+
+        if c_lower in allowed_lower:
+            validated_columns.append(c_clean)
+            continue
+
+        if mode == "student" and re.fullmatch(regexStudent, c_clean):
+            validated_columns.append(c_clean)
+
+    print(f"Mode: {mode} - Colonnes validées: {validated_columns}")
     return validated_columns
 
 
@@ -68,15 +80,236 @@ def parse_excel_to_objects(file_path: str, mode: str, header_row: int = 0) -> Li
 
     df.columns = [str(c).strip() for c in df.columns]
 
-
     valid_columns = check_header(df.columns.tolist(), mode)
 
     if valid_columns:
         df = df[valid_columns]
     else:
-        print("Aucune colonne ne correspond à la regex!")
+        print("Aucune colonne ne correspond au mode selectionner!")
 
     df = df.where(pd.notnull(df), None)
 
     records = df.to_dict(orient="records")
     return records
+
+def parse_column_structure(columns: List[str]) -> List[Dict[str, Any]]:
+    """Analyse les noms de colonnes pour construire la hiérarchie UE > Matière > Évaluation."""
+
+    ue_map = {} 
+    for col in columns:
+        col_clean = col.strip()
+        m = RE_UE.match(col_clean)
+        if m:
+            ue_code = f"A6BUE{m.group(2)}"
+            ue_map[ue_code] = m.group(1).strip()
+
+    def _find_ue(digits_3: str):
+        """Retrouve le code et label UE à partir des 2 premiers chiffres d'un code matière."""
+        ue_suffix = digits_3[:2]
+        ue_code = f"A6BUE{ue_suffix}"
+        return ue_code, ue_map.get(ue_code)
+
+    structure = []
+    current_subject_code = None
+
+    for col in columns:
+        col_clean = col.strip()
+
+        if RE_UE.match(col_clean):
+            continue
+
+        matched = False
+        for pattern, prefix in [
+            (RE_SUBJECT_RS, "A6BRS"),
+            (RE_SUBJECT_RT, "A6BRT"),
+            (RE_SUBJECT_S, "A6BS"),
+        ]:
+            m = pattern.match(col_clean)
+            if m:
+                digits = m.group(2)
+                code = f"{prefix}{digits}"
+                current_subject_code = code
+                ue_code, ue_label = _find_ue(digits)
+                structure.append(
+                    {
+                        "code": code,
+                        "label": m.group(1).strip(),
+                        "ue_code": ue_code,
+                        "ue_label": ue_label or ue_code,
+                        "column": col_clean,
+                        "parent_code": None,
+                    }
+                )
+                matched = True
+                break
+
+        if matched:
+            continue
+
+        m = RE_EVAL.match(col_clean)
+        if m:
+            eval_code = f"A6BR{m.group(2)}"
+            eval_digits = m.group(2)
+            parent_digits = eval_digits[:3]
+            ue_code, ue_label = _find_ue(eval_digits)
+
+            parent_code = None
+            for s in reversed(structure):
+                if s["parent_code"] is None:  
+                    s_digits = re.search(r"\d{3}", s["code"])
+                    if s_digits and s_digits.group() == parent_digits:
+                        parent_code = s["code"]
+                        break
+
+            structure.append(
+                {
+                    "code": eval_code,
+                    "label": m.group(1).strip(),
+                    "ue_code": ue_code,
+                    "ue_label": ue_label or ue_code,
+                    "column": col_clean,
+                    "parent_code": parent_code or current_subject_code,
+                }
+            )
+
+    return structure
+
+
+def import_excel_grades(file_path: str, header_row: int, school_year: str, db):
+    """Parse un fichier Excel et insère les notes des étudiants en base."""
+    from repository.student_grade_repository import (
+        bulk_insert_grades,
+        ensure_student_grade_table,
+    )
+
+    ensure_student_grade_table(db)
+
+    df = pd.read_excel(file_path, header=header_row)
+    df.columns = [str(c).strip() for c in df.columns]
+
+    structure = parse_column_structure(df.columns.tolist())
+    print(f"[IMPORT] Structure parsée: {len(structure)} colonnes de notes détectées")
+
+    col_map = {c.lower(): c for c in df.columns}
+    nom_col = col_map.get("nom")
+    prenom_col = col_map.get("prenom")
+
+    if not nom_col or not prenom_col:
+        raise ValueError("Colonnes 'Nom' et 'Prenom' requises dans le fichier Excel")
+
+    grades_to_insert = []
+    student_count = 0
+
+    for _, row in df.iterrows():
+        last_name = str(row[nom_col]).strip() if pd.notnull(row[nom_col]) else ""
+        first_name = str(row[prenom_col]).strip() if pd.notnull(row[prenom_col]) else ""
+
+        if not last_name or not first_name:
+            continue
+
+        student_count += 1
+
+        for col_info in structure:
+            value = row.get(col_info["column"])
+            float_value = None
+            if pd.notnull(value):
+                try:
+                    float_value = float(value)
+                except (ValueError, TypeError):
+                    float_value = None
+
+            grades_to_insert.append(
+                {
+                    "last_name": last_name,
+                    "first_name": first_name,
+                    "code": col_info["code"],
+                    "label": col_info["label"],
+                    "ue_code": col_info.get("ue_code"),
+                    "ue_label": col_info.get("ue_label"),
+                    "parent_code": col_info.get("parent_code"),
+                    "value": float_value,
+                    "year": school_year,
+                }
+            )
+
+    bulk_insert_grades(db, grades_to_insert)
+    print(f"[IMPORT] {student_count} étudiants importés, {len(grades_to_insert)} notes insérées")
+
+    return student_count
+
+
+def build_student_grade_hierarchy(rows) -> List[Dict[str, Any]]:
+    """Construit la hiérarchie UE > Matière > Évaluation depuis les lignes de la base."""
+    students = {}
+    for row in rows:
+        key = (row["student_last_name"], row["student_first_name"])
+        if key not in students:
+            students[key] = []
+        students[key].append(row)
+
+    result = []
+    for (last_name, first_name), grades in students.items():
+        ue_dict = {}
+        for grade in grades:
+            ue_code = grade["ue_code"] or "unknown"
+            if ue_code not in ue_dict:
+                ue_dict[ue_code] = {
+                    "ueCode": ue_code,
+                    "ueLabel": grade["ue_label"] or ue_code,
+                    "subjects": {},
+                    "evaluations_by_parent": {},
+                }
+
+            if grade["parent_subject_code"]:
+                parent = grade["parent_subject_code"]
+                if parent not in ue_dict[ue_code]["evaluations_by_parent"]:
+                    ue_dict[ue_code]["evaluations_by_parent"][parent] = []
+                ue_dict[ue_code]["evaluations_by_parent"][parent].append(
+                    {
+                        "label": grade["label"],
+                        "note": grade["value"],
+                    }
+                )
+            else:
+                ue_dict[ue_code]["subjects"][grade["code"]] = {
+                    "label": grade["label"],
+                    "note": grade["value"],
+                    "evaluations": [],
+                }
+
+        ues = []
+        for ue_code, ue_data in ue_dict.items():
+            subjects = []
+            for subj_code, subj in ue_data["subjects"].items():
+                subj["evaluations"] = ue_data["evaluations_by_parent"].get(
+                    subj_code, []
+                )
+                subjects.append(subj)
+
+            notes = [s["note"] for s in subjects if s["note"] is not None]
+            if notes:
+                avg = sum(notes) / len(notes)
+                status = (
+                    "valid" if avg >= 10 else ("pending" if avg >= 8 else "invalid")
+                )
+            else:
+                status = "pending"
+
+            ues.append(
+                {
+                    "ueCode": ue_code,
+                    "ueLabel": ue_data["ueLabel"],
+                    "ueStatus": status,
+                    "subjects": subjects,
+                }
+            )
+
+        result.append(
+            {
+                "studentName": last_name,
+                "studentFirstName": first_name,
+                "ues": ues,
+            }
+        )
+
+    return result
