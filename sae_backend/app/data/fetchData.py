@@ -16,8 +16,7 @@ allowed_fields = [
     "abs",
 ]
 
-regex = r"^.+-A6B(RS|RT)\d{3}$|^.+-A6BS\d{3}$|^.+-A6BUE\d{2}$|^.+-A6BR\d{4}$"
-
+regex = r"^.*-A6B((RS|RT)\d{3}|S\d{3}|UE\d{2}|R\d{4})$"
 
 def check_header(columns: List[str]) -> List[str]:
     validated_columns = []
