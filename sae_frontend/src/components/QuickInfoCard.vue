@@ -5,7 +5,7 @@ const props = defineProps({
   icon: Object,
   info: String,
   color: String,
-  link: String, //NOSONAR
+  link: String,
   linkText: String,
 })
 

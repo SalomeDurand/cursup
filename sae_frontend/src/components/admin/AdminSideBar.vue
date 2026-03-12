@@ -22,12 +22,6 @@ const navItems = [
   { label: 'Paramètres', href: "/settings", icon: Setting}
 ]
 
-const safeNavItems = navItems.map(item => ({
-  label: item.label,
-  href: item.href, // NOSONAR
-  icon: item.icon
-}))
-
 const activeIndex = ref(0)
 
 const setActive = (index: number) => {
@@ -39,7 +33,7 @@ const setActive = (index: number) => {
   <div class="flex h-screen">
     <AppSidebar>
       <template v-slot:content>
-        <ElementSidebar v-for="(item, index) in safeNavItems" :key="index" :href="item.href" :label="item.label"
+        <ElementSidebar v-for="(item, index) in navItems" :key="index" :href="item.href" :label="item.label"
                         :icon="item.icon" :model-value="activeIndex === index" @update:model-value="setActive(index)" />
       </template>
     </AppSidebar>

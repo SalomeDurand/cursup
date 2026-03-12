@@ -7,11 +7,6 @@ const tabNavItems = [
   { label: 'Annotations', href: '#' }, //put annotations link in the href
 ]
 
-const safeNavItems = tabNavItems.map(item => ({
-  label: item.label,
-  href: item.href, // NOSONAR
-}))
-
 /* example Dropdown
 const dropDownItems = [
   { label: '2025-2026'},
@@ -54,7 +49,7 @@ defineExpose({
         <div class="flex items-center gap-4 p-4">
           <slot name="tabNavComponent">
             <TabNav
-              v-for="(item, index) in safeNavItems"
+              v-for="(item, index) in tabNavItems"
               :key="index"
               :href="item.href"
               :label="item.label"

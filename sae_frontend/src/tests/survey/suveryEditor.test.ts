@@ -190,8 +190,7 @@ describe('SurveyEditor.vue', () => {
       await nextTick()
 
       const questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
-      const hasOptions = questionDivs.some(div => div.text().includes('Options'))
-      expect(hasOptions).toBe(true)
+      expect(questionDivs.some(div => div.text().includes('Options'))).toBe(true)
     })
 
     it('adds multiple questions sequentially', async () => {

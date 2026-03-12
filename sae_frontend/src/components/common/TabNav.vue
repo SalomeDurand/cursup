@@ -4,7 +4,7 @@ const props = defineProps({
   href: {
     type: String,
     default: '#',
-  } //NOSONAR
+  }
 })
 
 const isActive = defineModel<boolean>()
