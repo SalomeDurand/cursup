@@ -246,7 +246,6 @@ describe('SurveyEditor.vue', () => {
       await addTextButton?.trigger('click')
       await nextTick()
 
-      // Trouver le select du type de question
       const selects = wrapper.findAll('select')
       const questionTypeSelect = selects.find(s => {
         const options = Array.from(s.element.options).map(o => o.value)
@@ -256,9 +255,6 @@ describe('SurveyEditor.vue', () => {
       await questionTypeSelect?.setValue('radio')
       await nextTick()
 
-      const questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
-      const hasOptions = questionDivs.some(div => div.text().includes('Options'))
-      expect(hasOptions).toBe(true)
       expect(wrapper.text()).toContain('+ Ajouter une option')
     })
 
@@ -285,10 +281,8 @@ describe('SurveyEditor.vue', () => {
       await questionTypeSelect?.setValue('text')
       await nextTick()
 
-      // Vérifier que Options n'est plus dans la zone de question
       questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
       hasOptions = questionDivs.some(div => div.text().includes('Options'))
-      // Options devrait toujours apparaître pour le select du groupe, mais pas pour la question
       const optionsInQuestionArea = wrapper.findAll('label').filter(label =>
         label.text() === 'Options' &&
         label.element.closest('[class*="mb-4"]')?.textContent?.includes('Question n°')

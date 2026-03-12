@@ -8,11 +8,11 @@ export type Experience = {
   description: string
   skills: 'yes' | 'no'
   skillsDetails: string
-  improvement: string,
+  improvement: string
   dateFin: string
 }
 
-type ExperienceFromAPI = {
+export type ExperienceFromAPI = {
   id: number
   job_title: string
   company_name: string
@@ -25,23 +25,25 @@ type ExperienceFromAPI = {
 
 const experiences = ref<Experience[]>([])
 
-async function fetchExperiences() {
-  const res = await fetch('http://localhost:8000/experiences/get_experiences')
-  const data = await res.json()
-  experiences.value = data.map((exp: ExperienceFromAPI) => ({
-    id: exp.id,
-    poste: exp.job_title,
-    entreprise: exp.company_name,
-    dateDebut: exp.start_date,
-    dateFin: exp.end_date ?? '',
-    description: exp.description ?? '',
-    skills: 'yes',
-    skillsDetails: exp.skills_details ?? '',
-    improvement: exp.improvement ?? '',
-  }))
-}
-
 export function useExperiences() {
+
+  async function fetchExperiences() {
+    const res = await fetch('http://localhost:8000/experiences/get_experiences')
+    const data = await res.json()
+
+    experiences.value = data.map((exp: ExperienceFromAPI) => ({
+      id: exp.id,
+      poste: exp.job_title,
+      entreprise: exp.company_name,
+      dateDebut: exp.start_date,
+      dateFin: exp.end_date ?? '',
+      description: exp.description ?? '',
+      skills: 'yes',
+      skillsDetails: exp.skills_details ?? '',
+      improvement: exp.improvement ?? '',
+    }))
+  }
+
   async function addExperience(exp: Experience) {
     await fetch('http://localhost:8000/experiences/add_experience', {
       method: 'POST',
@@ -74,5 +76,6 @@ export function useExperiences() {
     experiences,
     addExperience,
     removeExperience,
+    fetchExperiences,
   }
 }
