@@ -57,6 +57,16 @@ If there is a problem, execute the following command:
 ```shell
 docker compose down -v
 ```
+
+### 5. Generate Frontend Documentation
+
+```shell
+cd sae_frontend
+npm install -D vitepress
+npm run docs:generate
+npm run docs:dev
+```
+
 ### Service Access
 
 Frontend (Vue): http://localhost:8080
