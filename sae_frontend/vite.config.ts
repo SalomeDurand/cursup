@@ -5,7 +5,16 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import Icons from 'unplugin-icons/vite'
 import fs from 'fs'
 
-// https://vite.dev/config/
+let httpsConfig
+if (fs.existsSync('/certs/localhost.key') && fs.existsSync('/certs/localhost.crt')) {
+  httpsConfig = {
+    key: fs.readFileSync('/certs/localhost.key'),
+    cert: fs.readFileSync('/certs/localhost.crt'),
+  }
+} else {
+  console.warn('Certificats HTTPS non trouvés, démarrage en HTTP')
+}
+
 export default defineConfig({
   plugins: [
     vue(),
@@ -36,10 +45,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 8080,
-    https: {
-      key: fs.readFileSync('/certs/localhost.key'),
-      cert: fs.readFileSync('/certs/localhost.crt'),
-    },
+    https: httpsConfig,
     proxy: {
       '/api': {
         target: 'https://localhost:8000',
