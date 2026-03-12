@@ -33,11 +33,11 @@ async function fetchExperiences() {
     poste: exp.job_title,
     entreprise: exp.company_name,
     dateDebut: exp.start_date,
-    dateFin: exp.end_date || '',
-    description: exp.description || '',
+    dateFin: exp.end_date ?? '',
+    description: exp.description ?? '',
     skills: 'yes',
-    skillsDetails: exp.skills_details || '',
-    improvement: exp.improvement || '',
+    skillsDetails: exp.skills_details ?? '',
+    improvement: exp.improvement ?? '',
   }))
 }
 
@@ -50,10 +50,10 @@ export function useExperiences() {
         company_name: exp.entreprise,
         job_title: exp.poste,
         start_date: exp.dateDebut,
-        end_date: exp.dateFin || null,
-        description: exp.description || null,
-        skills_details: exp.skillsDetails || null,
-        improvement: exp.improvement || null,
+        end_date: exp.dateFin ?? null,
+        description: exp.description ?? null,
+        skills_details: exp.skillsDetails ?? null,
+        improvement: exp.improvement ?? null,
       }),
     })
 

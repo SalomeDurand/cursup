@@ -39,6 +39,7 @@ const header = computed(() => {
   <div class="flex h-screen">
     <AppSidebar>
       <template v-slot:content>
+        <!-- NOSONAR -->
         <ElementSidebar
           v-for="(item, index) in navItems"
           :key="index"

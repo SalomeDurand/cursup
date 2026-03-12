@@ -18,7 +18,7 @@ const selectedRoleName = ref(roles.value[1].name)
 const isOpen = ref(true)
 
 const selectedRole = computed(() => {
-  return roles.value.find(r => r.name === selectedRoleName.value) || roles.value[0]
+  return roles.value.find(r => r.name === selectedRoleName.value) ?? roles.value[0]
 })
 
 const emit = defineEmits(['close'])

@@ -55,7 +55,7 @@ watch(RecentExport, (newVal) => {
 }, { deep: true });
 
 function handleExport(format: 'PDF' | 'Excel') {
-  const currentUser = userStore.email || "Secrétariat";
+  const currentUser = userStore.email ?? "Secrétariat";
   const dateStr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   const fileName = `Export_${format}_${Date.now()}.${format === 'PDF' ? 'pdf' : 'xlsx'}`;
 
@@ -81,7 +81,7 @@ function handleImport(type: string, event: Event) {
   const target = event.target as HTMLInputElement;
   const file = target.files?.[0];
   const fileName = file ? file.name : "fichier_inconnu.csv";
-  const currentUser = userStore.email || "Secrétariat";
+  const currentUser = userStore.email ?? "Secrétariat";
   const dateStr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 
   RecentExport.value.unshift({

@@ -12,7 +12,6 @@ vi.mock('vue-router', () => ({
 
 vi.mock('@/stores/surveyStore')
 
-// Mock global alert - sera remplacé par la validation
 global.alert = vi.fn()
 
 describe('SurveyEditor.vue', () => {
@@ -177,10 +176,8 @@ describe('SurveyEditor.vue', () => {
       await addRadioButton?.trigger('click')
       await nextTick()
 
-      // Chercher "Options" dans la zone de la question, pas dans tout le composant
       const questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
-      const hasOptions = questionDivs.some(div => div.text().includes('Options'))
-      expect(hasOptions).toBe(true)
+      expect(questionDivs.some(div => div.text().includes('Options'))).toBe(true)
     })
 
     it('adds checkbox question with default options', async () => {

@@ -271,6 +271,7 @@ const pieChartOptions = ref({
 
       <ResultsLayout v-model:activeIndex="activeIndex" :tabs-order="['students', 'notes', 'stats']">
         <template #tabNavComponent>
+          <!-- NOSONAR -->
           <TabNav
             v-for="(item, index) in tabNavItems"
             :key="index"

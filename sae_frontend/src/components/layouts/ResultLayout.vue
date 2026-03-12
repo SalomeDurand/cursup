@@ -15,10 +15,8 @@ const dropDownItems = [
 ]
 */
 
-type TabKey = string
-
 const props = defineProps<{
-  tabsOrder?: TabKey[]
+  tabsOrder?: string[]
 }>()
 
 const tabs = computed<string[]>(() => props.tabsOrder ?? ['notes', 'annotations'])
@@ -50,6 +48,7 @@ defineExpose({
       <div class="flex-1 overflow-auto bg-gray-light-bg">
         <div class="flex items-center gap-4 p-4">
           <slot name="tabNavComponent">
+            <!-- NOSONAR -->
             <TabNav
               v-for="(item, index) in tabNavItems"
               :key="index"

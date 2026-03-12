@@ -93,14 +93,12 @@ const sortedData = computed(() => {
       } else {
         return 0;
       }
+    } else if (valA < valB) {
+      return 1;
+    } else if (valA > valB) {
+      return -1;
     } else {
-      if (valA < valB) {
-        return 1;
-      } else if (valA > valB) {
-        return -1;
-      } else {
-        return 0;
-      }
+      return 0;
     }
   });
 

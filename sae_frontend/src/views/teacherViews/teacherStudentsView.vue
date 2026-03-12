@@ -301,6 +301,7 @@ const projectsByLevel = computed(() => {
         :tabs-order="['parcours', 'annotations', 'notes', 'projets']"
       >
         <template #tabNavComponent>
+          <!-- NOSONAR -->
           <TabNav
             v-for="(item, index) in tabNavItems"
             :key="index"

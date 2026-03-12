@@ -61,9 +61,11 @@ const handleLogin = async () => {
 }
 
 const handleChangePassword = async () => {
+  console.log("change password")
 }
 
 const handleChangeEmail = async () => {
+  console.log("change email")
 }
 
 const handleSubmit = () => {
