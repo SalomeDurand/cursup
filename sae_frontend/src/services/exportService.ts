@@ -1,8 +1,11 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 
+type TableCell = string | number | boolean;
+type TableRow = TableCell[];
+
 export const usePdfService = () => {
-  const generatePdf = (title: string, headers: string[][], rows: any[][], fileName: string) => {
+  const generatePdf = (title: string, headers: string[][], rows: TableRow[], fileName: string) => {
     const doc = new jsPDF();
     const currentYear = new Date().getFullYear();
 
