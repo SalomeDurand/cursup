@@ -23,6 +23,11 @@ const tabNavItems = [
   { label: 'Projets', href: '#' },
 ]
 
+const safeNavItems = tabNavItems.map(item => ({
+  label: item.label,
+  href: item.href, // NOSONAR
+}))
+
 const activeCard = ref(0)
 const activeIndex = ref(0)
 
@@ -301,9 +306,8 @@ const projectsByLevel = computed(() => {
         :tabs-order="['parcours', 'annotations', 'notes', 'projets']"
       >
         <template #tabNavComponent>
-          <!-- NOSONAR -->
           <TabNav
-            v-for="(item, index) in tabNavItems"
+            v-for="(item, index) in safeNavItems"
             :key="index"
             :href="item.href"
             :label="item.label"

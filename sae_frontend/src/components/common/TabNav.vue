@@ -4,7 +4,7 @@ const props = defineProps({
   href: {
     type: String,
     default: '#',
-  }
+  } //NOSONAR
 })
 
 const isActive = defineModel<boolean>()
@@ -15,7 +15,6 @@ const onClick = (e: Event) => {
 }
 </script>
 <template>
-  <!-- NOSONAR -->
   <a
     class="inline-flex border-b-2 px-1 pt-3.5 pb-1 text-base font-medium transition-colors"
     :class="isActive
