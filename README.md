@@ -1,67 +1,68 @@
 # SAE Curs'Up
 
-Bienvenue sur le projet Curs'Up. Cette application utilise Vue.js pour l'interface utilisateur
-et FastAPI pour la logique backend, le tout orchestré via Docker.
+Welcome to the Curs'Up project. This application uses Vue.js for the user interface and FastAPI for the backend logic, all orchestrated via Docker.
 
-##  Installation et lancement
+## Installation and Setup
 
-### 1. Prérequis
+### 1. Prerequisites
+Docker installed on your system.
 
-- Docker installé.
-
-### 2. Cloner le projet
+### 2. Clone the Project
 
 ```shell
 git clone https://forge.univ-lyon1.fr/p2301778/sae_anne_3.git
 cd sae_anne_3
 ```
-Attention, une connexion a la forge lyon 1 est requise.
 
-### 3. Création des .env
+Note: A connection to the Lyon 1 Forge is required to clone this repository.
 
-Créez un fichier .env à la racine du projet (au même niveau que votre fichier docker-compose.yml). Il définit les identifiants que MariaDB utilisera lors de son initialisation.
 
-```dotenv
-# Configuration de l'instance MariaDB
+### 3. Environment Variables (.env)
+
+#### Root .env:
+
+Create a .env file at the root of the project (in the same directory as your docker-compose.yml). This defines the credentials MariaDB will use during initialization.
+
+```shell
+# MariaDB Instance Configuration
 MARIADB_ROOT_PASSWORD=root_password
 MARIADB_DATABASE=sae
 MARIADB_USER=user_sae
 MARIADB_PASSWORD=user_password
 ```
 
-Créez un second fichier .env dans le dossier sae_backend/app/core/database/. Ce fichier permet à SQLAlchemy de savoir où chercher la base de données à l'intérieur du réseau Docker.
+#### Backend .env:
 
-```dotenv
-# Identifiants de connexion (doivent matcher le .env racine)
+Create a second .env file in the sae_backend/app/core/database/ directory. This file allows SQLAlchemy to locate the database within the Docker network.
+
+```
+# Connection Credentials (must match the root .env)
 MARIADB_USER=user_sae
 MARIADB_PASSWORD=user_password
 MARIADB_DATABASE=sae
 
-# Configuration réseau Docker
+# Docker Network Configuration
 DB_HOST=db
 DB_PORT=3306
 ```
-### 4. Lancer le docker
+
+### 4. Launch with Docker
 
 ```shell
 docker compose up --build
 ```
 
-### 4. Générer la documentation front
+If there is a problem, execute the following command:
 
 ```shell
-cd sae_frontend
-npm install -D vitepress
-npm run docs:generate
-npm run docs:dev
+docker compose down -v
 ```
+### Service Access
 
-## Accès aux services
+Frontend (Vue): http://localhost:8080
 
-Frontend (Vue),http://localhost:8080
+Backend (API): http://localhost:8000
 
-Backend (API),http://localhost:8000
+API Documentation: http://localhost:8000/docs
 
-Documentation API,http://localhost:8000/docs
-
-Documentation Front, http://localhost:5173/
+Frontend Documentation: http://localhost:5173/
