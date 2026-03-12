@@ -3,13 +3,18 @@ import {type Component, onMounted, ref, watch} from 'vue';
 import { useUserStore } from "@/stores/userStore";
 import PDF from '~icons/material-symbols/picture-as-pdf'
 import Excel from '~icons/material-symbols/Description'
-import Settings from '~icons/material-symbols/settings'
 import Check from '~icons/material-symbols/check-circle'
 import ImportData from "@/components/admin/ImportData.vue";
 import ActivityInfo from "@/components/secretariat/ActivityInfo.vue";
 import axios from "axios";
+import ExportModal from '@/components/secretariat/ExportModal.vue'
+import { usePdfService } from "@/services/exportService";
+const { generatePdf } = usePdfService();
 
 const userStore = useUserStore();
+
+const isModalOpenPDF = ref(false)
+const isModalOpenExcel = ref(false)
 
 const STORAGE_KEY = 'shared_admin_activity';
 
@@ -54,27 +59,113 @@ watch(RecentExport, (newVal) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanData));
 }, { deep: true });
 
-function handleExport(format: 'PDF' | 'Excel') {
+const TEST_DATA = [
+  { nom: "Dupont", prenom: "Jean", classe: "L3-A", groupe: "G1" },
+  { nom: "Martin", prenom: "Alice", classe: "L3-A", groupe: "G2" },
+  { nom: "Durand", prenom: "Marc", classe: "L3-B", groupe: "G1" },
+];
+
+function handleExport(format: 'PDF' | 'xlsx' | 'csv',  type : "apogee" | "company") {
   const currentUser = userStore.email || "Secrétariat";
   const dateStr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  const fileName = `Export_${format}_${Date.now()}.${format === 'PDF' ? 'pdf' : 'xlsx'}`;
+  const timestamp = Date.now();
 
-  const blob = new Blob(["Simulation de contenu"], { type: 'text/plain' });
-  const url = window.URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.setAttribute('download', fileName);
-  link.click();
-  window.URL.revokeObjectURL(url);
+  if (format === 'PDF') {
+    if (type == "apogee"){
+      const headers = [["Nom", "Prénom", "Classe", "Groupe"]];
+      const rows = TEST_DATA.map(s => [
+        s.nom.toUpperCase(),
+        s.prenom,
+        s.classe,
+        s.groupe
+      ]);
 
-  RecentExport.value.unshift({
-    title: `Exportation des données ${format.toLowerCase()}`,
-    desc: `${dateStr} - ${currentUser}`,
-    icon: format === 'PDF' ? PDF : Excel,
-    iconName: format === 'PDF' ? 'pdf' : 'excel',
-    color: format === 'PDF' ? 'text-red-primary' : 'text-green-primary',
-    bg: format === 'PDF' ? 'bg-red-secondary' : 'bg-green-light'
-  });
+      generatePdf(
+        "Exportation Liste Étudiants L3-A",
+        headers,
+        rows,
+        `Export_Etudiants_${Date.now()}`
+      );
+
+      RecentExport.value.unshift({
+        title: `Exportation des données PDF`,
+        desc: `${dateStr} - ${currentUser}`,
+        icon: PDF,
+        iconName: 'pdf',
+        color: 'text-red-primary',
+        bg: 'bg-red-secondary'
+      });
+
+    } else {
+      const headers = [["Nom", "Prénom", "Classe", "Groupe"]];
+      const rows = TEST_DATA.map(s => [
+        s.nom.toUpperCase(),
+        s.prenom,
+        s.classe,
+        s.groupe
+      ]);
+
+      generatePdf(
+        "Exportation Liste Étudiants L3-A",
+        headers,
+        rows,
+        `Export_Etudiants_${Date.now()}`
+      );
+
+      RecentExport.value.unshift({
+        title: `Exportation des données PDF`,
+        desc: `${dateStr} - ${currentUser}`,
+        icon: PDF,
+        iconName: 'pdf',
+        color: 'text-red-primary',
+        bg: 'bg-red-secondary'
+      });
+
+    }
+
+  } else {
+    if (type == "apogee") {
+      const fileName = `Export_Data_${timestamp}.${format}`;
+
+
+      const blob = new Blob(["Simulation de contenu"], {type: 'text/plain'});
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', fileName);
+      link.click();
+      window.URL.revokeObjectURL(url);
+
+      RecentExport.value.unshift({
+        title: `Exportation des données ${format.toUpperCase()}`,
+        desc: `${dateStr} - ${currentUser}`,
+        icon: Excel,
+        iconName: 'excel',
+        color: 'text-green-primary',
+        bg: 'bg-green-light'
+      });
+    } else {
+      const fileName = `Export_Data_${timestamp}.${format}`;
+
+
+      const blob = new Blob(["Simulation de contenu"], {type: 'text/plain'});
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', fileName);
+      link.click();
+      window.URL.revokeObjectURL(url);
+
+      RecentExport.value.unshift({
+        title: `Exportation des données ${format.toUpperCase()}`,
+        desc: `${dateStr} - ${currentUser}`,
+        icon: Excel,
+        iconName: 'excel',
+        color: 'text-green-primary',
+        bg: 'bg-green-light'
+      });
+    }
+  }
 }
 
 function handleImport(type: string, event: Event) {
@@ -133,6 +224,12 @@ const getStudentCompany = () => {
       }
     });
 }
+
+function onSaveExport(format: 'PDF' | 'xlsx' | 'csv', event: { type: 'apogee' | 'company' }) {
+  handleExport(format, event.type);
+  isModalOpenPDF.value = false;
+  isModalOpenExcel.value = false;
+}
 </script>
 
 <template>
@@ -153,63 +250,77 @@ const getStudentCompany = () => {
       </div>
     </div>
 
-    <h1 class="font-bold text-xl">Exportation des données</h1>
 
-    <div class="bg-white p-8 rounded-xl border border-gray-border">
-      <div class="grid grid-cols-3 gap-8 pb-10 border-gray-border">
-        <div class="flex flex-col items-center text-center gap-4">
-          <div class="bg-white p-4 rounded-xl">
-            <PDF class="text-5xl text-red-primary"/>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+
+          <div class="flex flex-col">
+            <h1 class="font-bold text-xl mb-4">Exportation des données</h1>
+
+            <div class="bg-white p-8 rounded-xl border border-gray-border h-[320px] flex items-center justify-center">
+              <div class="flex flex-wrap justify-center gap-20">
+
+                <div class="flex flex-col items-center text-center gap-4">
+                  <div class="bg-white p-4 rounded-xl border shadow-sm">
+                    <PDF class="text-5xl text-red-primary"/>
+                  </div>
+                  <p class="text-[14px] font-medium text-gray-primary-text">Données Étudiants<br>Format PDF</p>
+
+                  <button
+                    @click="isModalOpenPDF = true"
+                    class="bg-red-primary hover:bg-red-800 text-white px-8 py-2 rounded-lg w-full max-w-[140px] text-[14px] transition-colors">
+                    Exporter
+                  </button>
+
+                  <ExportModal
+                    :isOpen="isModalOpenPDF"
+                    @close="isModalOpenPDF = false"
+                    @save="(data) => onSaveExport('PDF', data)"
+                  />
+                </div>
+
+                <div class="flex flex-col items-center text-center gap-4">
+                  <div class="p-4 rounded-xl">
+                    <Excel class="text-5xl text-green-primary"/>
+                  </div>
+                  <p class="text-[14px] font-medium text-gray-primary-text">Données Étudiants<br>Format Excel</p>
+
+                  <button
+                    @click="isModalOpenExcel = true"
+                    class="bg-green-primary hover:bg-green-700 text-white px-8 py-2 rounded-lg w-full max-w-[140px] text-[14px] transition-colors">
+                    Exporter
+                  </button>
+
+                  <ExportModal
+                    :isOpen="isModalOpenExcel"
+                    @close="isModalOpenExcel = false"
+                    @save="(data) => onSaveExport('xlsx', data)"
+                  />
+                </div>
+
+              </div>
+            </div>
           </div>
-          <p class="text-sm font-medium text-gray-primary-text text-[14px]">Exportation des données<br>sous format PDF</p>
-          <button
-            @click="handleExport('PDF')"
-            class="bg-red-primary hover:bg-red-900 text-white px-8 py-2 rounded-lg w-full max-w-[160px] text-[14px]">
-            Exporter
-          </button>
-        </div>
+          <div class="flex flex-col">
+            <h2 class="font-bold text-xl mb-4">Historique d'exportation</h2>
 
-        <div class="flex flex-col items-center text-center gap-4">
-          <div class="p-4 rounded-xl">
-            <Excel class="text-5xl text-green-primary"/>
+            <div class="bg-white p-6 rounded-xl border border-gray-border shadow-sm h-[320px] flex flex-col">
+              <div class="flex flex-col overflow-y-auto pr-2 gap-2 custom-scrollbar">
+                <ActivityInfo
+                  v-for="(item, index) in RecentExport"
+                  :key="index"
+                  :title="item.title"
+                  :description="item.desc"
+                  :icon="item.icon"
+                  :icon-class="item.color"
+                  :bg-class="item.bg"
+                />
+                <div v-if="RecentExport.length === 0" class="text-center py-10 text-gray-400 italic">
+                  Aucun historique disponible.
+                </div>
+              </div>
+            </div>
           </div>
-          <p class="text-sm font-medium text-[14px]">Exportation des données<br>sous format Excel</p>
-          <button
-            @click="handleExport('Excel')"
-            class="bg-green-primary hover:bg-green-primary text-white px-8 py-2 rounded-lg w-full max-w-[160px] text-[14px]">
-            Exporter
-          </button>
-        </div>
 
-        <div class="flex flex-col items-center text-center gap-4">
-          <div class="p-4 rounded-xl">
-            <Settings class="text-5xl text-gray-primary-text"/>
-          </div>
-          <p class="text-sm font-medium">Paramètres<br>d'exportation</p>
-          <button
-            class="bg-gray-primary-text hover:bg-gray-primary-text text-white px-8 py-2 rounded-lg w-full max-w-[160px] text-[14px]">
-            Configurer
-          </button>
         </div>
-      </div>
-    </div>
-
-    <h2 class="font-bold text-xl mb-4 ">Historique d'exportation</h2>
-    <div class="bg-white p-8 rounded-xl border border-gray-border shadow-sm">
-      <div class="flex flex-col">
-        <ActivityInfo
-          v-for="(item, index) in RecentExport"
-          :key="index"
-          :title="item.title"
-          :description="item.desc"
-          :icon="item.icon"
-          :icon-class="item.color"
-          :bg-class="item.bg"
-        />
-        <div v-if="RecentExport.length === 0" class="text-center py-4 text-gray-400 italic">
-          Aucun historique disponible.
-        </div>
-      </div>
-    </div>
   </div>
 </template>

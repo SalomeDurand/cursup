@@ -132,11 +132,6 @@ function goToStudentFolder() {
           <button @click="downloadFakeFile(item.filename)" class="px-3 py-1.5 text-xs bg-blue-primary text-white rounded-md hover:bg-blue-700">Téléchargement</button>
         </div>
       </div>
-      <!--
-      <div class="mt-2 pt-4">
-        <button @click="viewFullHistory" class="text-sm font-medium text-blue-primary hover:underline">Voir tout l'historique</button>
-      </div>
-    -->
     </div>
     <div v-if="isModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
       <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full">
