@@ -23,6 +23,7 @@ router = APIRouter(prefix="/data", tags=["Data"])
 
 DATA_DIR = "/app/app/data/data"
 
+
 @router.get("/", response_model=List[Dict[str, Any]])
 async def get_data(
     file_path: Optional[str] = Query(
@@ -49,14 +50,19 @@ async def get_data(
                 status_code=404, detail=f"Fichier non trouvé: {resolved_path}"
             )
 
-        data = parse_excel_to_objects(file_path=resolved_path, mode=mode, header_row=header_row)
+        data = parse_excel_to_objects(
+            file_path=resolved_path,
+            mode=mode,
+            header_row=header_row,
+        )
         return data
     except HTTPException:
         raise
     except Exception as e:
         print(f"[ERROR] {traceback.format_exc()}")
         raise HTTPException(
-            status_code=500, detail=f"Erreur lors du parsing du fichier: {str(e)}"
+            status_code=500,
+            detail=f"Erreur lors du parsing: {str(e)}",
         )
 
 
@@ -65,7 +71,8 @@ async def upload_and_parse_excel(
     file: UploadFile = File(..., description="Fichier Excel à parser"),
     header_row: int = Query(default=0, description="Ligne d'en-tête (0-indexed)"),
     mode: str = Query(
-        default="student", description="Mode de parsing: 'student', 'ressource' ou 'project'"
+        default="student",
+        description="Mode: 'student', 'ressource', 'project'",
     ),
 ):
     """
@@ -85,7 +92,11 @@ async def upload_and_parse_excel(
             tmp.write(content)
             tmp_path = tmp.name
 
-        data = parse_excel_to_objects(file_path=tmp_path, mode=mode, header_row=header_row)
+        data = parse_excel_to_objects(
+            file_path=tmp_path,
+            mode=mode,
+            header_row=header_row,
+        )
 
         os.unlink(tmp_path)
 
@@ -97,6 +108,7 @@ async def upload_and_parse_excel(
             status_code=500,
             detail=f"Erreur lors du parsing du fichier: {str(e)}",
         )
+
 
 @router.post("/import")
 async def import_data_to_db(

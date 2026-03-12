@@ -49,8 +49,10 @@ async def get_data(
     ),
     header_row: int = Query(default=0, description="Ligne d'en-tête (0-indexed)"),
     mode: Optional[str] = Query(
-        default="student", description="Mode de parsing: 'student', 'ressource' ou 'project'"
-    )):
+        default="student",
+        description="Mode: 'student', 'ressource', 'project'",
+    ),
+):
     """
     Récupère les données depuis un fichier Excel.
     Si aucun chemin n'est fourni, utilise le fichier par défaut.

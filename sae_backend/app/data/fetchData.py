@@ -75,7 +75,9 @@ def check_header(columns: List[str], mode: str) -> List[str]:
     return validated_columns
 
 
-def parse_excel_to_objects(file_path: str, mode: str, header_row: int = 0) -> List[Dict[str, Any]]:
+def parse_excel_to_objects(
+    file_path: str, mode: str, header_row: int = 0
+) -> List[Dict[str, Any]]:
     df = pd.read_excel(file_path, header=header_row)
 
     df.columns = [str(c).strip() for c in df.columns]
@@ -92,10 +94,11 @@ def parse_excel_to_objects(file_path: str, mode: str, header_row: int = 0) -> Li
     records = df.to_dict(orient="records")
     return records
 
-def parse_column_structure(columns: List[str]) -> List[Dict[str, Any]]:
-    """Analyse les noms de colonnes pour construire la hiérarchie UE > Matière > Évaluation."""
 
-    ue_map = {} 
+def parse_column_structure(columns: List[str]) -> List[Dict[str, Any]]:
+    """Analyse les colonnes pour la hiérarchie UE > Matière > Éval."""
+
+    ue_map = {}
     for col in columns:
         col_clean = col.strip()
         m = RE_UE.match(col_clean)
@@ -104,7 +107,7 @@ def parse_column_structure(columns: List[str]) -> List[Dict[str, Any]]:
             ue_map[ue_code] = m.group(1).strip()
 
     def _find_ue(digits_3: str):
-        """Retrouve le code et label UE à partir des 2 premiers chiffres d'un code matière."""
+        """Retrouve l'UE depuis les 2 premiers chiffres."""
         ue_suffix = digits_3[:2]
         ue_code = f"A6BUE{ue_suffix}"
         return ue_code, ue_map.get(ue_code)
@@ -155,7 +158,7 @@ def parse_column_structure(columns: List[str]) -> List[Dict[str, Any]]:
 
             parent_code = None
             for s in reversed(structure):
-                if s["parent_code"] is None:  
+                if s["parent_code"] is None:
                     s_digits = re.search(r"\d{3}", s["code"])
                     if s_digits and s_digits.group() == parent_digits:
                         parent_code = s["code"]
@@ -233,13 +236,16 @@ def import_excel_grades(file_path: str, header_row: int, school_year: str, db):
             )
 
     bulk_insert_grades(db, grades_to_insert)
-    print(f"[IMPORT] {student_count} étudiants importés, {len(grades_to_insert)} notes insérées")
+    count = len(grades_to_insert)
+    print(f"[IMPORT] {student_count} étudiants, {count} notes")
 
     return student_count
 
 
-def build_student_grade_hierarchy(rows) -> List[Dict[str, Any]]:
-    """Construit la hiérarchie UE > Matière > Évaluation depuis les lignes de la base."""
+def build_student_grade_hierarchy(
+    rows,
+) -> List[Dict[str, Any]]:
+    """Hiérarchie UE > Matière > Éval depuis la base."""
     students = {}
     for row in rows:
         key = (row["student_last_name"], row["student_first_name"])

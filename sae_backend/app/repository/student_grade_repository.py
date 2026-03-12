@@ -1,7 +1,6 @@
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-
 ENSURE_TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS StudentGrade (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -48,7 +47,10 @@ def bulk_insert_grades(db: Session, grades: list):
     db.commit()
 
 
-def get_grades_by_student(db: Session, last_name: str, first_name: str, school_year: str = None):
+def get_grades_by_student(
+    db: Session, last_name: str,
+    first_name: str, school_year: str = None,
+):
     query = (
         "SELECT * FROM StudentGrade "
         "WHERE student_last_name = :last_name AND student_first_name = :first_name"
