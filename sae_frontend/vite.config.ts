@@ -35,6 +35,11 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './vitest.setup.js',
     include: ['src/**/*.test.{js,ts}'],
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+      },
+    },
     coverage: {
       provider: 'v8',
       reporter: ['lcov'],
