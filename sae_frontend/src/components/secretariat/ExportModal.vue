@@ -30,7 +30,7 @@ function submitExport(type : string) {
 
     <div class="space-y-4">
       <div>
-        <label class="text-xs font-bold uppercase block mb-2">Type d'annotation</label>
+        <label class="text-xs font-bold uppercase block mb-2">Type de données à exporter:</label>
         <select
           v-model="typeExport.type"
           class="w-full border border-gray-border rounded-xl p-3 bg-white focus:ring-2 focus:ring-blue-primary outline-none"
