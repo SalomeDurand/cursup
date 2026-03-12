@@ -28,7 +28,8 @@ def bulk_insert_grades(db: Session, grades: list):
     """Insert ou met à jour les notes en base."""
     for g in grades:
         db.execute(
-            text("""
+            text(
+                """
                 INSERT INTO StudentGrade
                     (student_last_name, student_first_name, code, label,
                      ue_code, ue_label, parent_subject_code, value, school_year)
@@ -41,15 +42,18 @@ def bulk_insert_grades(db: Session, grades: list):
                     ue_code = VALUES(ue_code),
                     ue_label = VALUES(ue_label),
                     parent_subject_code = VALUES(parent_subject_code)
-            """),
+            """
+            ),
             g,
         )
     db.commit()
 
 
 def get_grades_by_student(
-    db: Session, last_name: str,
-    first_name: str, school_year: str = None,
+    db: Session,
+    last_name: str,
+    first_name: str,
+    school_year: str = None,
 ):
     query = (
         "SELECT * FROM StudentGrade "

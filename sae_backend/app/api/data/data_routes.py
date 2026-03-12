@@ -165,9 +165,7 @@ async def list_students(
 @router.get("/students/grades")
 async def get_student_grades_route(
     last_name: Optional[str] = Query(default=None, description="Nom de l'étudiant"),
-    first_name: Optional[str] = Query(
-        default=None, description="Prénom de l'étudiant"
-    ),
+    first_name: Optional[str] = Query(default=None, description="Prénom de l'étudiant"),
     school_year: Optional[str] = Query(default=None, description="Année scolaire"),
     db: Session = Depends(get_db),
 ):

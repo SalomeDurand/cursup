@@ -31,12 +31,14 @@ def get_tickets(db: Session):
 
 
 def add_ticket(data: Ticket, db: Session):
-    query = text("""
+    query = text(
+        """
                  INSERT INTO Tickets (objet, demandeur, status, priorite,
                                       assigne, description)
                  VALUES (:objet, :demandeur, :status, :priorite,
                          :assigne, :description)
-                 """)
+                 """
+    )
     db.execute(
         query,
         {
