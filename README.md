@@ -35,8 +35,8 @@ MARIADB_USER=user_sae
 MARIADB_PASSWORD=user_password
  
 # SSL Certificates (generated in step 4)
-SSL_KEYFILE=/app/certs/key.pem
-SSL_CERTFILE=/app/certs/cert.pem
+SSL_KEYFILE=/certs/localhost.key
+SSL_CERTFILE=/certs/localhost.crt
 ```
  
 #### Backend .env
@@ -61,17 +61,17 @@ The certificates are not versioned. Each developer must generate them locally.
 Run the following command from the root of the project:
  
 ```shell
-mkdir -p sae_backend/certs
+mkdir -p certs
 openssl req -x509 -newkey rsa:4096 \
-  -keyout sae_backend/certs/key.pem \
-  -out sae_backend/certs/cert.pem \
+  -keyout certs/localhost.key \
+  -out certs/localhost.crt \
   -days 365 -nodes \
   -subj "/CN=localhost"
 ```
  
 This generates two files:
-- `sae_backend/certs/key.pem` → private key
-- `sae_backend/certs/cert.pem` → self-signed certificate
+- `certs/localhost.key` → private key
+- `certs/localhost.crt` → self-signed certificate
  
 #### Accept the certificate in your browser
  

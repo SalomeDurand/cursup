@@ -70,7 +70,7 @@ describe('useExperiences', () => {
     await removeExperience(1)
 
     expect(fetch).toHaveBeenCalledWith(
-      'http://localhost:8000/experiences/1',
+      'https://localhost:8000/experiences/1',
       { method: 'DELETE' }
     )
 

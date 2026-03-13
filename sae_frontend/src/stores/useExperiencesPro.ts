@@ -28,7 +28,7 @@ const experiences = ref<Experience[]>([])
 export function useExperiences() {
 
   async function fetchExperiences() {
-    const res = await fetch('http://localhost:8000/experiences/get_experiences')
+    const res = await fetch('https://localhost:8000/experiences/get_experiences')
     const data = await res.json()
 
     experiences.value = data.map((exp: ExperienceFromAPI) => ({
@@ -45,17 +45,17 @@ export function useExperiences() {
   }
 
   async function addExperience(exp: Experience) {
-    await fetch('http://localhost:8000/experiences/add_experience', {
+    await fetch('https://localhost:8000/experiences/add_experience', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         company_name: exp.entreprise,
         job_title: exp.poste,
         start_date: exp.dateDebut,
-        end_date: exp.dateFin ?? null,
-        description: exp.description ?? null,
-        skills_details: exp.skillsDetails ?? null,
-        improvement: exp.improvement ?? null,
+        end_date: exp.dateFin !== '' ? exp.dateFin : null,
+        description: exp.description !== '' ? exp.description : null,
+        skills_details: exp.skillsDetails !== '' ? exp.skillsDetails : null,
+        improvement: exp.improvement !== '' ? exp.improvement : null,
       }),
     })
 
@@ -63,7 +63,7 @@ export function useExperiences() {
   }
 
   async function removeExperience(id: number) {
-    await fetch(`http://localhost:8000/experiences/${id}`, {
+    await fetch(`https://localhost:8000/experiences/${id}`, {
       method: 'DELETE',
     })
 

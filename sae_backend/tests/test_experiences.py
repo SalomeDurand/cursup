@@ -52,11 +52,11 @@ def test_delete_experience(client):
     experiences = client.get("/experiences/get_experiences").json()
     exp_id = experiences[0]["id"]
 
-    response = client.delete(f"/experiences/experiences/{exp_id}")
+    response = client.delete(f"/experiences/{exp_id}")
     assert response.status_code == 200
     assert response.json()["message"] == f"Experience {exp_id} deleted successfully"
 
 
 def test_delete_experience_not_found(client):
-    response = client.delete("/experiences/experiences/99999")
+    response = client.delete("/experiences/99999")
     assert response.status_code == 404
