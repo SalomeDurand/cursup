@@ -51,7 +51,7 @@ const header = computed(() => {
     </AppSidebar>
 
     <div class="flex-1 flex flex-col overflow-hidden">
-      <AppHeader v-if="header" :hasSearch="header.hasSearch">
+      <AppHeader v-if="header" :hasSearch="header.hasSearch ?? false">
         <template #title>{{ header.title }}</template>
         <template #description>{{ header.description }}</template>
         <template #user_name>John Doe</template>

@@ -11,7 +11,7 @@ DB_USER = os.getenv("MARIADB_USER")
 DB_PASSWORD = os.getenv("MARIADB_PASSWORD")
 DB_NAME = os.getenv("MARIADB_DATABASE")
 DB_HOST = os.getenv("DB_HOST")
-DB_PORT = int(os.getenv("DB_PORT"))
+DB_PORT = int(os.getenv("MARIADB_PORT", "3306"))
 
 SQLALCHEMY_DATABASE_URL = URL.create(
     drivername="mysql+pymysql",

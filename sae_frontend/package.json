@@ -14,7 +14,11 @@
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix",
     "test": "vitest run",
-    "format": "prettier --write src/"
+    "format": "prettier --write src/",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "docs:generate": "vue-docgen"
   },
   "dependencies": {
     "@pinia/testing": "^1.0.3",
@@ -39,6 +43,7 @@
     "@tsconfig/node22": "^22.0.2",
     "@types/node": "^22.19.3",
     "@vitejs/plugin-vue": "^6.0.1",
+    "@vitest/coverage-v8": "^4.0.18",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.6.0",
     "@vue/test-utils": "^2.4.6",
@@ -56,7 +61,10 @@
     "unplugin-icons": "^22.5.0",
     "vite": "^7.0.6",
     "vite-plugin-vue-devtools": "^8.0.0",
+    "vitepress": "^2.0.0-alpha.16",
+    "vitepress-sidebar": "^1.33.1",
     "vitest": "^4.0.16",
+    "vue-docgen-cli": "^4.79.0",
     "vue-tsc": "^3.0.4"
   }
 }
