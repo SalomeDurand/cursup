@@ -4,7 +4,7 @@ import { nextTick } from 'vue'
 import SurveyEditor from '@/components/survey/SurveyEditor.vue'
 import { useSurveyStore, type Survey } from '@/stores/surveyStore'
 import { useRoute } from 'vue-router'
-import * as surveyValidator from '@/components/survey/surveyValidator'
+import * as surveyValidator from '@/surveyValidator.ts'
 
 vi.mock('vue-router', () => ({
   useRoute: vi.fn(),

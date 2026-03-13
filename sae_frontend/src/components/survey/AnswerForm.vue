@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import QuestionRenderer from './QuestionRenderer.vue'
 import { useSurveyStore, type SurveyAnswerValue, type Answer } from '@/stores/surveyStore'
 import { useUserStore } from '@/stores/userStore'
-import { validateSurveyAnswers, formatValidationErrors, convertValidatedAnswers } from './surveyValidator'
+import { validateSurveyAnswers, formatValidationErrors, convertValidatedAnswers } from '../../surveyValidator.ts'
 
 const route = useRoute()
 const router = useRouter()

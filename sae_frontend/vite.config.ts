@@ -24,7 +24,13 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './vitest.setup.js',
-    include: ['src/**/*.test.{js,ts}']
+    include: ['src/**/*.test.{js,ts}'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['lcov'],
+      reportsDirectory: './coverage',
+      include: ['src/**/*.{js,ts,vue}'],
+    }
   },
   server: {
     proxy: {

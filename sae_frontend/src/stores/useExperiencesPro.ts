@@ -26,7 +26,7 @@ type ExperienceFromAPI = {
 const experiences = ref<Experience[]>([])
 
 async function fetchExperiences() {
-  const res = await fetch('http://localhost:8000/get_experiences')
+  const res = await fetch('http://localhost:8000/experiences/get_experiences')
   const data = await res.json()
   experiences.value = data.map((exp: ExperienceFromAPI) => ({
     id: exp.id,
@@ -43,7 +43,7 @@ async function fetchExperiences() {
 
 export function useExperiences() {
   async function addExperience(exp: Experience) {
-    await fetch('http://localhost:8000/add_experience', {
+    await fetch('http://localhost:8000/experiences/add_experience', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
