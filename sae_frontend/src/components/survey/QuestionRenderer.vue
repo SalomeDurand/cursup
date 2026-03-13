@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import type { Question } from '@/stores/surveyStore'
-import type { SurveyAnswerValue } from '@/stores/surveyStore'
+import type { Question, SurveyAnswerValue } from '@/stores/surveyStore'
 
 const props = defineProps<{
   question: Question
@@ -10,7 +9,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: SurveyAnswerValue): void
+  'update:modelValue': [value: SurveyAnswerValue]
 }>()
 
 function updateModel(val: SurveyAnswerValue) {

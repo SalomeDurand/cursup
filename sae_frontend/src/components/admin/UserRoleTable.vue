@@ -104,7 +104,8 @@ defineExpose({
 
 <template>
   <div class="flex flex-col border border-gray-border rounded-xl bg-white">
-    <table class="w-full text-left table-auto border-collapse">
+    <table class="w-full text-left table-auto border-collapse"
+           aria-label="Liste des utilisateurs avec leurs rôles">
       <thead>
       <tr class="border-b border-gray-border">
         <th v-for="header in headers" :key="header.key" class="px-6 py-4 text-sm font-semibold uppercase">

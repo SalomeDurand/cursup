@@ -20,16 +20,17 @@ services:
       - "8000:8000"
     volumes:
       - ./sae_backend:/app
+      - ./certs:/certs:ro
     depends_on:
       - db
     env_file: .env
     environment:
       - DATABASE_URL=mysql+pymysql://${MARIADB_USER}:${MARIADB_PASSWORD}@db:3306/${MARIADB_DATABASE}
       - PYTHONPATH=/app/app
-      - MARIADB_USER:${MARIADB_USER}
-      - MARIADB_PASSWORD:${MARIADB_PASSWORD}
-      - MARIADB_DATABASE:${MARIADB_DATABASE}
-      - PYTHONPATH=/app/app
+      - MARIADB_USER=${MARIADB_USER}
+      - MARIADB_PASSWORD=${MARIADB_PASSWORD}
+      - MARIADB_DATABASE=${MARIADB_DATABASE}
+
   frontend:
     build: ./sae_frontend
     container_name: sae_vue_app
@@ -40,6 +41,7 @@ services:
     volumes:
       - ./sae_frontend:/app
       - /app/node_modules
+      - ./certs:/certs:ro
     depends_on:
       - backend
 
