@@ -52,7 +52,12 @@ def add_experience(data: ProfessionalExperience, db: Session):
 
 
 def delete_experience_by_id(exp_id: int, db: Session):
-    query = text("DELETE FROM ProfessionalExperience WHERE id = :id")
-    db.execute(query, {"id": exp_id})
+    query = text("SELECT id FROM ProfessionalExperience WHERE id = :id")
+    result = db.execute(query, {"id": exp_id}).first()
+    if result is None:
+        return None
+    db.execute(
+        text("DELETE FROM ProfessionalExperience WHERE id = :id"), {"id": exp_id}
+    )
     db.commit()
     return {"message": f"Experience {exp_id} deleted successfully"}
