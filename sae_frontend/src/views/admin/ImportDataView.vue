@@ -48,7 +48,7 @@ function handleImport(sectionTitle: string, event: Event) {
   RecentActivity.value.unshift({
     title: `Import : ${sectionTitle}`,
     desc: `Par ${currentUser} (${fileName})`,
-    icon: markRaw(Check), // markRaw avoids unnecessary calculations on the component
+    icon: markRaw(Check),
     iconName: 'check',
     color: "text-green-primary",
     bg: "bg-green-light"

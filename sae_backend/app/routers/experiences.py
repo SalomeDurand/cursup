@@ -21,7 +21,7 @@ def post_experiences(data: ProfessionalExperience, db: Session = Depends(get_db)
     return add_experience(data, db)
 
 
-@router.delete("/experiences/{exp_id}")
+@router.delete("/{exp_id}")
 def delete_experience_route(
     exp_id: int = Path(..., description="ID de l'expérience à supprimer"),
     db: Session = Depends(get_db),

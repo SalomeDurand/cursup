@@ -41,7 +41,7 @@ function handleImport(sectionTitle: string, event: Event) {
   const target = event.target as HTMLInputElement;
   const file = target.files?.[0];
   const fileName = file ? file.name : "fichier_inconnu.csv";
-  const currentUser = userStore.email || "Admin";
+  const currentUser = userStore.email ?? "Admin";
   RecentActivity.value.unshift({
     title: `Import : ${sectionTitle}`,
     desc: `Par ${currentUser} (${fileName})`,

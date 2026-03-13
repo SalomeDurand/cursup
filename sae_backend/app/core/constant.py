@@ -1,9 +1,12 @@
+HASHED_SECRET = (
+    "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW"  # NOSONAR
+)
+
 fake_users_db = {
     "student@example.com": {
         "id": 1,
         "email": "student@example.com",
-        "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn9"
-        "6p36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "hashed_password": HASHED_SECRET,
         "full_name": "Student Doe",
         "roles": ["student"],
         "is_active": True,
@@ -11,8 +14,7 @@ fake_users_db = {
     "admin@example.com": {
         "id": 2,
         "email": "admin@example.com",
-        "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p"
-        "36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "hashed_password": HASHED_SECRET,
         "full_name": "Admin User",
         "roles": ["admin"],
         "is_active": True,
@@ -20,8 +22,7 @@ fake_users_db = {
     "teacher@example.com": {
         "id": 3,
         "email": "teacher@example.com",
-        "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p"
-        "36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "hashed_password": HASHED_SECRET,
         "full_name": "teacher User",
         "roles": ["teacher"],
         "is_active": True,
@@ -29,8 +30,7 @@ fake_users_db = {
     "headteacher@example.com": {
         "id": 4,
         "email": "headteacher@example.com",
-        "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96"
-        "p36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "hashed_password": HASHED_SECRET,
         "full_name": "headteacher User",
         "roles": ["headteacher"],
         "is_active": True,
@@ -38,8 +38,7 @@ fake_users_db = {
     "director@example.com": {
         "id": 5,
         "email": "director@example.com",
-        "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p"
-        "36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "hashed_password": HASHED_SECRET,
         "full_name": "director User",
         "roles": ["director"],
         "is_active": True,
@@ -47,8 +46,7 @@ fake_users_db = {
     "secretariat@example.com": {
         "id": 6,
         "email": "secretariat@example.com",
-        "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p3"
-        "6WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "hashed_password": HASHED_SECRET,
         "full_name": "secretariat User",
         "roles": ["secretariat"],
         "is_active": True,
@@ -56,8 +54,7 @@ fake_users_db = {
     "alumni@example.com": {
         "id": 7,
         "email": "alumni@example.com",
-        "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn"
-        "96p36WQoeG6Lruj3vjPGga31lW",  # "secret"
+        "hashed_password": HASHED_SECRET,
         "full_name": "alumni User",
         "roles": ["alumni"],
         "is_active": True,

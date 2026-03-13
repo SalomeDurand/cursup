@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useSurveyStore, type Survey } from '@/stores/surveyStore'
+import { useSurveyStore, type Survey, type Question } from '@/stores/surveyStore'
 import type { Student } from '@/types/student'
 
 const surveyStore = useSurveyStore()
 const selectedSurveyId = ref<number | null>(null)
 
 const selectedSurvey = computed(() =>
-  surveyStore.surveys.find(s => s.id === selectedSurveyId.value)
+  surveyStore.surveys.find((s) => s.id === selectedSurveyId.value),
 )
 
 function getTargetedStudents(survey: Survey): Student[] {
-  const allStudents: Student[] = []
+  const allStudents: Student[] = surveyStore.getStudents()
 
   if (!survey.targetGroup || survey.targetGroup === 'all') {
     return allStudents
   }
 
-  return allStudents.filter(s => s.group === survey.targetGroup)
+  return allStudents.filter((s) => s.group === survey.targetGroup)
 }
 
 const responses = computed(() => {
@@ -31,13 +31,11 @@ const stats = computed(() => {
   const targetedStudents = getTargetedStudents(selectedSurvey.value)
   const totalExpected = targetedStudents.length
   const totalResponses = responses.value.length
-  const responseRate = totalExpected > 0
-    ? Math.round((totalResponses / totalExpected) * 100)
-    : 0
+  const responseRate = totalExpected > 0 ? Math.round((totalResponses / totalExpected) * 100) : 0
 
-  const respondentIds = responses.value.map(r => r.studentId)
-  const respondents = targetedStudents.filter(s => respondentIds.includes(s.id))
-  const nonRespondents = targetedStudents.filter(s => !respondentIds.includes(s.id))
+  const respondentIds = responses.value.map((r) => r.studentId)
+  const respondents = targetedStudents.filter((s) => respondentIds.includes(s.id))
+  const nonRespondents = targetedStudents.filter((s) => !respondentIds.includes(s.id))
 
   return {
     totalExpected,
@@ -45,91 +43,94 @@ const stats = computed(() => {
     responseRate,
     respondents,
     nonRespondents,
-    questionCount: selectedSurvey.value.questions.length
+    questionCount: selectedSurvey.value.questions.length,
   }
 })
+
+const completionRate = (count: number, total: number) =>
+  total > 0 ? Math.round((count / total) * 100) : 0
+
+const computeTextStats = (question: Question, answers: unknown[], total: number) => {
+  const textAnswers = answers.filter((a) => a && String(a).trim() !== '')
+  return {
+    question,
+    type: 'text' as const,
+    totalAnswers: textAnswers.length,
+    responses: textAnswers,
+    completionRate: completionRate(textAnswers.length, total),
+  }
+}
+
+const computeNumberStats = (question: Question, answers: unknown[], total: number) => {
+  const numAnswers = answers.filter((a) => a !== null && a !== undefined && !isNaN(Number(a)))
+  const numbers = numAnswers.map((a) => Number(a))
+  return {
+    question,
+    type: 'number' as const,
+    totalAnswers: numAnswers.length,
+    average:
+      numbers.length > 0 ? (numbers.reduce((s, n) => s + n, 0) / numbers.length).toFixed(2) : '0',
+    min: numbers.length > 0 ? Math.min(...numbers) : 0,
+    max: numbers.length > 0 ? Math.max(...numbers) : 0,
+    completionRate: completionRate(numAnswers.length, total),
+  }
+}
+
+const computeRadioStats = (question: Question, answers: unknown[], total: number) => {
+  const radioAnswers = answers.filter((a) => a)
+  const distribution: Record<string, number> = {}
+  radioAnswers.forEach((a) => {
+    const val = String(a)
+    distribution[val] = (distribution[val] || 0) + 1
+  })
+  return {
+    question,
+    type: 'radio' as const,
+    totalAnswers: radioAnswers.length,
+    distribution,
+    completionRate: completionRate(radioAnswers.length, total),
+  }
+}
+
+const computeCheckboxStats = (question: Question, answers: unknown[], total: number) => {
+  const distribution: Record<string, number> = {}
+  const checkboxAnswers = answers.filter((a) => Array.isArray(a) && a.length > 0)
+  answers.forEach((a) => {
+    if (Array.isArray(a)) {
+      a.forEach((option) => {
+        distribution[option] = (distribution[option] || 0) + 1
+      })
+    }
+  })
+  return {
+    question,
+    type: 'checkbox' as const,
+    totalAnswers: checkboxAnswers.length,
+    distribution,
+    completionRate: completionRate(checkboxAnswers.length, total),
+  }
+}
 
 const questionStats = computed(() => {
   if (!selectedSurvey.value) return []
 
-  return selectedSurvey.value.questions.map(question => {
-    const answers = responses.value.map(r => r.answers[question.id])
+  const total = responses.value.length
+
+  return selectedSurvey.value.questions.map((question) => {
+    const answers = responses.value.map((r) => r.answers[question.id])
 
     switch (question.type) {
       case 'text':
       case 'textarea':
-        const textAnswers = answers.filter(a => a && String(a).trim() !== '')
-        return {
-          question,
-          type: 'text' as const,
-          totalAnswers: textAnswers.length,
-          responses: textAnswers,
-          completionRate: responses.value.length > 0
-            ? Math.round((textAnswers.length / responses.value.length) * 100)
-            : 0
-        }
-
+        return computeTextStats(question, answers, total)
       case 'number':
-        const numAnswers = answers.filter(a => a !== null && a !== undefined && !isNaN(Number(a)))
-        const numbers = numAnswers.map(a => Number(a))
-        return {
-          question,
-          type: 'number' as const,
-          totalAnswers: numAnswers.length,
-          average: numbers.length > 0
-            ? (numbers.reduce((sum, n) => sum + n, 0) / numbers.length).toFixed(2)
-            : '0',
-          min: numbers.length > 0 ? Math.min(...numbers) : 0,
-          max: numbers.length > 0 ? Math.max(...numbers) : 0,
-          completionRate: responses.value.length > 0
-            ? Math.round((numAnswers.length / responses.value.length) * 100)
-            : 0
-        }
-
+        return computeNumberStats(question, answers, total)
       case 'radio':
-        const radioAnswers = answers.filter(a => a)
-        const radioCounts: Record<string, number> = {}
-        radioAnswers.forEach(answer => {
-          const val = String(answer)
-          radioCounts[val] = (radioCounts[val] || 0) + 1
-        })
-        return {
-          question,
-          type: 'radio' as const,
-          totalAnswers: radioAnswers.length,
-          distribution: radioCounts,
-          completionRate: responses.value.length > 0
-            ? Math.round((radioAnswers.length / responses.value.length) * 100)
-            : 0
-        }
-
+        return computeRadioStats(question, answers, total)
       case 'checkbox':
-        const checkboxCounts: Record<string, number> = {}
-        const checkboxAnswers = answers.filter(a => Array.isArray(a) && a.length > 0)
-        answers.forEach(answer => {
-          if (Array.isArray(answer)) {
-            answer.forEach(option => {
-              checkboxCounts[option] = (checkboxCounts[option] || 0) + 1
-            })
-          }
-        })
-        return {
-          question,
-          type: 'checkbox' as const,
-          totalAnswers: checkboxAnswers.length,
-          distribution: checkboxCounts,
-          completionRate: responses.value.length > 0
-            ? Math.round((checkboxAnswers.length / responses.value.length) * 100)
-            : 0
-        }
-
+        return computeCheckboxStats(question, answers, total)
       default:
-        return {
-          question,
-          type: 'unknown' as const,
-          totalAnswers: 0,
-          completionRate: 0
-        }
+        return { question, type: 'unknown' as const, totalAnswers: 0, completionRate: 0 }
     }
   })
 })
@@ -163,6 +164,8 @@ function getGroupLabel(group?: string): string {
   if (!group || group === 'all') return 'Tous les étudiants'
   return group
 }
+
+defineExpose({ selectedSurveyId, viewDetails, backToList, getResponseRateColor, getGroupLabel, questionStats, stats })
 </script>
 
 <template>
@@ -182,9 +185,7 @@ function getGroupLabel(group?: string): string {
           @click="viewDetails(survey.id)"
         >
           <h2 class="text-lg font-semibold mb-2">{{ survey.title }}</h2>
-          <p class="text-sm text-gray-600 mb-1">
-            {{ survey.questions.length }} question(s)
-          </p>
+          <p class="text-sm text-gray-600 mb-1">{{ survey.questions.length }} question(s)</p>
           <p class="text-sm text-gray-600 mb-4">
             {{ getGroupLabel(survey.targetGroup) }}
           </p>
@@ -212,7 +213,8 @@ function getGroupLabel(group?: string): string {
           {{ selectedSurvey.description }}
         </p>
         <p class="text-sm text-gray-600">
-          Groupe ciblé : <span class="font-medium">{{ getGroupLabel(selectedSurvey.targetGroup) }}</span>
+          Groupe ciblé :
+          <span class="font-medium">{{ getGroupLabel(selectedSurvey.targetGroup) }}</span>
         </p>
       </div>
 
@@ -314,7 +316,10 @@ function getGroupLabel(group?: string): string {
                 <span class="inline-block px-2 py-1 bg-gray-100 text-xs rounded">
                   {{ stat.question.type }}
                 </span>
-                <span v-if="stat.question.required" class="inline-block px-2 py-1 bg-red-100 text-red-700 text-xs rounded">
+                <span
+                  v-if="stat.question.required"
+                  class="inline-block px-2 py-1 bg-red-100 text-red-700 text-xs rounded"
+                >
                   Obligatoire
                 </span>
               </div>
@@ -360,10 +365,7 @@ function getGroupLabel(group?: string): string {
 
           <div v-if="stat.type === 'radio' || stat.type === 'checkbox'" class="mt-4">
             <div class="space-y-3">
-              <div
-                v-for="(count, option) in stat.distribution"
-                :key="option"
-              >
+              <div v-for="(count, option) in stat.distribution" :key="option">
                 <div class="flex justify-between text-sm mb-1">
                   <span class="font-medium">{{ option }}</span>
                   <span class="text-gray-600">
@@ -375,7 +377,10 @@ function getGroupLabel(group?: string): string {
                     class="bg-blue-primary h-3 rounded-full transition-all flex items-center justify-end pr-2"
                     :style="{ width: `${getPercentage(count, stats.totalResponses)}%` }"
                   >
-                    <span v-if="getPercentage(count, stats.totalResponses) > 15" class="text-xs text-white font-medium">
+                    <span
+                      v-if="getPercentage(count, stats.totalResponses) > 15"
+                      class="text-xs text-white font-medium"
+                    >
                       {{ count }}
                     </span>
                   </div>

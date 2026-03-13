@@ -1,3 +1,6 @@
+import os
+
+import uvicorn
 from api.data.data_routes import router as data_router
 from core.config import settings
 from core.database.database import get_db
@@ -14,9 +17,8 @@ router = FastAPI(
 router.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:8080",
-        "http://127.0.0.1:8080",
-        "http://0.0.0.0:8080",
+        "https://localhost:8080",
+        "https://127.0.0.1:8080",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -47,3 +49,13 @@ def test_db_connection(db: Session = Depends(get_db)):
         return {"status": "success", "message": "Connexion à MariaDB réussie !"}
     except Exception as e:
         return {"status": "error", "message": str(e)}
+
+
+if __name__ == "__main__":
+    uvicorn.run(
+        "main:router",
+        host="0.0.0.0",
+        port=8000,
+        ssl_keyfile=os.getenv("SSL_KEYFILE"),
+        ssl_certfile=os.getenv("SSL_CERTFILE"),
+    )

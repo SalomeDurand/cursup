@@ -1,5 +1,5 @@
 from datetime import timedelta
-from typing import Any
+from typing import Any, Optional
 
 from auth.jwt_handler import create_access_token, create_refresh_token, decode_token
 from auth.utils import verify_password
@@ -18,7 +18,7 @@ router = APIRouter(prefix=f"{settings.API_STR}/auth")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/auth/login")
 
 
-def authenticate_user(user_number: str, password: str) -> User:
+def authenticate_user(user_number: str, password: str) -> Optional[User]:
     print(f"Tentative de connexion pour : {user_number}")
     user = get_user_by_number(user_number)
 

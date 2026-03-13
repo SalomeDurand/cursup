@@ -8,7 +8,7 @@ interface Student {
   group: string;
 }
 
-interface jsPDFWithAutoTable extends jsPDF {
+interface JsPDFWithAutoTable extends jsPDF {
   lastAutoTable: {
     finalY: number;
   };
@@ -59,7 +59,7 @@ export const usePdfService = () => {
       }
     });
 
-    const finalY = (doc as jsPDFWithAutoTable).lastAutoTable.finalY || 150;
+    const finalY = (doc as JsPDFWithAutoTable).lastAutoTable.finalY || 150;
     doc.setFontSize(12);
     doc.text(`Nb étudiant total : ${filteredAndSortedStudents.length}`, 14, finalY + 15);
 

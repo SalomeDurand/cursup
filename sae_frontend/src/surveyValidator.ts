@@ -1,73 +1,48 @@
 import * as v from 'valibot'
-import type { Survey, SurveyAnswerValue } from '@/stores/surveyStore.ts'
+import type { Question, Survey, SurveyAnswerValue } from '@/stores/surveyStore.ts'
 
 type QuestionSchema = v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+
+const schemaForText = (required: boolean) =>
+  required
+    ? v.pipe(v.string('Cette question doit être du texte'), v.minLength(1, 'Cette question est obligatoire'))
+    : v.optional(v.string(), '')
+
+const schemaForNumber = (required: boolean) =>
+  required
+    ? v.pipe(v.number('Cette question doit être un nombre'), v.minValue(0, 'Veuillez entrer un nombre valide'))
+    : v.optional(v.number())
+
+const schemaForRadio = (required: boolean, options?: string[]) =>
+  required
+    ? v.pipe(
+      v.string('Veuillez sélectionner une option'),
+      v.minLength(1, 'Veuillez sélectionner une option'),
+      v.custom((val) => options?.includes(val as string) ?? true, 'Option invalide')
+    )
+    : v.optional(v.string())
+
+const schemaForCheckbox = (required: boolean, options?: string[]) =>
+  required
+    ? v.pipe(
+      v.array(v.string(), 'Veuillez sélectionner au moins une option'),
+      v.minLength(1, 'Veuillez sélectionner au moins une option'),
+      v.custom((val) => !options || (val as string[]).every(o => options.includes(o)), 'Options invalides')
+    )
+    : v.optional(v.array(v.string()), [])
 
 export function createSurveySchema(survey: Survey) {
   const shape: Record<string, QuestionSchema> = {}
 
   survey.questions.forEach((q) => {
     const key = String(q.id)
-
     switch (q.type) {
       case 'text':
-      case 'textarea':
-        if (q.required) {
-          shape[key] = v.pipe(
-            v.string('Cette question doit être du texte'),
-            v.minLength(1, 'Cette question est obligatoire')
-          )
-        } else {
-          shape[key] = v.optional(v.string(), '')
-        }
-        break
-
-      case 'number':
-        if (q.required) {
-          shape[key] = v.pipe(
-            v.number('Cette question doit être un nombre'),
-            v.minValue(0, 'Veuillez entrer un nombre valide')
-          )
-        } else {
-          shape[key] = v.optional(v.number())
-        }
-        break
-
-      case 'radio':
-        if (q.required) {
-          shape[key] = v.pipe(
-            v.string('Veuillez sélectionner une option'),
-            v.minLength(1, 'Veuillez sélectionner une option'),
-            v.custom(
-              (val) => q.options?.includes(val as string) ?? true,
-              'Option invalide'
-            )
-          )
-        } else {
-          shape[key] = v.optional(v.string())
-        }
-        break
-
-      case 'checkbox':
-        if (q.required) {
-          shape[key] = v.pipe(
-            v.array(v.string(), 'Veuillez sélectionner au moins une option'),
-            v.minLength(1, 'Veuillez sélectionner au moins une option'),
-            v.custom(
-              (val) => {
-                if (!q.options) return true
-                return (val as string[]).every(v => q.options?.includes(v))
-              },
-              'Options invalides'
-            )
-          )
-        } else {
-          shape[key] = v.optional(v.array(v.string()), [])
-        }
-        break
-
-      default:
-        shape[key] = v.optional(v.string())
+      case 'textarea': shape[key] = schemaForText(q.required);              break
+      case 'number':   shape[key] = schemaForNumber(q.required);            break
+      case 'radio':    shape[key] = schemaForRadio(q.required, q.options);  break
+      case 'checkbox': shape[key] = schemaForCheckbox(q.required, q.options); break
+      default:         shape[key] = v.optional(v.string())
     }
   })
 
@@ -100,7 +75,6 @@ export function validateSurveyAnswers(
 ) {
   const schema = createSurveySchema(survey)
 
-  // Normaliser les réponses avant validation
   const normalizedAnswers = normalizeAnswers(answers)
 
   survey.questions.forEach((q) => {
@@ -162,44 +136,45 @@ export function convertValidatedAnswers(
   return converted
 }
 
+const validateSurveyTitle = (survey: Survey, errors: string[]) => {
+  if (!survey.title || survey.title.trim().length === 0)
+    errors.push('Le titre du questionnaire est obligatoire')
+}
+
+const validateSurveyQuestions = (survey: Survey, errors: string[]) => {
+  if (!survey.questions || survey.questions.length === 0)
+    errors.push('Le questionnaire doit contenir au moins une question')
+}
+
+const validateQuestionOptions = (q: Question, index: number, errors: string[]) => {
+  if (!q.options || q.options.length === 0) {
+    errors.push(`Question ${index + 1} : Les options sont obligatoires pour ce type de question`)
+  } else if (q.options.length < 2) {
+    errors.push(`Question ${index + 1} : Au moins 2 options sont nécessaires`)
+  }
+
+  const emptyOptions = q.options?.filter(opt => !opt || opt.trim().length === 0) ?? []
+  if (emptyOptions.length > 0)
+    errors.push(`Question ${index + 1} : Toutes les options doivent avoir un texte`)
+}
+
+const validateQuestion = (q: Question, index: number, errors: string[]) => {
+  if (!q.label || q.label.trim().length === 0)
+    errors.push(`Question ${index + 1} : Le libellé est obligatoire`)
+
+  if (!q.type)
+    errors.push(`Question ${index + 1} : Le type de question est obligatoire`)
+
+  if (q.type === 'radio' || q.type === 'checkbox')
+    validateQuestionOptions(q, index, errors)
+}
+
 export function validateSurveyCreation(survey: Survey): { valid: boolean; errors: string[] } {
   const errors: string[] = []
 
-  if (!survey.title || survey.title.trim().length === 0) {
-    errors.push('Le titre du questionnaire est obligatoire')
-  }
+  validateSurveyTitle(survey, errors)
+  validateSurveyQuestions(survey, errors)
+  survey.questions?.forEach((q, i) => validateQuestion(q, i, errors))
 
-  if (!survey.questions || survey.questions.length === 0) {
-    errors.push('Le questionnaire doit contenir au moins une question')
-  }
-
-  if (survey.questions && survey.questions.length > 0) {
-    survey.questions.forEach((q, index) => {
-      if (!q.label || q.label.trim().length === 0) {
-        errors.push(`Question ${index + 1} : Le libellé est obligatoire`)
-      }
-
-      if (!q.type) {
-        errors.push(`Question ${index + 1} : Le type de question est obligatoire`)
-      }
-
-      if ((q.type === 'radio' || q.type === 'checkbox')) {
-        if (!q.options || q.options.length === 0) {
-          errors.push(`Question ${index + 1} : Les options sont obligatoires pour ce type de question`)
-        } else if (q.options.length < 2) {
-          errors.push(`Question ${index + 1} : Au moins 2 options sont nécessaires`)
-        }
-
-        const emptyOptions = q.options?.filter(opt => !opt || opt.trim().length === 0) || []
-        if (emptyOptions.length > 0) {
-          errors.push(`Question ${index + 1} : Toutes les options doivent avoir un texte`)
-        }
-      }
-    })
-  }
-
-  return {
-    valid: errors.length === 0,
-    errors
-  }
+  return { valid: errors.length === 0, errors }
 }

@@ -19,7 +19,7 @@ export const useUserStore = defineStore('user', () => {
 
       const decoded = jwtDecode<TokenPayload>(token)
 
-      email.value = decoded.email || null
+      email.value = decoded.email ?? null
 
       if (Array.isArray(decoded.roles) && decoded.roles.length > 0) {
         role.value = decoded.roles[0]

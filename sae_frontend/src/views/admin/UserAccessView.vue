@@ -55,6 +55,8 @@ const myData = [
 ];
 
 const chosenRole = ref("");
+
+defineExpose({chosenRole})
 </script>
 
 <template>

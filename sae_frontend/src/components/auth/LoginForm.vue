@@ -37,7 +37,7 @@ const handleLogin = async () => {
     formData.append("username", email.value)
     formData.append("password", password.value)
 
-    const response = await axios.post('http://localhost:8000/api/auth/login', formData)
+    const response = await axios.post("https://localhost:8000/api/auth/login", formData, { withCredentials: true })
 
     userStore.login(response.data.access_token)
 
@@ -61,9 +61,11 @@ const handleLogin = async () => {
 }
 
 const handleChangePassword = async () => {
+  console.log("change password")
 }
 
 const handleChangeEmail = async () => {
+  console.log("change email")
 }
 
 const handleSubmit = () => {
@@ -79,7 +81,7 @@ const handleSubmit = () => {
 
 <template>
   <div class="relative min-h-screen flex items-center justify-center bg-gray-light-bg">
-    <img class="absolute top-4 left-4 w-64 h-64" src="../../assets/logo_black.png" />
+    <img class="absolute top-4 left-4 w-64 h-64" src="../../assets/logo_black.png" alt="logo"/>
 
     <div class="flex flex-col gap-4 w-[350px] p-6 rounded-lg shadow-md bg-white">
       <p v-if="errorMessage" class="text-red-primary text-sm text-center">{{ errorMessage }}</p>
