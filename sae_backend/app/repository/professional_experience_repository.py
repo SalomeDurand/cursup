@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 def get_all_professional_experience(db: Session):
     result = db.execute(
         text(
-            "SELECT id, company_name, job_title, start_date, end_date, "
+            "SELECT id, company_name, job_title, start_date, end_date,"
             "description, skills_details, improvement FROM ProfessionalExperience"
         )
     )
@@ -28,12 +28,14 @@ def get_experiences(db: Session):
 
 
 def add_experience(data: ProfessionalExperience, db: Session):
-    query = text("""
+    query = text(
+        """
         INSERT INTO ProfessionalExperience (company_name, job_title,
         start_date, end_date, description, skills_details, improvement)
         VALUES (:company_name, :job_title, :start_date, :end_date, :description,
         :skills_details, :improvement)
-    """)
+    """
+    )
     db.execute(
         query,
         {
@@ -52,12 +54,7 @@ def add_experience(data: ProfessionalExperience, db: Session):
 
 
 def delete_experience_by_id(exp_id: int, db: Session):
-    query = text("SELECT id FROM ProfessionalExperience WHERE id = :id")
-    result = db.execute(query, {"id": exp_id}).first()
-    if result is None:
-        return None
-    db.execute(
-        text("DELETE FROM ProfessionalExperience WHERE id = :id"), {"id": exp_id}
-    )
+    query = text("DELETE FROM ProfessionalExperience WHERE id = :id")
+    db.execute(query, {"id": exp_id})
     db.commit()
     return {"message": f"Experience {exp_id} deleted successfully"}
