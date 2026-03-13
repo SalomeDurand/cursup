@@ -58,18 +58,18 @@ describe('TeacherStudentsView.vue', () => {
   })
 
   it('selects a student via handleSelectStudent', async () => {
-    await vm.handleSelectStudent(0)
+    vm.handleSelectStudent(0)
     expect(vm.activeCard).toBe(0)
     expect(vm.activeIndex).toBe(0)
   })
 
   it('activates the correct tab via setActive', async () => {
-    await vm.setActive(2)
+    vm.setActive(2)
     expect(vm.activeIndex).toBe(2)
   })
 
   it('returns correct projects by level', async () => {
-    await vm.handleSelectStudent(0)
+    vm.handleSelectStudent(0)
     const projects = vm.projectsByLevel
     expect(projects.length).toBeGreaterThan(0)
     expect(projects[0]).toHaveProperty('level')
