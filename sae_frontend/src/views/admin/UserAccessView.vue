@@ -1,57 +1,62 @@
 <script setup lang="ts">
 import UserRoleTable from "@/components/admin/UserRoleTable.vue";
+import {ref} from "vue";
 
 const myData = [
   {
     name: 'John Doe',
     email: 'john.doe@univ.fr',
-    role: 'Administrateur',
+    roles: ['teacher', 'admin'],
     status: 'Actif',
     lastAccess: '22/09/2025'
   },
   {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
-    role: 'Enseignant',
-    status: 'Inactif',
-    lastAccess: '22/09/2025'
+    name: 'Alice Martin',
+    email: 'alice.martin@univ.fr',
+    roles: ['student'],
+    status: 'Actif',
+    lastAccess: '15/02/2026'
   },
   {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
-    role: 'Enseignant',
+    name: 'Robert Durand',
+    email: 'r.durand@univ.fr',
+    roles: ['teacher'],
     status: 'Inactif',
-    lastAccess: '22/09/2025'
+    lastAccess: '10/01/2025'
   },
   {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
-    role: 'Enseignant',
-    status: 'Inactif',
-    lastAccess: '22/09/2025'
+    name: 'Sophie Lefebvre',
+    email: 's.lefebvre@univ.fr',
+    roles: ['admin'],
+    status: 'Actif',
+    lastAccess: '26/02/2026'
   },
   {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
-    role: 'Enseignant',
-    status: 'Inactif',
-    lastAccess: '22/09/2025'
+    name: 'Marc Morel',
+    email: 'marc.morel@univ.fr',
+    roles: ['student', 'admin'],
+    status: 'Actif',
+    lastAccess: '05/12/2025'
   },
   {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
-    role: 'Enseignant',
-    status: 'Inactif',
-    lastAccess: '22/09/2025'
+    name: 'Léa Bernard',
+    email: 'lea.bernard@univ.fr',
+    roles: ['teacher', 'admin'],
+    status: 'Actif',
+    lastAccess: '20/02/2026'
   },
   {
-    name: 'Jean Mongo',
-    email: 'jean.mongo@univ.fr',
-    role: 'Enseignant',
+    name: 'Thomas Petit',
+    email: 't.petit@univ.fr',
+    roles: ['student'],
     status: 'Inactif',
-    lastAccess: '22/09/2025'
-  },
+    lastAccess: '30/11/2024'
+  }
 ];
+
+const chosenRole = ref("");
+
+defineExpose({chosenRole})
 </script>
 
 <template>
@@ -60,9 +65,11 @@ const myData = [
     <div class="flex items-center justify-between">
       <h1 class="text-xl font-bold ">Accès</h1>
 
-      <select class="border border-gray-border rounded-lg px-3 py-1.5 text-sm outline-none bg-white shadow-sm">
+      <select v-model="chosenRole" class="border border-gray-border rounded-lg px-3 py-1.5 text-sm outline-none bg-white shadow-sm">
+        <option value="">Tous les rôles</option>
         <option value="admin">Administrateur</option>
         <option value="student">Etudiant</option>
+        <option value="teacher">Professeur</option>
         <option value="educational_manager">Responsable pédagogique</option>
         <option value="academic_secretariat">Secrétariat pédagogique</option>
         <option value="management">Direction</option>
@@ -70,7 +77,7 @@ const myData = [
     </div>
 
     <div class="w-full">
-      <UserRoleTable :data="myData"/>
+      <UserRoleTable :data="myData" :selected-role="chosenRole"/>
     </div>
   </div>
 </template>

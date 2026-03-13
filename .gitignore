@@ -32,3 +32,25 @@ coverage
 # Python cache
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# log
+/sae_backend/debug_log.txt
+
+# Environment.env
+.env.*
+!.env.example
+*.env
+.env.local
+.env.*.local
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# Docs front
+sae_frontend/docs/.vitepress/cache/
+sae_frontend/docs/src/

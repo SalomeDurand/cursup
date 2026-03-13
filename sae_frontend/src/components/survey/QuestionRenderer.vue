@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import type { Question } from '@/stores/surveyStore'
-import type { SurveyAnswerValue } from '@/stores/surveyStore'
+import type { Question, SurveyAnswerValue } from '@/stores/surveyStore'
 
 const props = defineProps<{
   question: Question
@@ -10,7 +9,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: SurveyAnswerValue): void
+  'update:modelValue': [value: SurveyAnswerValue]
 }>()
 
 function updateModel(val: SurveyAnswerValue) {
@@ -29,7 +28,7 @@ function updateModel(val: SurveyAnswerValue) {
     <input
       v-if="props.question.type === 'text'"
       :value="props.modelValue ?? ''"
-      @input="(e: Event) => updateModel((e.target as HTMLInputElement).value || null)"
+      @input="(e: Event) => updateModel((e.target as HTMLInputElement).value)"
       class="input"
       :class="{ 'border-red-primary': props.error }"
       type="text"
@@ -39,7 +38,7 @@ function updateModel(val: SurveyAnswerValue) {
     <textarea
       v-else-if="props.question.type === 'textarea'"
       :value="props.modelValue ?? ''"
-      @input="(e: Event) => updateModel((e.target as HTMLTextAreaElement).value || null)"
+      @input="(e: Event) => updateModel((e.target as HTMLTextAreaElement).value)"
       rows="3"
       class="input"
       :class="{ 'border-red-primary': props.error }"
@@ -51,7 +50,7 @@ function updateModel(val: SurveyAnswerValue) {
       :value="props.modelValue ?? ''"
       @input="(e: Event) => {
         const val = (e.target as HTMLInputElement).valueAsNumber
-        updateModel(isNaN(val) ? null : val)
+        updateModel(isNaN(val) ? '' : val)
       }"
       class="input"
       :class="{ 'border-red-primary': props.error }"
@@ -89,9 +88,12 @@ function updateModel(val: SurveyAnswerValue) {
           @change="(e: Event) => {
             const target = e.target as HTMLInputElement
             const val: string[] = Array.isArray(props.modelValue) ? [...props.modelValue] : []
-            if (target.checked) val.push(opt)
-            else val.splice(val.indexOf(opt), 1)
-            updateModel(val.length > 0 ? val : null)
+            if (target.checked) {
+              val.push(opt)
+            } else {
+              val.splice(val.indexOf(opt), 1)
+            }
+            updateModel(val)
           }"
         />
         {{ opt }}

@@ -6,19 +6,19 @@ import Close from '~icons/material-symbols/close'
 import Shield from '~icons/material-symbols/shield-person-outline'
 
 const roles = ref([
-  { name: "Administrateur", accesses: ["Paramètres globaux", "Accès au données", "Gestion des utilisateurs"] },
-  { name: "Étudiant", accesses: ["Accès profil étudiant", "Accès au note", "Accès au parcours", "Campagnes"] },
-  { name: "Responsable pédagogique", accesses: ["Vue ensemble étudiants", "Gestion des campagnes"] },
-  { name: "Secrétariat pédagogique", accesses: ["Import/export Apogée", "Import/export entreprise", "Mise à jour dossiers"] },
-  { name: "Responsable parcours", accesses: ["Vue ensemble étudiants", "Gestion des campagnes"] },
-  { name: "Professeur", accesses: ["Vue ensemble étudiants", "Gestion des campagnes"] },
+  { name: "admin", accesses: ["Paramètres globaux", "Accès au données", "Gestion des utilisateurs"] },
+  { name: "student", accesses: ["Accès profil étudiant", "Accès au note", "Accès au parcours", "Campagnes"] },
+  { name: "head teacher", accesses: ["Vue ensemble étudiants", "Gestion des campagnes"] },
+  { name: "secretariat", accesses: ["Import/export Apogée", "Import/export entreprise", "Mise à jour dossiers"] },
+  { name: "teacher", accesses: ["Vue ensemble étudiants", "Gestion des campagnes"] },
 ])
 
 const selectedRoleName = ref(roles.value[1].name)
+
 const isOpen = ref(true)
 
 const selectedRole = computed(() => {
-  return roles.value.find(r => r.name === selectedRoleName.value) || roles.value[0]
+  return roles.value.find(r => r.name === selectedRoleName.value) ?? roles.value[0]
 })
 
 const emit = defineEmits(['close'])
@@ -31,6 +31,20 @@ function closeModal() {
 function removeAccess(index: number) {
   selectedRole.value.accesses.splice(index, 1)
 }
+
+const roleLabels: Record<string, string> = {
+  admin: 'Administrateur',
+  student: 'Étudiant',
+  teacher: 'Enseignant',
+  alumni: 'Alumni',
+  'head teacher': 'Responsable pédagogique',
+  director: 'Directeur',
+  secretariat: 'Secrétariat'
+};
+
+const getRoleLabel = (role: string): string => {
+  return roleLabels[role] || role;
+};
 </script>
 
 <template>
@@ -56,7 +70,7 @@ function removeAccess(index: number) {
             class="w-full border border-gray-border rounded-xl p-3 focus:border-blue-primary appearance-none bg-white"
           >
             <option v-for="role in roles" :key="role.name" :value="role.name">
-              {{ role.name }}
+              {{ getRoleLabel(role.name) }}
             </option>
           </select>
         </div>
@@ -91,8 +105,9 @@ function removeAccess(index: number) {
         <div class="flex-1 overflow-y-auto p-6">
           <div class="space-y-8">
             <div v-for="role in roles" :key="role.name">
-              <p class="text-[12px] uppercase mb-1 font-bold" :class="selectedRoleName === role.name ? 'text-blue-primary' : 'text-black'">
-                {{ role.name }}
+              <p class="text-[12px] uppercase mb-1 font-bold"
+                 :class="selectedRoleName === role.name ? 'text-blue-primary' : 'text-black'">
+                {{ getRoleLabel(role.name) }}
               </p>
               <ul class="space-y-1.5 border-l-2 border-gray-border ml-1 pl-4">
                 <li v-for="access in role.accesses" :key="access" class="text-[11px] text-gray-primary-text">

@@ -1,0 +1,93 @@
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:8000'
+
+export interface StudentData {
+  'n° etudiant'?: string
+  nom?: string
+  prenom?: string
+  email?: string
+  bac?: string
+  groupe?: string
+  abs?: number | string
+  [key: string]: unknown // Pour les colonnes notes, UE ...
+}
+
+export interface HealthResponse {
+  status: string
+}
+
+export interface RootResponse {
+  message: string
+  docs?: string
+}
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public statusText: string,
+    message: string
+  ) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
+
+async function fetchApi<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const url = `${API_BASE_URL}${endpoint}`
+
+  const defaultHeaders: HeadersInit = {
+    'Content-Type': 'application/json',
+  }
+
+  const config: RequestInit = {
+    ...options,
+    headers: {
+      ...defaultHeaders,
+      ...options.headers,
+    },
+  }
+
+  try {
+    const response = await fetch(url, config)
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}))
+      throw new ApiError(
+        response.status,
+        response.statusText,
+        errorData.detail || `Erreur HTTP: ${response.status}`
+      )
+    }
+
+    return await response.json()
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error
+    }
+    throw new ApiError(0, 'Network Error', 'Impossible de contacter le serveur')
+  }
+}
+
+export const apiService = {
+
+  async healthCheck(): Promise<HealthResponse> {
+    return fetchApi<HealthResponse>('/health')
+  },
+
+  async getRoot(): Promise<RootResponse> {
+    return fetchApi<RootResponse>('/')
+  },
+
+  async getData(headerRow: number = 0): Promise<StudentData[]> {
+    const params = new URLSearchParams()
+    if (headerRow !== 0) {
+      params.append('header_row', headerRow.toString())
+    }
+    const query = params.toString() ? `?${params.toString()}` : ''
+    return fetchApi<StudentData[]>(`/api/data${query}`)
+  },
+}
+
+export default apiService

@@ -2,8 +2,8 @@
 
 import ElementSidebar from "@/components/common/ElementSidebar.vue";
 import AppSidebar from "@/components/common/AppSidebar.vue";
-import Dashboard from "~icons/*";
-import Setting from "~icons/*";
+import Dashboard from '~icons/material-symbols/dashboard'
+import Setting from '~icons/material-symbols/settings'
 import LinkRounded from '~icons/material-symbols/link-rounded';
 import Block from '~icons/material-symbols/block'
 import TicketsIcon from '~icons/material-symbols/confirmation-number-outline'

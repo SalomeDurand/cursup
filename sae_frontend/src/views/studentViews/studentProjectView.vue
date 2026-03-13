@@ -58,28 +58,40 @@ const projectsByLevel = [
             >
             <h3 class="font-semibold mb-2 text-gray-secondary-text">{{ levelBlock.level }}</h3>
 
-            <div class="space-y-3">
+              <div class="space-y-3">
                 <ResultDropDown
-                v-for="(projet, index) in levelBlock.projets"
-                :key="index"
-                :label="projet.label"
-                :status="projet.status"
+                  v-for="(projet, index) in levelBlock.projets"
+                  :key="index"
+                  :label="projet.label"
+                  :status="projet.status"
                 >
-                <div class="pl-2 space-y-1 text-sm">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm">
                     <p>
-                    <span class="font-medium">Date de rendu :</span> {{ projet.dueDate }}
+                      <span class="text-gray-primary-text text-sm">Date de rendu : </span>
+                      <span class="text-gray-secondary-text text-sm">{{ projet.dueDate }}</span>
                     </p>
 
                     <p v-if="projet.note !== undefined">
-                    <span class="font-medium">Note :</span> {{ projet.note }}/20
+                      <span class="text-gray-primary-text text-sm">Note : </span>
+                      <span class="px-2 py-0.5 rounded text-xs ml-1 bg-blue-secondary text-blue-primary">
+                {{ projet.note }}/20
+              </span>
                     </p>
 
-                    <p>
-                    <span class="font-medium">Description :</span> {{ projet.description }}
+                    <p class="md:col-span-2">
+                      <span class="text-gray-primary-text text-sm">Description : </span>
+                      <span class="text-gray-secondary-text text-sm">{{ projet.description }}</span>
                     </p>
-                </div>
+
+                    <p
+                      v-if="levelBlock.projets.length === 0"
+                      class="col-span-1 md:col-span-2 text-center text-sm text-gray-400 italic"
+                    >
+                      Aucun projet pour ce niveau.
+                    </p>
+                  </div>
                 </ResultDropDown>
-            </div>
+              </div>
         </div>
         </div>
     </div>

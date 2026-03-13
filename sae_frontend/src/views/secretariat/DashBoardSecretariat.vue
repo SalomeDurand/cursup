@@ -4,9 +4,18 @@ import Hourglass from '~icons/material-symbols/hourglass-empty-rounded';
 import Download from '~icons/material-symbols/download';
 import Tickets from '~icons/material-symbols/sticky-note-2-rounded';
 import QuickInfoCard from "@/components/QuickInfoCard.vue";
-import {ref} from "vue";
+import { ref } from "vue";
+import { useRouter } from "vue-router";
 
-const historyItems = ref([
+interface HistoryItem {
+  id: number;
+  title: string;
+  subtitle: string;
+  filename: string;
+  type: 'import' | 'export';
+}
+
+const historyItems = ref<HistoryItem[]>([
   {
     id: 1,
     title: "Synchronisation des données",
@@ -29,98 +38,111 @@ const historyItems = ref([
     type: "import"
   }
 ]);
+
+
+
+const router = useRouter();
+const quickSearchQuery = ref("");
+
+const isModalOpen = ref(false);
+const selectedItem = ref<HistoryItem | null>(null);
+
+function openDetails(item: HistoryItem) {
+  selectedItem.value = item;
+  isModalOpen.value = true;
+}
+
+function downloadFakeFile(filename: string) {
+  const content = "Contenu simulé pour le fichier " + filename;
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = window.URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(url);
+}
+
+function goToStudentFolder() {
+  if (quickSearchQuery.value.trim()) {
+    router.push({
+      name: 'student-follow',
+      query: { q: quickSearchQuery.value }
+    });
+  }
+}
 </script>
 
 <template>
   <div class="grid grid-cols-4 gap-4 p-4">
     <QuickInfoCard title="Étudiants actifs" data="999" :icon="Person" color="blue"/>
-    <QuickInfoCard title="Étudiant en cours d’inscription" data="98" :icon="Hourglass"
-                   color="yellow"/>
-    <QuickInfoCard title="Taux de réussite" data="89%" :icon="Download" color="green"
-                   info="+1 % par rapport à l’année précédente"/>
-    <QuickInfoCard title="Insertion pro" data="67%" :icon="Tickets" color="green"
-                   info="+1 % par rapport à l’année précédente"/>
+    <QuickInfoCard title="Étudiant en cours d’inscription" data="98" :icon="Hourglass" color="yellow"/>
+    <QuickInfoCard title="Taux de réussite" data="89%" :icon="Download" color="green"/>
+    <QuickInfoCard title="Insertion pro" data="67%" :icon="Tickets" color="green"/>
 
     <div class="col-span-3 p-5 bg-white rounded-lg border border-gray-border flex flex-col gap-4">
       <h2 class="font-bold flex items-center gap-2">
         <span class="w-1 h-5 bg-blue-primary rounded-full"></span>
         Actions
       </h2>
-
       <div class="grid grid-cols-2 gap-4">
         <div class="p-4 rounded-xl border border-gray-border hover:border-orange-primary">
           <div class="flex justify-between items-start mb-2">
             <span class="text-sm font-medium">Feuilles d'appel</span>
             <span class="text-xs px-2 py-1 bg-orange-light text-orange-primary rounded">Générer 08 fiches</span>
           </div>
-          <button class="text-sm text-orange-primary hover:underline">Imprimer les fiches
-            d'absences
-          </button>
+          <button class="text-sm text-orange-primary hover:underline">Imprimer les fiches d'absences</button>
         </div>
       </div>
     </div>
+
     <div class="col-span-1 p-5 bg-white rounded-lg border border-gray-border flex flex-col gap-4">
       <div class="flex gap-2">
         <span class="w-1 h-5 bg-blue-primary rounded-full"></span>
         <h2 class="font-bold">Accès suivi étudiant</h2>
       </div>
       <div class="space-y-3">
-        <div class="relative">
-          <input
-            type="text"
-            placeholder="Nom ou identifiant"
-            class="w-full pl-3 pr-10 py-2 border border-gray-border text-gray-primary-text rounded-lg text-sm"
-          />
-        </div>
-        <button class="w-full py-2 text-white text-xs rounded-lg bg-blue-primary hover:bg-blue-700">
-          Consulter Dossier
-        </button>
+        <input v-model="quickSearchQuery" type="text" placeholder="Nom ou identifiant" @keyup.enter="goToStudentFolder" class="w-full pl-3 pr-10 py-2 border border-gray-border text-gray-primary-text rounded-lg text-sm" />
+        <button @click="goToStudentFolder" class="w-full py-2 text-white text-xs rounded-lg bg-blue-primary hover:bg-blue-700">Consulter Dossier</button>
       </div>
     </div>
+
     <div class="col-span-4 p-5 bg-white border border-gray-border rounded-lg flex flex-col gap-4">
       <div class="flex items-center gap-2 mb-2">
         <span class="w-1 h-5 bg-blue-primary rounded-full"></span>
         <h2 class="font-bold">Historique import/export</h2>
       </div>
 
-      <div>
-        <div
-          v-for="item in historyItems"
-          :key="item.id"
-          class="flex items-center justify-between py-1"
-        >
-          <div class="flex items-center gap-4">
-            <div
-              class="w-10 h-10 rounded-full bg-white border border-gray-border flex items-center justify-center">
-              <Download class="w-5 h-5 text-blue-primary" :class="{'text-orange-primary': item.type === 'export'}"/>
-            </div>
-            <div>
-              <p class="text-sm font-bold">{{ item.title }}</p>
-              <p class="text-xs">
-                {{ item.subtitle }} <span class="text-blue-primary">({{
-                  item.filename
-                }})</span>
-              </p>
-            </div>
+      <div v-for="item in historyItems" :key="item.id" class="flex items-center justify-between py-1 border-b border-gray-50 last:border-0">
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-white border border-gray-border flex items-center justify-center">
+            <Download class="w-5 h-5 text-blue-primary" :class="{'text-orange-primary': item.type === 'export'}"/>
           </div>
-
-          <div class="flex gap-3">
-            <button
-              class="px-3 py-1.5 text-xs border border-gray-border rounded-md">
-              Détails
-            </button>
-            <button
-              class="px-3 py-1.5 text-xs bg-blue-primary text-white rounded-md hover:bg-blue-700">
-              Téléchargement
-            </button>
+          <div>
+            <p class="text-sm font-bold">{{ item.title }}</p>
+            <p class="text-xs">{{ item.subtitle }} <span class="text-blue-primary">({{ item.filename }})</span></p>
           </div>
         </div>
+        <div class="flex gap-3">
+          <button @click="openDetails(item)" class="px-3 py-1.5 text-xs border border-gray-border rounded-md hover:bg-gray-50">Détails</button>
+          <button @click="downloadFakeFile(item.filename)" class="px-3 py-1.5 text-xs bg-blue-primary text-white rounded-md hover:bg-blue-700">Téléchargement</button>
+        </div>
       </div>
-
-      <div class="mt-2 pt-4">
-        <button class="text-sm font-medium text-blue-primary hover:underline">
-          Voir tout l'historique
-        </button>
+    </div>
+    <div v-if="isModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+      <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full">
+        <h3 class="font-bold text-lg mb-4 border-b pb-2">Détails du fichier</h3>
+        <div class="space-y-2 text-sm" v-if="selectedItem">
+          <p><strong>Nom :</strong> {{ selectedItem.title }}</p>
+          <p><strong>Fichier :</strong> {{ selectedItem.filename }}</p>
+          <p><strong>Date :</strong> {{ selectedItem.subtitle }}</p>
+          <p><strong>Type :</strong> {{ selectedItem.type.toUpperCase() }}</p>
+        </div>
+        <button @click="isModalOpen = false" class="mt-6 w-full py-2 bg-blue-primary text-white rounded-lg">Fermer</button>
       </div>
     </div>
   </div>

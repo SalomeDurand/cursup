@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import QuestionRenderer from './QuestionRenderer.vue'
 import { useSurveyStore, type SurveyAnswerValue, type Answer } from '@/stores/surveyStore'
 import { useUserStore } from '@/stores/userStore'
-import { validateSurveyAnswers, formatValidationErrors } from './surveyValidator'
+import { validateSurveyAnswers, formatValidationErrors, convertValidatedAnswers } from '../../surveyValidator.ts'
 
 const route = useRoute()
 const router = useRouter()
@@ -31,10 +31,13 @@ function initAnswers(s: typeof survey.value) {
   s.questions.forEach((q) => {
     const existing = existingAnswer.value?.answers[q.id]
 
+    // Initialiser avec les bonnes valeurs par défaut selon le type
     if (q.type === 'checkbox') {
       answers[q.id] = Array.isArray(existing) ? [...existing] : []
+    } else if (q.type === 'number') {
+      answers[q.id] = existing ?? ''
     } else {
-      answers[q.id] = existing ?? null
+      answers[q.id] = existing ?? ''
     }
   })
 }
@@ -60,6 +63,7 @@ async function handleSubmit(event: Event) {
   }
 
   Object.keys(errors).forEach((k) => delete errors[Number(k)])
+
   const result = validateSurveyAnswers(survey.value, answers)
 
   if (!result.success) {
@@ -81,7 +85,7 @@ async function handleSubmit(event: Event) {
   const answer: Answer = {
     surveyId: survey.value.id!,
     studentId: userStore.id!,
-    answers: { ...answers },
+    answers: convertValidatedAnswers(result.output),
     submittedAt: new Date(),
   }
 
@@ -94,36 +98,60 @@ async function handleSubmit(event: Event) {
   } else {
     surveyStore.submitAnswers(answer)
   }
+
   await router.push('/student/surveys')
 }
 </script>
 
 <template>
   <div v-if="survey" class="max-w-3xl mx-auto p-6">
-    <form @submit.prevent="handleSubmit" class="space-y-6">
-      <h1 class="font-bold text-[22px] tracking-tight mb-4">{{ survey.title }}</h1>
+    <div class="mb-6">
+      <button
+        @click="cancel"
+        type="button"
+        class="text-blue-primary hover:text-blue-dark mb-4 flex items-center gap-2"
+      >
+        ← Retour aux questionnaires
+      </button>
 
-      <div v-for="(q, i) in survey.questions" :key="q.id" :data-question-id="q.id">
-        <QuestionRenderer :question="q" :index="i" v-model="answers[q.id]" :error="errors[q.id]" />
+      <h1 class="font-bold text-[22px] tracking-tight mb-2">{{ survey.title }}</h1>
+      <p v-if="survey.description" class="text-gray-600">{{ survey.description }}</p>
+    </div>
+
+    <form @submit.prevent="handleSubmit" class="space-y-6">
+      <div
+        v-for="(q, i) in survey.questions"
+        :key="q.id"
+        :data-question-id="q.id"
+        class="bg-white p-6 rounded-lg shadow"
+      >
+        <QuestionRenderer
+          :question="q"
+          :index="i"
+          v-model="answers[q.id]"
+          :error="errors[q.id]"
+        />
       </div>
 
-      <div class="flex gap-4">
+      <div class="flex gap-4 justify-end sticky bottom-4 bg-white p-4 rounded-lg shadow-lg">
         <button
           type="button"
           @click="cancel"
-          class="bg-red-primary text-white px-4 py-2 rounded hover:bg-red-dark"
+          class="px-6 py-2 border border-gray-300 rounded hover:bg-gray-50 transition-colors"
         >
           Annuler
         </button>
         <button
           type="submit"
-          class="bg-blue-primary text-white px-4 py-2 rounded hover:bg-blue-dark"
+          class="px-6 py-2 bg-blue-primary text-white rounded hover:bg-blue-dark transition-colors"
         >
-          Envoyer
+          Soumettre mes réponses
         </button>
       </div>
     </form>
   </div>
 
-  <p v-else class="text-center mt-6 gray-primary-text">Chargement du questionnaire...</p>
+  <div v-else class="max-w-3xl mx-auto p-6 text-center">
+    <p class="text-gray-600">Chargement du questionnaire...</p>
+  </div>
 </template>

@@ -23,11 +23,12 @@
 DROP TABLE IF EXISTS `Annotation`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Annotation` (
-                              `id` int(11) NOT NULL AUTO_INCREMENT,
-                              `content` varchar(255) NOT NULL,
-                              `date` date NOT NULL,
-                              PRIMARY KEY (`id`)
+CREATE TABLE `Annotation`
+(
+    `id`      int(11) NOT NULL AUTO_INCREMENT,
+    `content` varchar(255) NOT NULL,
+    `date`    date         NOT NULL,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -35,10 +36,12 @@ CREATE TABLE `Annotation` (
 -- Dumping data for table `Annotation`
 --
 
-LOCK TABLES `Annotation` WRITE;
+LOCK
+TABLES `Annotation` WRITE;
 /*!40000 ALTER TABLE `Annotation` DISABLE KEYS */;
 /*!40000 ALTER TABLE `Annotation` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
 
 --
 -- Table structure for table `Campaign`
@@ -47,12 +50,13 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `Campaign`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Campaign` (
-                            `id` int(11) NOT NULL AUTO_INCREMENT,
-                            `campaign_name` varchar(255) NOT NULL,
-                            `start_date` date NOT NULL,
-                            `end_date` date NOT NULL,
-                            PRIMARY KEY (`id`)
+CREATE TABLE `Campaign`
+(
+    `id`            int(11) NOT NULL AUTO_INCREMENT,
+    `campaign_name` varchar(255) NOT NULL,
+    `start_date`    date         NOT NULL,
+    `end_date`      date         NOT NULL,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -60,10 +64,12 @@ CREATE TABLE `Campaign` (
 -- Dumping data for table `Campaign`
 --
 
-LOCK TABLES `Campaign` WRITE;
+LOCK
+TABLES `Campaign` WRITE;
 /*!40000 ALTER TABLE `Campaign` DISABLE KEYS */;
 /*!40000 ALTER TABLE `Campaign` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
 
 --
 -- Table structure for table `Company`
@@ -72,11 +78,12 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `Company`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Company` (
-                           `id` int(11) NOT NULL AUTO_INCREMENT,
-                           `company_name` varchar(255) NOT NULL,
-                           `sector` varchar(255) NOT NULL,
-                           PRIMARY KEY (`id`)
+CREATE TABLE `Company`
+(
+    `id`           int(11) NOT NULL AUTO_INCREMENT,
+    `company_name` varchar(255) NOT NULL,
+    `sector`       varchar(255) NOT NULL,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -84,10 +91,12 @@ CREATE TABLE `Company` (
 -- Dumping data for table `Company`
 --
 
-LOCK TABLES `Company` WRITE;
+LOCK
+TABLES `Company` WRITE;
 /*!40000 ALTER TABLE `Company` DISABLE KEYS */;
 /*!40000 ALTER TABLE `Company` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
 
 --
 -- Table structure for table `Grade`
@@ -96,14 +105,15 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `Grade`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Grade` (
-                         `id` int(11) NOT NULL AUTO_INCREMENT,
-                         `subject_id` int(11) NOT NULL,
-                         `value` varchar(255) NOT NULL,
-                         `date` date NOT NULL,
-                         PRIMARY KEY (`id`),
-                         KEY `subject_id` (`subject_id`),
-                         CONSTRAINT `Grade_ibfk_1` FOREIGN KEY (`subject_id`) REFERENCES `Subject` (`id`) ON DELETE CASCADE
+CREATE TABLE `Grade`
+(
+    `id`         int(11) NOT NULL AUTO_INCREMENT,
+    `subject_id` int(11) NOT NULL,
+    `value`      varchar(255) NOT NULL,
+    `date`       date         NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY          `subject_id` (`subject_id`),
+    CONSTRAINT `Grade_ibfk_1` FOREIGN KEY (`subject_id`) REFERENCES `Subject` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -111,10 +121,12 @@ CREATE TABLE `Grade` (
 -- Dumping data for table `Grade`
 --
 
-LOCK TABLES `Grade` WRITE;
+LOCK
+TABLES `Grade` WRITE;
 /*!40000 ALTER TABLE `Grade` DISABLE KEYS */;
 /*!40000 ALTER TABLE `Grade` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
 
 --
 -- Table structure for table `Horde`
@@ -123,11 +135,12 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `Horde`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Horde` (
-                         `id` int(11) NOT NULL AUTO_INCREMENT,
-                         `horde_name` varchar(255) NOT NULL,
-                         `cohort_course` varchar(255) NOT NULL,
-                         PRIMARY KEY (`id`)
+CREATE TABLE `Horde`
+(
+    `id`            int(11) NOT NULL AUTO_INCREMENT,
+    `horde_name`    varchar(255) NOT NULL,
+    `cohort_course` varchar(255) NOT NULL,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -135,10 +148,12 @@ CREATE TABLE `Horde` (
 -- Dumping data for table `Horde`
 --
 
-LOCK TABLES `Horde` WRITE;
+LOCK
+TABLES `Horde` WRITE;
 /*!40000 ALTER TABLE `Horde` DISABLE KEYS */;
 /*!40000 ALTER TABLE `Horde` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
 
 --
 -- Table structure for table `ProfessionalExperience`
@@ -147,12 +162,17 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `ProfessionalExperience`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `ProfessionalExperience` (
-                                          `id` int(11) NOT NULL AUTO_INCREMENT,
-                                          `company_name` varchar(255) NOT NULL,
-                                          `job_title` varchar(255) NOT NULL,
-                                          `start_date` date NOT NULL,
-                                          PRIMARY KEY (`id`)
+CREATE TABLE `ProfessionalExperience`
+(
+    `id`           int(11) NOT NULL AUTO_INCREMENT,
+    `company_name` varchar(255) NOT NULL,
+    `job_title`    varchar(255) NOT NULL,
+    `start_date`   date         NOT NULL,
+    `end_date`     date,
+    `description`  text,
+    `skills_details`  text,
+    `improvement`  text,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -160,10 +180,12 @@ CREATE TABLE `ProfessionalExperience` (
 -- Dumping data for table `ProfessionalExperience`
 --
 
-LOCK TABLES `ProfessionalExperience` WRITE;
+LOCK
+TABLES `ProfessionalExperience` WRITE;
 /*!40000 ALTER TABLE `ProfessionalExperience` DISABLE KEYS */;
 /*!40000 ALTER TABLE `ProfessionalExperience` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
 
 --
 -- Table structure for table `Project`
@@ -172,11 +194,12 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `Project`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Project` (
-                           `id` int(11) NOT NULL AUTO_INCREMENT,
-                           `project_name` varchar(255) NOT NULL,
-                           `project_description` varchar(255) NOT NULL,
-                           PRIMARY KEY (`id`)
+CREATE TABLE `Project`
+(
+    `id`                  int(11) NOT NULL AUTO_INCREMENT,
+    `project_name`        varchar(255) NOT NULL,
+    `project_description` varchar(255) NOT NULL,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -184,10 +207,12 @@ CREATE TABLE `Project` (
 -- Dumping data for table `Project`
 --
 
-LOCK TABLES `Project` WRITE;
+LOCK
+TABLES `Project` WRITE;
 /*!40000 ALTER TABLE `Project` DISABLE KEYS */;
 /*!40000 ALTER TABLE `Project` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
 
 --
 -- Table structure for table `Question`
@@ -196,11 +221,12 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `Question`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Question` (
-                            `id` int(11) NOT NULL AUTO_INCREMENT,
-                            `question_type` varchar(255) NOT NULL,
-                            `question_content` varchar(255) NOT NULL,
-                            PRIMARY KEY (`id`)
+CREATE TABLE `Question`
+(
+    `id`               int(11) NOT NULL AUTO_INCREMENT,
+    `question_type`    varchar(255) NOT NULL,
+    `question_content` varchar(255) NOT NULL,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -208,10 +234,12 @@ CREATE TABLE `Question` (
 -- Dumping data for table `Question`
 --
 
-LOCK TABLES `Question` WRITE;
+LOCK
+TABLES `Question` WRITE;
 /*!40000 ALTER TABLE `Question` DISABLE KEYS */;
 /*!40000 ALTER TABLE `Question` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
 
 --
 -- Table structure for table `Student`
@@ -220,15 +248,17 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `Student`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Student` (
-                           `id` int(11) NOT NULL AUTO_INCREMENT,
-                           `student_number` varchar(255) NOT NULL,
-                           `last_name` varchar(255) NOT NULL,
-                           `first_name` varchar(255) NOT NULL,
-                           `email` varchar(255) NOT NULL,
-                           `password` varchar(255) NOT NULL,
-                           `roles` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`roles`)),
-                           PRIMARY KEY (`id`)
+CREATE TABLE `Student`
+(
+    `id`             int(11) NOT NULL AUTO_INCREMENT,
+    `student_number` varchar(255) NOT NULL,
+    `last_name`      varchar(255) NOT NULL,
+    `first_name`     varchar(255) NOT NULL,
+    `email`          varchar(255) NOT NULL,
+    `password`       varchar(255) NOT NULL,
+    `group`          varchar(255) NOT NULL,
+    `roles`          longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`roles`)),
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -236,10 +266,12 @@ CREATE TABLE `Student` (
 -- Dumping data for table `Student`
 --
 
-LOCK TABLES `Student` WRITE;
+LOCK
+TABLES `Student` WRITE;
 /*!40000 ALTER TABLE `Student` DISABLE KEYS */;
 /*!40000 ALTER TABLE `Student` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
 
 --
 -- Table structure for table `Subject`
@@ -248,10 +280,11 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `Subject`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Subject` (
-                           `id` int(11) NOT NULL AUTO_INCREMENT,
-                           `subject_name` varchar(255) NOT NULL,
-                           PRIMARY KEY (`id`)
+CREATE TABLE `Subject`
+(
+    `id`           int(11) NOT NULL AUTO_INCREMENT,
+    `subject_name` varchar(255) NOT NULL,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -259,10 +292,12 @@ CREATE TABLE `Subject` (
 -- Dumping data for table `Subject`
 --
 
-LOCK TABLES `Subject` WRITE;
+LOCK
+TABLES `Subject` WRITE;
 /*!40000 ALTER TABLE `Subject` DISABLE KEYS */;
 /*!40000 ALTER TABLE `Subject` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
 
 --
 -- Table structure for table `UE`
@@ -271,10 +306,11 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `UE`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `UE` (
-                      `id` int(11) NOT NULL AUTO_INCREMENT,
-                      `ue_name` varchar(255) NOT NULL,
-                      PRIMARY KEY (`id`)
+CREATE TABLE `UE`
+(
+    `id`      int(11) NOT NULL AUTO_INCREMENT,
+    `ue_name` varchar(255) NOT NULL,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -282,10 +318,40 @@ CREATE TABLE `UE` (
 -- Dumping data for table `UE`
 --
 
-LOCK TABLES `UE` WRITE;
+LOCK
+TABLES `UE` WRITE;
 /*!40000 ALTER TABLE `UE` DISABLE KEYS */;
 /*!40000 ALTER TABLE `UE` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
+
+--
+-- Table structure for table `Tickets`
+--
+DROP TABLE IF EXISTS `Tickets`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE Tickets (
+                         id INT AUTO_INCREMENT PRIMARY KEY,
+                         objet VARCHAR(255) NOT NULL,
+                         demandeur VARCHAR(255) NOT NULL,
+                         status VARCHAR(50) DEFAULT 'En attente',
+                         priorite VARCHAR(50) DEFAULT 'Normale',
+                         assigne VARCHAR(255) DEFAULT 'Non assigné',
+                         description TEXT,
+                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+--
+-- Dumping data for table `Tickets`
+--
+
+LOCK
+TABLES `Tickets` WRITE;
+/*!40000 ALTER TABLE `Tickets` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Tickets` ENABLE KEYS */;
+UNLOCK
+TABLES;
 
 --
 -- Table structure for table `User`
@@ -294,15 +360,16 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS `User`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `User` (
-                        `id` int(11) NOT NULL AUTO_INCREMENT,
-                        `last_name` varchar(255) NOT NULL,
-                        `first_name` varchar(255) NOT NULL,
-                        `email` varchar(255) NOT NULL,
-                        `password` varchar(255) NOT NULL,
-                        `roles` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`roles`)),
-                        PRIMARY KEY (`id`),
-                        UNIQUE KEY `email` (`email`)
+CREATE TABLE `User`
+(
+    `id`         int(11) NOT NULL AUTO_INCREMENT,
+    `last_name`  varchar(255) NOT NULL,
+    `first_name` varchar(255) NOT NULL,
+    `email`      varchar(255) NOT NULL,
+    `password`   varchar(255) NOT NULL,
+    `roles`      longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`roles`)),
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -310,10 +377,12 @@ CREATE TABLE `User` (
 -- Dumping data for table `User`
 --
 
-LOCK TABLES `User` WRITE;
+LOCK
+TABLES `User` WRITE;
 /*!40000 ALTER TABLE `User` DISABLE KEYS */;
 /*!40000 ALTER TABLE `User` ENABLE KEYS */;
-UNLOCK TABLES;
+UNLOCK
+TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

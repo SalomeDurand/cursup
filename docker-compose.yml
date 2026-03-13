@@ -1,0 +1,49 @@
+services:
+  db:
+    image: mariadb:latest
+    container_name: sae_db
+    restart: always
+    env_file: .env
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    volumes:
+      - sae_db_data:/var/lib/mysql
+      - "./sae_backend/dump database/sae_dump.sql:/docker-entrypoint-initdb.d/dump.sql:ro"
+
+  backend:
+    build: ./sae_backend
+    container_name: sae_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./sae_backend:/app
+      - ./certs:/certs:ro
+    depends_on:
+      - db
+    env_file: .env
+    environment:
+      - DATABASE_URL=mysql+pymysql://${MARIADB_USER}:${MARIADB_PASSWORD}@db:3306/${MARIADB_DATABASE}
+      - PYTHONPATH=/app/app
+      - MARIADB_USER=${MARIADB_USER}
+      - MARIADB_PASSWORD=${MARIADB_PASSWORD}
+      - MARIADB_DATABASE=${MARIADB_DATABASE}
+
+  frontend:
+    build: ./sae_frontend
+    container_name: sae_vue_app
+    stdin_open: true
+    tty: true
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./sae_frontend:/app
+      - /app/node_modules
+      - ./certs:/certs:ro
+    depends_on:
+      - backend
+
+volumes:
+  sae_db_data:

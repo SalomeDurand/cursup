@@ -1,29 +1,78 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import ChevronRight from '~icons/material-symbols/chevron-right'
 
 const props = defineProps({
   options: {
     type: Array as () => { label: string }[],
-    default: () => []
+    default: () => [],
   },
   placeholder: {
     type: String,
-    default: 'Sélectionner'
-  }
+    default: 'Sélectionner',
+  },
+  modelValue: {
+    type: String,
+    default: null,
+  },
 })
 
-const isOpen = ref(false)
-const selectedOption = ref<{ label: string } | null>(null)
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: string): void
+  (e: 'select', option: { label: string }): void
+}>()
 
+/**
+ * Indicates whether the menu is open.
+ */
+const isOpen = ref(false)
+
+/**
+ * Currently selected option.
+ */
+const selectedOption = ref<{ label: string } | null>(
+  props.modelValue ? { label: props.modelValue } : null,
+)
+
+watch(
+  () => props.modelValue,
+  (newVal) => {
+    if (newVal) {
+      selectedOption.value = { label: newVal }
+    } else {
+      selectedOption.value = null
+    }
+  },
+)
+
+/**
+ * Opens or closes the drop-down menu.
+ */
 const toggleDropdown = () => {
   isOpen.value = !isOpen.value
 }
 
+/**
+ * Selects an option and closes the menu.
+ * @param option Option selected by the user
+ */
 const selectOption = (option: { label: string }) => {
   selectedOption.value = option
   isOpen.value = false
+  emit('update:modelValue', option.label)
+  emit('select', option)
 }
+
+/**
+ * Exposure of the component's internal API
+ * to enable control from the parent.
+ */
+defineExpose({
+  isOpen,
+  selectedOption,
+  toggleDropdown,
+  selectOption,
+})
 </script>
 
 <template>
@@ -36,10 +85,7 @@ const selectOption = (option: { label: string }) => {
       <ChevronRight class="ml-2 text-gray-primary-text" :class="{ 'rotate-90': isOpen }" />
     </button>
 
-    <div
-      v-if="isOpen"
-      class="absolute right-0 z-10 mt-2 w-full rounded-md bg-white shadow-lg"
-    >
+    <div v-if="isOpen" class="absolute right-0 z-10 mt-2 w-full rounded-md bg-white shadow-lg">
       <div class="py-1">
         <button
           v-for="(option, index) in props.options"

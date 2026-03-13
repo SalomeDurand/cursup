@@ -15,10 +15,8 @@ const dropDownItems = [
 ]
 */
 
-type TabKey = string
-
 const props = defineProps<{
-  tabsOrder?: TabKey[]
+  tabsOrder?: string[]
 }>()
 
 const tabs = computed<string[]>(() => props.tabsOrder ?? ['notes', 'annotations'])
@@ -34,6 +32,12 @@ const activeIndex = defineModel<number>('activeIndex', {
 const setActive = (index: number) => {
   activeIndex.value = index
 }
+
+defineExpose({
+  tabs,
+  tabIndexMap,
+  setActive
+})
 </script>
 <template>
   <div class="flex h-screen">
@@ -60,7 +64,7 @@ const setActive = (index: number) => {
           </div>
         </div>
         <slot name="mainElement">
-          <div v-for="tab in tabs" :key="tab" v-show="activeIndex === tabIndexMap[tab]" class="p-4 border border-gray-border bg-white h-[550px] rounded-md mx-4 mb-4">
+          <div v-for="tab in tabs" :key="tab" v-show="activeIndex === tabIndexMap[tab]" class="p-4 border border-gray-border bg-white min-h-[450px] rounded-md mx-4 mb-4">
             <slot :name="'tab-' + tab"></slot>
           </div>
         </slot>

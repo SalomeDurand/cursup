@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { type Student } from '@/types/student.ts'
 
 export type Question = {
   id: number
@@ -14,6 +15,7 @@ export type Survey = {
   title: string
   description: string
   questions: Question[]
+  targetGroup: string
 }
 
 export type SurveyAnswerValue =
@@ -27,6 +29,12 @@ export type Answer = {
   studentId: number
   answers: Record<number, SurveyAnswerValue>
   submittedAt: Date
+}
+
+const students = ref<Student[]>([])
+
+function getStudents() {
+  return students.value
 }
 
 export const useSurveyStore = defineStore('surveys', () => {
@@ -62,6 +70,7 @@ export const useSurveyStore = defineStore('surveys', () => {
     deleteSurvey,
     submitAnswers,
     getAnswersForSurvey,
+    getStudents
   }
 }, {
   persist: true
