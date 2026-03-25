@@ -8,7 +8,7 @@ import Setting from '~icons/material-symbols/settings'
 import Dashboard from '~icons/material-symbols/dashboard'
 import Storage from '~icons/material-symbols/storage-rounded'
 import Link from '~icons/material-symbols/link'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 const sidebarOpen = ref(window.innerWidth >= 1024)
@@ -30,10 +30,10 @@ const navItems = [
   { label: 'Paramètres', href: '/admin/settings', icon: Setting },
 ]
 
-const safeNavItems = navItems.map(item => ({
+const safeNavItems = navItems.map((item) => ({
   label: item.label,
   href: item.href,
-  icon: item.icon
+  icon: item.icon,
 }))
 
 const activeIndex = ref(0)
@@ -47,6 +47,15 @@ const header = computed(() => {
   const matched = route.matched
   return matched[matched.length - 1]?.meta?.header
 })
+
+watch(
+  () => route.path,
+  () => {
+    if (window.innerWidth < 1024) {
+      sidebarOpen.value = false
+    }
+  },
+)
 </script>
 
 <template>

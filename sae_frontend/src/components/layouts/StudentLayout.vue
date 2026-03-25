@@ -12,7 +12,7 @@ import AppHeader from '@/components/common/AppHeader.vue'
 const sidebarOpen = ref(window.innerWidth >= 1024)
 
 onMounted(() => {
-  const mq = window.matchMedia('(min-width: 1224px)')
+  const mq = window.matchMedia('(min-width: 1024px)')
   mq.addEventListener('change', (e) => {
     if (e.matches) sidebarOpen.value = true
   })
