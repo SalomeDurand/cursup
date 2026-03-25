@@ -14,7 +14,7 @@ const emit = defineEmits(['close'])
          transition-transform duration-300 ease-in-out
 
          w-full top-0 left-0 right-0
-         md:inset-y-0 md:left-0 md:w-80 md:right-auto"
+         md:inset-y-0 md:left-0 md:w-60 md:right-auto"
     :class="props.open
     ? 'translate-y-0 md:translate-x-0'
     : '-translate-y-full md:-translate-x-full md:translate-y-0'"

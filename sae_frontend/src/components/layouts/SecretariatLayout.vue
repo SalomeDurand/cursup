@@ -69,7 +69,7 @@ watch(
 
     <div
       class="hidden md:block flex-shrink-0 transition-all duration-300"
-      :class="sidebarOpen ? 'w-80' : 'w-0'"
+      :class="sidebarOpen ? 'w-60' : 'w-0'"
     />
 
 
