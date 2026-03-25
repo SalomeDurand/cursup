@@ -98,7 +98,7 @@ function handleSaveAnnotation(newNote: Annotation) {
 </script>
 
 <template>
-  <div class="font-sans m-2 w-full">
+  <div class="font-sans w-full px-3">
 
     <div :class="['mb-6 transition-all', selectedStudent ? 'w-64' : 'max-w-md mx-auto mt-10']">
       <input
