@@ -8,8 +8,17 @@ import Setting from '~icons/material-symbols/settings'
 import Dashboard from '~icons/material-symbols/dashboard'
 import Storage from '~icons/material-symbols/storage-rounded'
 import Link from '~icons/material-symbols/link'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+
+const sidebarOpen = ref(window.innerWidth >= 1024)
+
+onMounted(() => {
+  const mq = window.matchMedia('(min-width: 1024px)')
+  mq.addEventListener('change', (e) => {
+    if (e.matches) sidebarOpen.value = true
+  })
+})
 
 const navItems = [
   { label: 'Tableau de bord', href: '/admin/dashboard', icon: Dashboard },
@@ -23,7 +32,7 @@ const navItems = [
 
 const safeNavItems = navItems.map(item => ({
   label: item.label,
-  href: item.href, // NOSONAR
+  href: item.href,
   icon: item.icon
 }))
 
@@ -42,7 +51,7 @@ const header = computed(() => {
 
 <template>
   <div class="flex h-screen">
-    <AppSidebar>
+    <AppSidebar :open="sidebarOpen" @close="sidebarOpen = false">
       <template v-slot:content>
         <ElementSidebar
           v-for="(item, index) in safeNavItems"
@@ -56,8 +65,26 @@ const header = computed(() => {
       </template>
     </AppSidebar>
 
+    <div
+      class="hidden md:block flex-shrink-0 transition-all duration-300"
+      :class="sidebarOpen ? 'w-80' : 'w-0'"
+    />
+
     <div class="flex-1 flex flex-col overflow-hidden">
       <AppHeader v-if="header" :hasSearch="header.hasSearch ?? false">
+        <!-- Mobile -->
+        <template #prepend>
+          <button
+            class="p-2 rounded-md text-gray-500 hover:bg-gray-100 transition-colors"
+            @click="sidebarOpen = !sidebarOpen"
+            :aria-label="sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'"
+          >
+            <span class="block w-5 h-0.5 bg-current mb-1 transition-all" :class="sidebarOpen ? 'rotate-45 translate-y-1.5' : ''" />
+            <span class="block w-5 h-0.5 bg-current mb-1 transition-all" :class="sidebarOpen ? 'opacity-0' : ''" />
+            <span class="block w-5 h-0.5 bg-current transition-all" :class="sidebarOpen ? '-rotate-45 -translate-y-1.5' : ''" />
+          </button>
+        </template>
+
         <template #title>{{ header.title }}</template>
         <template #description>{{ header.description }}</template>
         <template #user_name>John Doe</template>

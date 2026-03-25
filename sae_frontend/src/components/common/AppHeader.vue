@@ -12,6 +12,7 @@ const props = defineProps({
 
 <template>
   <header class="w-full flex items-center justify-between p-4 bg-white border-b sticky top-0 left-0 z-10">
+    <slot name="prepend" />
     <div class="flex flex-col items-start gap-2">
       <h2 v-if="$slots.title" class="font-bold text-[22px] my-1 tracking-tight">
         <!-- @slot Main title of the page -->
