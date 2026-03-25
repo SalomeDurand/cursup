@@ -52,7 +52,7 @@ Retrouvez-la dans votre Tableau de bord.`
       class="space-y-6 rounded-lg p-4 w-full"
     >
 
-      <div class="flex gap-4">
+      <div class="flex flex-col custom-md:flex-row gap-4">
         <div class="flex flex-col gap-1 w-full">
           <label for="poste" class="text-sm font-medium text-gray-secondary-text">
             Intitulé du poste
@@ -82,7 +82,7 @@ Retrouvez-la dans votre Tableau de bord.`
         </div>
       </div>
 
-      <div class="flex gap-4 w-full">
+      <div class="flex flex-col custom-md:flex-row gap-4 w-full">
         <label for="dateDebut" class="text-sm font-medium text-gray-secondary-text w-full">
           Date de début
         <input
@@ -120,7 +120,7 @@ Retrouvez-la dans votre Tableau de bord.`
 
       <hr class="border-gray-200" />
 
-      <div class="flex gap-4">
+      <div class="flex flex-col custom-md:flex-row gap-4">
         <div class="flex flex-col gap-4">
         <fieldset class="flex gap-4 pt-2 w-full items-start">
           <legend class="text-sm font-medium text-gray-secondary-text">
