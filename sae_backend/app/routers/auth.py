@@ -155,29 +155,19 @@ async def refresh_token(refresh_token: str = Body(...)) -> Any:
 def get_data():
     return {"data": "Donnée étudiant, accessible par étudiant et admin"}
 
-# URL pour la redirection du NAVIGATEUR (ce que tu vois dans la barre d'adresse)
 CAS_SERVER_URL = "http://localhost:8888/cas"
 
-# URL de retour via le PROXY de Vue.js (port 8080)
-# C'est cette URL que CAS doit autoriser dans son fichier JSON
 SERVICE_URL = "http://localhost:8080/api/auth/cas-callback"
 
-# URL pour la communication INTERNE (Backend -> CAS)
-# On utilise le nom du service Docker et le port interne 8080
-CAS_INTERNAL_VALIDATE_URL = "http://cas-server:8080/cas/p3/serviceValidate"
-
-# 2. Cette URL est celle que ton BACKEND utilise pour parler au CAS (inter-docker)
 CAS_INTERNAL_VALIDATE_URL = "http://cas-server:8080/cas/p3/serviceValidate"
 
 
 @router.get("/login-cas")
 def cas_login():
-    # Ton navigateur quitte ton site pour aller sur le CAS
     return RedirectResponse(f"{CAS_SERVER_URL}/login?service={SERVICE_URL}")
 
 @router.get("/cas-callback")
 async def cas_callback(ticket: str = Query(...)):
-    # 1. URL de validation interne (Docker à Docker)
     validate_url = f"http://cas-server:8080/cas/p3/serviceValidate?service={SERVICE_URL}&ticket={ticket}&format=JSON"
 
     async with httpx.AsyncClient() as client:
@@ -185,18 +175,15 @@ async def cas_callback(ticket: str = Query(...)):
             response = await client.get(validate_url)
             data = response.json()
         except Exception as e:
-            # Si le DNS 'cas-server' ne répond pas, on attrape l'erreur ici
             raise HTTPException(status_code=500, detail=f"Erreur connexion CAS: {str(e)}")
 
-        # 2. Vérification du succès (Note le 'n' à authenticationSuccess)
         success = data.get("serviceResponse", {}).get("authenticationSuccess")
         if not success:
             raise HTTPException(status_code=401, detail="Ticket CAS invalide")
 
-        # 3. Récupération de l'utilisateur avec .get()
         username = success["user"]
         usermail = f"{username}@example.com"
-        user = fake_users_db.get(usermail) # <--- CROCHETS ICI
+        user = fake_users_db.get(usermail)
 
         if not user:
             raise HTTPException(status_code=403, detail=f"User {usermail} non trouvé en DB")
