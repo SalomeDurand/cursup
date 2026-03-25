@@ -5,7 +5,6 @@ import httpx
 from urllib.parse import urlencode
 from fastapi import HTTPException
 from fastapi.responses import RedirectResponse
-import os
 
 from config.gitlab_config import GITLAB_CONFIG
 from auth.jwt_handler import create_access_token

@@ -1,7 +1,6 @@
 from datetime import timedelta
 from typing import Any
 
-import httpx
 from auth.jwt_handler import create_access_token, create_refresh_token, decode_token
 from auth.utils import verify_password
 from core.config import settings
@@ -10,7 +9,6 @@ from fastapi.security import OAuth2PasswordRequestForm
 from jose import JWTError
 from models.token import Token
 from pydantic import ValidationError
-from fastapi.responses import RedirectResponse
 
 fake_users_db = {
     "student@example.com": {
@@ -149,48 +147,3 @@ async def refresh_token(refresh_token: str = Body(...)) -> Any:
             detail="Could not validate credentials",
             headers={"WWW-Authenticate": "Bearer"},
         )
-
-
-@router.get("/data-student")
-def get_data():
-    return {"data": "Donnée étudiant, accessible par étudiant et admin"}
-
-CAS_SERVER_URL = "http://localhost:8888/cas"
-
-SERVICE_URL = "http://localhost:8080/api/auth/cas-callback"
-
-CAS_INTERNAL_VALIDATE_URL = "http://cas-server:8080/cas/p3/serviceValidate"
-
-
-@router.get("/login-cas")
-def cas_login():
-    return RedirectResponse(f"{CAS_SERVER_URL}/login?service={SERVICE_URL}")
-
-@router.get("/cas-callback")
-async def cas_callback(ticket: str = Query(...)):
-    validate_url = f"http://cas-server:8080/cas/p3/serviceValidate?service={SERVICE_URL}&ticket={ticket}&format=JSON"
-
-    async with httpx.AsyncClient() as client:
-        try:
-            response = await client.get(validate_url)
-            data = response.json()
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Erreur connexion CAS: {str(e)}")
-
-        success = data.get("serviceResponse", {}).get("authenticationSuccess")
-        if not success:
-            raise HTTPException(status_code=401, detail="Ticket CAS invalide")
-
-        username = success["user"]
-        usermail = f"{username}@example.com"
-        user = fake_users_db.get(usermail)
-
-        if not user:
-            raise HTTPException(status_code=403, detail=f"User {usermail} non trouvé en DB")
-
-        access_token = create_access_token(subject=user["email"], roles=user["roles"])
-        return {
-            "access_token": access_token,
-            "token_type": "bearer",
-            "user_info": user
-        }
