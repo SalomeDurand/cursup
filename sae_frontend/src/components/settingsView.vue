@@ -89,7 +89,7 @@ const openLegalNoticeModal = () => {
       <h1 class="text-xl font-semibold mb-6">Mes paramètres</h1>
     </slot>
 
-    <div class="flex gap-6">
+    <div class="flex flex-col custom-md:flex-row gap-6">
       <slot name="userInfo">
         <div class="bg-white rounded-lg p-6 flex-1">
           <h2 class="text-base font-medium mb-4">Mes informations</h2>

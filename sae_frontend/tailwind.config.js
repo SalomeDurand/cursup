@@ -25,6 +25,9 @@ export default {
         'orange-light': 'rgb(var(--color-orange-light) / <alpha-value>)',
         'green-light': 'rgb(var(--color-green-light) / <alpha-value>)',
       },
+      screens: {
+        'custom-md': '950px',
+      },
     },
   },
   plugins: [],
