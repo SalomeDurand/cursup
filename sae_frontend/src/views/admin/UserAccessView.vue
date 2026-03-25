@@ -76,8 +76,10 @@ defineExpose({chosenRole})
       </select>
     </div>
 
-    <div class="w-full">
-      <UserRoleTable :data="myData" :selected-role="chosenRole"/>
+    <div class="w-full overflow-x-auto">
+      <div class="min-w-[800px]">
+        <UserRoleTable :data="myData" :selected-role="chosenRole"/>
+      </div>
     </div>
   </div>
 </template>

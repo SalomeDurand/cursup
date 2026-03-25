@@ -60,17 +60,17 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="grid grid-cols-4 p-2">
+  <div class="flex flex-col p-4 gap-4">
+    <div class="flex flex-wrap gap-4">
     <QuickInfoCard title="Nombre d'utilisateurs" data="4000" :icon="Person" color="blue"/>
     <QuickInfoCard title="Session active" data="98" :icon="Signal" color="green"/>
     <QuickInfoCard title="Nombre d’imports" data="67" :icon="Download" color="yellow"/>
     <QuickInfoCard title="Nombre de tickets" data="4 000" :icon="Tickets" color="red"/>
+    </div>
 
-    <div class="col-span-2 m-2 p-5 bg-white rounded-lg shadow-md flex flex-col justify-start items-start gap-4 border border-gray-border min-h-[300px]">
-      <div class="flex justify-between w-full items-center">
-        <h1 class="font-bold text-xl text-green-primary">Activités récentes</h1>
-      </div>
-
+    <div class="flex flex-col custom-md:flex-row gap-4">
+      <div class="flex-1 p-5 bg-white rounded-lg shadow-md flex flex-col gap-4 border border-gray-border min-h-[300px]">
+      <h1 class="font-bold text-xl text-green-primary">Activités récentes</h1>
       <div class="w-full space-y-1">
         <div v-for="(activity, index) in validActivities" :key="'valid-'+index">
           <ActivityInfo
@@ -85,7 +85,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <div class="col-span-2 m-2 p-5 bg-white rounded-lg shadow-md flex flex-col justify-start items-start gap-4 border border-gray-border min-h-[300px]">
+    <div class="flex-1 p-5 bg-white rounded-lg shadow-md flex flex-col gap-4 border border-gray-border min-h-[300px]">
       <h1 class="font-bold text-xl text-orange-primary">Erreurs & Alertes</h1>
 
       <div class="w-full space-y-1">
@@ -102,4 +102,6 @@ onMounted(() => {
       </div>
     </div>
   </div>
+  </div>
+
 </template>
