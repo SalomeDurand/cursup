@@ -3,9 +3,9 @@ import { ref } from 'vue'
 import axios from 'axios'
 import Visibility from '~icons/material-symbols/visibility'
 import VisibilityOff from '~icons/material-symbols/visibility-off'
+import GitLab from '~icons/material-icon-theme/gitlab'
 import { useRouter } from "vue-router"
 import { useUserStore } from "@/stores/userStore.ts"
-
 const props = defineProps({
   mode: {
     type: String as () => 'login' | 'changePassword' | 'changeEmail',
@@ -74,6 +74,10 @@ const handleSubmit = () => {
     handleLogin()
   }
 }
+
+const gitlabCas = () => {
+  window.location.href = "http://localhost:8000/gitlab/";
+}
 </script>
 
 <template>
@@ -130,6 +134,23 @@ const handleSubmit = () => {
       <button @click="handleSubmit" class="mt-2 bg-blue-secondary text-white py-2 rounded-md focus:bg-blue-primary hover:bg-blue-primary transition">
         {{ mode === 'changePassword' ? 'Changer le mot de passe' : mode === 'changeEmail' ? 'Changer l\'adresse e-mail' : 'Se connecter' }}
       </button>
+  <div class="flex items-center my-4">
+    <div class="flex-grow border-t border-gray-200"></div>
+
+    <span class="px-3 text-xs font-semibold uppercase tracking-widest text-gray-400">
+      ou
+    </span>
+
+    <div class="flex-grow border-t border-gray-200"></div>
+  </div>
+      <button
+    type="button"
+    @click="gitlabCas"
+    class="mt-4 flex items-center justify-center gap-3 w-full bg-black hover:bg-gray-700 text-white py-2.5 rounded-md transition-all duration-200 shadow-sm font-medium"
+  >
+    <GitLab class="w-5 h-5" />
+    <span>Continuer avec GitLab</span>
+  </button>
     </div>
   </div>
 </template>
