@@ -10,7 +10,6 @@ from config.gitlab_config import GITLAB_CONFIG
 from auth.jwt_handler import create_access_token
 from core.config import settings
 
-
 def get_gitlab_auth_url() -> str:
     params = urlencode({
         "client_id": GITLAB_CONFIG["client_id"],
@@ -37,7 +36,6 @@ async def _get_gitlab_access_token(code: str) -> str:
             response.raise_for_status()
             return response.json()["access_token"]
         except Exception as e:
-            print(f"Error getting GitLab access token: {e}")
             raise HTTPException(status_code=400, detail="Failed to get access token from GitLab")
 
 
@@ -49,11 +47,8 @@ async def _get_gitlab_user(access_token: str) -> dict:
                 headers={"Authorization": f"Bearer {access_token}"},
             )
             response.raise_for_status()
-            print("response")
-            print(response.json())
             return response.json()
         except Exception as e:
-            print(f"Error fetching GitLab user: {e}")
             raise HTTPException(status_code=400, detail="Failed to fetch user from GitLab")
 
 
@@ -82,12 +77,10 @@ async def handle_gitlab_callback(code: str) -> RedirectResponse:
     access_token_jwt = await _get_gitlab_access_token(code)
     gitlab_user = await _get_gitlab_user(access_token_jwt)
     all_roles = get_affiliation_from_identities(gitlab_user)
-    print(all_roles)
     valid_roles = [
         role for role in all_roles
         if str(role).strip().lower() in ["student", "admin", "teacher", "headteacher", "director", "secretariat", "alumni"]
     ]
-    print(valid_roles)
     if not valid_roles:
         raise HTTPException(status_code=403, detail="Aucun rôle valide trouvé")
 

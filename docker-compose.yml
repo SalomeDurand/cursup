@@ -41,36 +41,5 @@ services:
       - /app/node_modules
     depends_on:
       - backend
-  cas-server:
-      image: apereo/cas:6.6.15
-      container_name: cas-server
-      user: root
-      ports:
-        - "8888:8080"
-      environment:
-        - SERVER_PORT=8080
-        - SERVER_SSL_ENABLED=false
-        - CAS_SERVER_NAME=http://localhost:8888
-        - CAS_SERVER_PREFIX=/cas
-        - CAS_SERVICE_REGISTRY_TYPE=JSON
-        - CAS_SERVICE_REGISTRY_JSON_LOCATION=/etc/cas/services
-        - CAS_TG_HTTP_ONLY=true
-        - CAS_HTTP_UTILS_IGNORE_SSL_ERRORS=true
-        - CAS_AUTHN_PAC4J_COOKIE_SECURE=false
-        - CAS_AUTHN_MFA_TRUSTED_DEVICE_FINGERPRINT_COOKIE_SECURE=false
-        - CAS_WARNING_COOKIE_SECURE=false
-        - CAS_TICKET_ST_TIME_TO_KILL_IN_SECONDS=300
-        - CAS_SERVICE_REGISTRY_JSON_WATCHER_ENABLED=true
-        - CAS_HTTP_UTILS_IGNORE_SSL_ERRORS=true
-        - CAS_SERVICES_MANAGER_MANAGEMENT_TYPE=DEFAULT
-        - CAS_TG_HTTP_ONLY=true
-        - CAS_HTTP_UTILS_IGNORE_SSL_ERRORS=true
-        - CAS_AUTHN_PAC4J_COOKIE_SECURE=false
-        - CAS_WARNING_COOKIE_SECURE=false
-        - CAS_SERVICES_MANAGER_DEFAULT_SERVICE_RESPONSE_STRATEGY=ALLOW
-        - CAS_AUTHN_MFA_TRUSTED_DEVICE_FINGERPRINT_COOKIE_SECURE=false
-        - CAS_SESSION_REPLICATION_COOKIE_SECURE=false
-      volumes:
-        - ./cas-services:/etc/cas/services:row
 volumes:
   sae_db_data:
