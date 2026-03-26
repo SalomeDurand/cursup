@@ -15,6 +15,7 @@ const setActiveCard = (index: number) => {
   activeCard.value = index
 }
 const selectedCard = computed(() => activeCard.value)
+const studentPanelOpen = ref(false)
 
 const groupsData: Group[] = [
   {
@@ -113,9 +114,8 @@ const filteredStudents = computed(() => {
 </script>
 
 <template>
-  <div class="flex gap-4 h-screen overflow-hidden">
-    <SutdentPanelComponent>
-      <template v-slot:title>
+  <div class="flex flex-col custom-md:flex-row  h-screen bg-gray-100 gap-4 min-h-0">
+    <SutdentPanelComponent class="hidden custom-md:flex w-64 flex-shrink-0 h-full">      <template v-slot:title>
         <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Mes étudiants</h2>
       </template>
       <template v-slot:content>
@@ -129,8 +129,41 @@ const filteredStudents = computed(() => {
       </template>
     </SutdentPanelComponent>
 
-    <div class="flex flex-col flex-1 bg-gray-100 p-4 gap-4 overflow-y-auto">
-      <div class="flex gap-4 flex-shrink-0">
+    <Transition name="drawer">
+      <div v-if="studentPanelOpen" class="fixed inset-0 z-40 custom-md:hidden">
+        <div class="absolute inset-0 bg-black/40" @click="studentPanelOpen = false" />
+        <div class="absolute left-0 right-0 top-0 w-full bg-white z-50 overflow-auto shadow-xl max-h-[60vh]
+            md:left-0 md:right-auto md:top-0 md:h-full md:w-64 md:max-h-none">
+          <SutdentPanelComponent class="w-full">
+            <template #title>
+              <div class="flex items-center justify-between p-4">
+                <h2 class="font-bold text-[22px] tracking-tight">Mes matières</h2>
+                <button @click="studentPanelOpen = false" class="text-gray-500 hover:text-gray-800">✕</button>
+              </div>
+            </template>
+            <template #content>
+              <StudentCard
+                v-for="(group, index) in groupsData"
+                :key="group.id"
+                :model-value="activeCard === index"
+                @update:model-value="setActiveCard(index)"
+                type="groups"
+              />
+            </template>
+          </SutdentPanelComponent>
+        </div>
+      </div>
+    </Transition>
+
+    <div class="flex flex-col flex-1 bg-gray-100 p-4 gap-4 overflow-auto">
+      <button
+        class="custom-md:hidden self-start mb-4 px-4 py-2 bg-blue-primary text-white rounded-md text-sm"
+        @click="studentPanelOpen = true"
+      >
+        Filtrer par matière
+      </button>
+
+      <div class="flex flex-wrap gap-4">
         <QuickInfoCard
           title="Étudiants suivis"
           :data="selectedGroup.stats?.suivi ?? 0"
@@ -158,7 +191,7 @@ const filteredStudents = computed(() => {
       </div>
 
       <div
-        class="flex-1 bg-white rounded-lg shadow-md flex flex-col items-start gap-3 border border-gray-border p-5 min-h-0"
+        class="flex-1 bg-white rounded-lg shadow-md flex flex-col items-start gap-3 border border-gray-border p-5 min-h-[400px]"
       >
         <div class="flex items-center w-full justify-between">
           <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight flex-shrink-0">

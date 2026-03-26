@@ -47,7 +47,7 @@ const suiviAlumniData = [
 </script>
 <template>
   <div class="flex flex-col h-full bg-gray-light-bg p-4 gap-4 overflow-auto">
-    <div class="flex gap-4 flex-shrink-0">
+    <div class="flex flex-col custom-md:flex-row gap-4 flex-shrink-0">
       <div
         v-for="(cohort, index) in cohortsData"
         :key="index"
@@ -72,7 +72,7 @@ const suiviAlumniData = [
       </div>
     </div>
 
-    <div class="flex gap-4 flex-shrink-0">
+    <div class="flex flex-col custom-md:flex-row gap-4 flex-shrink-0">
       <div class="bg-white rounded-xl shadow-sm p-6 flex-1 min-w-0">
         <h3 class="text-lg font-semibold text-blue-dark mb-4">Validation UE</h3>
         <div class="flex flex-col gap-3">

@@ -98,9 +98,9 @@ const mountView = async () => {
 describe('TeacherSubjectView', () => {
 
   describe('initial render', () => {
-    it('renders the "Mes étudiants" title', async () => {
+    it('renders the "Mes matières" title', async () => {
       const wrapper = await mountView()
-      expect(wrapper.text()).toContain('Mes étudiants')
+      expect(wrapper.text()).toContain('Mes matières')
     })
 
     it('renders subject cards in the panel (Math and Physique)', async () => {

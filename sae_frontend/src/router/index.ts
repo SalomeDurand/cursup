@@ -98,7 +98,6 @@ export const router = createRouter({
             header: {
               title: 'Tableau de bord',
               description: 'Récapitulatif de vos activités et de vos données.',
-              hasSearch: false,
             },
           },
         },
@@ -110,7 +109,6 @@ export const router = createRouter({
             header: {
               title: 'Suivi des élèves',
               description: 'Retrouvez et consultez les dossiers des élèves.',
-              hasSearch: false,
             },
           },
         },
@@ -119,7 +117,7 @@ export const router = createRouter({
           component: StudentFile,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Dossiers',
             },
           },
         },
@@ -130,7 +128,6 @@ export const router = createRouter({
             header: {
               title: 'Absences',
               description: "Gérez les feuilles d'absences.",
-              hasSearch: false,
             },
           },
         },
@@ -141,7 +138,6 @@ export const router = createRouter({
             header: {
               title: 'Importation',
               description: 'Importez les fichiers nécessaires pour la récupération des données.',
-              hasSearch: false,
             },
           },
         },
@@ -151,7 +147,6 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: false,
             },
           },
         },
@@ -173,7 +168,6 @@ export const router = createRouter({
             header: {
               title: 'Tableau de bord',
               description: 'Récapitulatif de vos activités et de vos données.',
-              hasSearch: false,
             },
           },
         },
@@ -184,7 +178,6 @@ export const router = createRouter({
           meta: {
             header: {
               title: "Paramètres de l'application",
-              hasSearch: false,
             },
           },
         },
@@ -194,7 +187,7 @@ export const router = createRouter({
           name: 'UserAccess',
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Accès',
             },
           },
         },
@@ -204,7 +197,7 @@ export const router = createRouter({
           name: 'Tickets',
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Tickets',
             },
           },
         },
@@ -215,7 +208,6 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Supervision des liens',
-              hasSearch: false,
             },
           },
         },
@@ -226,7 +218,6 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Import des données',
-              hasSearch: false,
             },
           },
         },
@@ -236,7 +227,6 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: false,
             },
           },
         },
@@ -254,9 +244,8 @@ export const router = createRouter({
           path: 'students',
           component: teacherStudentsViewV2,
           meta: {
-            title: 'Mes étudiants',
             header: {
-              hasSearch: false,
+              title: 'Mes étudiants',
             },
           },
         },
@@ -265,9 +254,8 @@ export const router = createRouter({
           component: teacherStudentsViewV2,
           props: true,
           meta: {
-            title: 'Mes étudiants',
             header: {
-              hasSearch: false,
+              title: 'Mes étudiants',
             },
           },
         },
@@ -276,7 +264,7 @@ export const router = createRouter({
           component: teacherSubjectView,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Mes matières',
             },
           },
         },
@@ -286,7 +274,6 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: false,
             },
           },
         },
@@ -307,7 +294,6 @@ export const router = createRouter({
             header: {
               title: 'Tableau de bord',
               description: 'Récapitulatif de vos activités et de vos données.',
-              hasSearch: false,
             },
           },
         },
@@ -317,7 +303,6 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Expériences professionnelles',
-              hasSearch: false,
             },
           },
         },
@@ -327,7 +312,6 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: false,
             },
           },
         },
@@ -348,7 +332,6 @@ export const router = createRouter({
             header: {
               title: 'Tableau de bord',
               description: 'Récapitulatif de vos activités et de vos données.',
-              hasSearch: false,
             },
           },
         },
@@ -357,7 +340,7 @@ export const router = createRouter({
           component: HeadTeacherStudentsView,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Mes étudiants',
             },
           },
         },
@@ -367,7 +350,7 @@ export const router = createRouter({
           props: true,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Mes étudiants',
             },
           },
         },
@@ -376,7 +359,7 @@ export const router = createRouter({
           component: HeadTeacherGroupsView,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Mes cohortes',
             },
           },
         },
@@ -385,7 +368,7 @@ export const router = createRouter({
           component: HeadTeacherStatsView,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Statistiques',
             },
           },
         },
@@ -399,7 +382,7 @@ export const router = createRouter({
               meta: {
                 requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
-                  hasSearch: true,
+                  title: 'Campagnes',
                 },
               },
             },
@@ -409,7 +392,7 @@ export const router = createRouter({
               meta: {
                 requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
-                  hasSearch: true,
+                  title: 'Campagnes',
                 },
               },
             },
@@ -420,7 +403,7 @@ export const router = createRouter({
               meta: {
                 requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
-                  hasSearch: true,
+                  title: 'Campagnes',
                 },
               },
             },
@@ -430,7 +413,7 @@ export const router = createRouter({
               meta: {
                 requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
-                  hasSearch: true,
+                  title: 'Campagnes',
                 },
               },
             },
@@ -441,7 +424,6 @@ export const router = createRouter({
                 requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
                   title: 'Statistiques des questionnaires',
-                  hasSearch: false,
                 },
               },
             },
@@ -452,7 +434,7 @@ export const router = createRouter({
           component: HeadTeacherAlertsView,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Alertes',
             },
           },
         },
@@ -462,7 +444,6 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: false,
             },
           },
         },
@@ -483,7 +464,6 @@ export const router = createRouter({
             header: {
               title: 'Tableau de bord',
               description: 'Récapitulatif de vos activités et de vos données.',
-              hasSearch: false,
             },
           },
         },
@@ -492,7 +472,7 @@ export const router = createRouter({
           component: StudentResultView,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Résultats',
             },
           },
         },
@@ -503,7 +483,6 @@ export const router = createRouter({
             header: {
               title: 'Parcours',
               description: 'Retrouvez votre parcours académique et professionnel.',
-              hasSearch: false,
             },
           },
         },
@@ -517,7 +496,7 @@ export const router = createRouter({
               meta: {
                 requiresRole: PERMISSIONS.ANSWER_SURVEYS,
                 header: {
-                  hasSearch: true,
+                  title: 'Campagnes',
                 },
               },
             },
@@ -529,7 +508,6 @@ export const router = createRouter({
                 requiresRole: PERMISSIONS.ANSWER_SURVEYS,
                 header: {
                   title: 'Répondre au questionnaire',
-                  hasSearch: false,
                 },
               },
             },
@@ -540,7 +518,7 @@ export const router = createRouter({
           component: StudentProjectView,
           meta: {
             header: {
-              hasSearch: true,
+              title: 'Projets',
             },
           },
         },
@@ -550,7 +528,6 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: false,
             },
           },
         },
@@ -570,7 +547,6 @@ export const router = createRouter({
             header: {
               title: 'Tableau de bord',
               description: 'Récapitulatif de vos activités et de vos données.',
-              hasSearch: false,
             },
           },
         },
@@ -581,7 +557,6 @@ export const router = createRouter({
             header: {
               title: 'Mes étudiants',
               description: 'Retrouvez les statistiques concernant vos étudiants.',
-              hasSearch: false,
             },
           },
         },
@@ -592,7 +567,6 @@ export const router = createRouter({
             header: {
               title: 'Cohortes',
               description: 'Retrouvez les statistiques concernant vos cohortes.',
-              hasSearch: false,
             },
           },
         },
@@ -606,7 +580,7 @@ export const router = createRouter({
               meta: {
                 requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
-                  hasSearch: true,
+                  title: 'Campagnes',
                 },
               },
             },
@@ -616,7 +590,7 @@ export const router = createRouter({
               meta: {
                 requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
-                  hasSearch: true,
+                  title: 'Campagnes',
                 },
               },
             },
@@ -627,7 +601,7 @@ export const router = createRouter({
               meta: {
                 requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
-                  hasSearch: true,
+                  title: 'Campagnes',
                 },
               },
             },
@@ -637,7 +611,7 @@ export const router = createRouter({
               meta: {
                 requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
-                  hasSearch: true,
+                  title: 'Campagnes',
                 },
               },
             },
@@ -648,7 +622,6 @@ export const router = createRouter({
                 requiresRole: PERMISSIONS.MANAGE_SURVEYS,
                 header: {
                   title: 'Statistiques des questionnaires',
-                  hasSearch: false,
                 },
               },
             },
@@ -660,7 +633,6 @@ export const router = createRouter({
           meta: {
             header: {
               title: 'Paramètres',
-              hasSearch: false,
             },
           },
         },

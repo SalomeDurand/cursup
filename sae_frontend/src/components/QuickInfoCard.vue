@@ -24,7 +24,7 @@ const getIconColors = (color: string | undefined ) => {
 }
 </script>
 <template>
-  <div class="m-2 p-5 bg-white w-64 rounded-lg shadow-md flex flex-col justify-center items-start gap-4 border border-gray-border">
+  <div class="m-2 p-5 bg-white w-64 rounded-lg min-w-[250px] shadow-md flex flex-col justify-center items-start gap-4 border border-gray-border">
     <p class="font-bold text-xl">{{ props.title }}</p>
     <div class="flex items-center justify-between w-full">
     <p class="font-bold text-5xl">{{ props.data }}</p>

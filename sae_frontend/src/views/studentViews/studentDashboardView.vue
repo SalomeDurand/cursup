@@ -73,7 +73,7 @@ const getAnnotationBgColor = (type: string): string => {
 
 <template>
   <div class="p-6 bg-gray-light-bg min-h-screen">
-    <div class="grid grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 custom-md:grid-cols-2 gap-6">
 
       <div class="bg-white rounded-lg p-4">
         <h2 class="text-lg font-semibold mb-4">Statut des UE en cours</h2>

@@ -60,9 +60,8 @@ function handleImport(sectionTitle: string, event: Event) {
   <ImportData @change="(e:Event) => handleImport('Importation fichier',e)" format="CSV, XLSX (max. 10Mo)"></ImportData>
 
   <h1 class="font-bold text-xl p-6">Import récents</h1>
-  <div
-    class="m-2 w-full p-5 bg-white rounded-lg flex flex-col justify-center items-start gap-4 border border-gray-border">
-    <div v-for="(activity, index) in RecentActivity" :key="index">
+  <div class="mx-4 p-4 bg-white rounded-lg shadow-md flex flex-col justify-center items-start gap-4 border border-gray-border">
+  <div v-for="(activity, index) in RecentActivity" :key="index">
       <ActivityInfo
         :title="activity.title"
         :description="activity.desc"

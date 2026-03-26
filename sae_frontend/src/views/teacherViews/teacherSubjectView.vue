@@ -18,6 +18,7 @@ const tabNavItems = [
   { label: 'Statistiques', href: '#' },
 ]
 
+const subjectPanelOpen = ref(false)
 const activeCard = ref(0)
 const activeIndex = ref(0)
 
@@ -246,10 +247,10 @@ const pieChartOptions = ref({
 </script>
 
 <template>
-  <div class="flex gap-4 h-screen">
-    <SutdentPanelComponent>
+  <div class="flex flex-row min-w-0 h-full overflow-hidden">
+    <SutdentPanelComponent class="hidden custom-md:flex flex-shrink-0 self-stretch">
       <template v-slot:title>
-        <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Mes étudiants</h2>
+        <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Mes matières</h2>
       </template>
       <template v-slot:content>
         <StudentCard
@@ -263,8 +264,43 @@ const pieChartOptions = ref({
       </template>
     </SutdentPanelComponent>
 
-    <div class="flex flex-col flex-1 pr-4">
-      <div class="flex pr-8">
+    <Transition name="drawer">
+      <div v-if="subjectPanelOpen" class="fixed inset-0 z-40 custom-md:hidden">
+        <div class="absolute inset-0 bg-black/40" @click="subjectPanelOpen = false" />
+        <div class="absolute left-0 right-0 top-0 w-full bg-white z-50 overflow-auto shadow-xl max-h-[60vh]
+            md:left-0 md:right-auto md:top-0 md:h-full md:w-64 md:max-h-none">
+          <SutdentPanelComponent class="w-full">
+            <template #title>
+              <div class="flex items-center justify-between p-4">
+                <h2 class="font-bold text-[22px] tracking-tight">Mes matières</h2>
+                <button @click="subjectPanelOpen = false" class="text-gray-500 hover:text-gray-800">✕</button>
+              </div>
+            </template>
+            <template #content>
+              <StudentCard
+                v-for="(subject, index) in allSubjects"
+                :key="index"
+                v-model="cardStates[index]"
+                type="subject"
+                :subjectLabel="subject"
+                @select-subject="handleSelectSubject($event, index); subjectPanelOpen = false"
+              />
+            </template>
+          </SutdentPanelComponent>
+        </div>
+      </div>
+    </Transition>
+
+    <div class="flex flex-col flex-1 min-w-0 overflow-auto p-4">
+
+      <button
+        class="custom-md:hidden self-start mb-4 px-4 py-2 bg-blue-primary text-white rounded-md text-sm"
+        @click="subjectPanelOpen = true"
+      >
+        Filtrer par matière
+      </button>
+
+      <div class="flex flex-col xs:flex-row pr-8">
         <QuickInfoCard title="Étudiants en difficulté" data="65" :icon="Alerts" info="+5 élèves par rapport à 2024-25" color="red" />
         <QuickInfoCard title="Taux de réussite" data="89 %" :icon="Stats" info="+1 % par rapport à 2024-25" color="green" />
       </div>
@@ -357,13 +393,13 @@ const pieChartOptions = ref({
                   class="mb-6"
                 >
                   <p class="font-semibold mb-2">{{ subject.label }}</p>
-                  <div class="grid w-full gap-4 grid-cols-2">
-                    <div class="flex flex-col h-24">
+                  <div class="grid w-full gap-4 grid-cols-1 custom-md:grid-cols-2">
+                    <div class="flex flex-col h-48">
                       <p class="font-light mb-2">Répartition des notes</p>
-                      <ChartComponent type="pie" :data="pieChartData" :options="pieChartOptions" />
+                      <ChartComponent type="pie" :data="pieChartData" :options="pieChartOptions" class="p-4" />
                     </div>
                     <ChartComponent
-                      class="h-64 w-full"
+                      class="h-64 w-full p-4"
                       type="bar"
                       :data="{
                 labels: ['Minimum', 'Maximum'],
@@ -405,3 +441,14 @@ const pieChartOptions = ref({
     </div>
   </div>
 </template>
+
+<style scoped>
+.drawer-enter-active, .drawer-leave-active { transition: transform 0.3s ease, opacity 0.2s; }
+
+/* Mobile */
+.drawer-enter-from, .drawer-leave-to { transform: translateY(-100%); opacity: 0; }
+
+@media (min-width: 768px) {
+  .drawer-enter-from, .drawer-leave-to { transform: translateX(-100%); }
+}
+</style>
