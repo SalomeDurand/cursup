@@ -43,25 +43,20 @@ const getRoleLabel = (role: string): string => {
 const STORAGE_KEY = 'admin_users_storage';
 const localData = ref<User[]>([]);
 
-const initializeData = (data: User[]) => {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    localData.value = JSON.parse(saved);
-  } else {
-    localData.value = data.map(item => ({ ...item }));
-  }
-};
-
 watch(localData, (newVal) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(newVal));
 }, { deep: true });
 
 watch(() => props.data, (newData) => {
-  if (localData.value.length === 0) {
-    initializeData(newData);
-  }
-}, {immediate: true});
+  const saved = localStorage.getItem(STORAGE_KEY);
+  const currentLocal = saved ? JSON.parse(saved) : [];
+  const updatedData = newData.map(parentUser => {
+    const localVersion = currentLocal.find((u: User) => u.email === parentUser.email);
+    return localVersion ? { ...parentUser, ...localVersion } : { ...parentUser };
+  });
 
+  localData.value = updatedData;
+}, { immediate: true, deep: true });
 
 const showRoleModal = ref(false);
 const showAccessModal = ref(false);
@@ -109,7 +104,8 @@ defineExpose({
 
 <template>
   <div class="flex flex-col border border-gray-border rounded-xl bg-white">
-    <table class="w-full text-left table-auto border-collapse">
+    <table class="w-full text-left table-auto border-collapse"
+           aria-label="Liste des utilisateurs avec leurs rôles">
       <thead>
       <tr class="border-b border-gray-border">
         <th v-for="header in headers" :key="header.key" class="px-6 py-4 text-sm font-semibold uppercase">

@@ -15,10 +15,8 @@ const dropDownItems = [
 ]
 */
 
-type TabKey = string
-
 const props = defineProps<{
-  tabsOrder?: TabKey[]
+  tabsOrder?: string[]
 }>()
 
 const tabs = computed<string[]>(() => props.tabsOrder ?? ['notes', 'annotations'])

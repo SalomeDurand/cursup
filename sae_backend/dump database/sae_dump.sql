@@ -326,7 +326,7 @@ UNLOCK
 TABLES;
 
 --
--- Table structure for table `User`
+-- Table structure for table `Tickets`
 --
 DROP TABLE IF EXISTS `Tickets`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -338,7 +338,8 @@ CREATE TABLE Tickets (
                          status VARCHAR(50) DEFAULT 'En attente',
                          priorite VARCHAR(50) DEFAULT 'Normale',
                          assigne VARCHAR(255) DEFAULT 'Non assigné',
-                         description TEXT
+                         description TEXT,
+                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 --

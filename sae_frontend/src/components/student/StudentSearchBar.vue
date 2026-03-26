@@ -21,7 +21,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'select-student', studentId: number): void
+  'select-student': [studentId: number]
 }>()
 
 const searchQuery = ref('')

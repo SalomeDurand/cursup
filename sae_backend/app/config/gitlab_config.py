@@ -8,5 +8,5 @@ GITLAB_CONFIG = {
     "base_url": os.getenv("GITLAB_BASE_URL", "https://forge.univ-lyon1.fr"),
     "client_id": os.getenv("GITLAB_APPLICATION_ID"),
     "client_secret": os.getenv("GITLAB_SECRET"),
-    "redirect_uri": f"{os.getenv('API_URL')}/auth/gitlab/callback",
+    "redirect_uri": f"{os.getenv('API_URL')}/gitlab/callback",
 }

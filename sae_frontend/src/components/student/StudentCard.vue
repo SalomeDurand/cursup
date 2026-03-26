@@ -28,7 +28,7 @@ const props = defineProps<{
 const isSelected = defineModel<boolean>()
 
 const emit = defineEmits<{
-  (e: 'select-subject', label: string): void
+  'select-subject': [label: string]
 }>()
 
 const handleClick = () => {
@@ -66,11 +66,11 @@ const typeMap = computed(() => {
   return {
     student: {
       hasAvatar: true,
-      label: props.studentData?.name || 'Étudiant',
-      detailLabel: props.studentData?.level || 'Cursus non défini',
+      label: props.studentData?.name ?? 'Étudiant',
+      detailLabel: props.studentData?.level ?? 'Cursus non défini',
       details:
         props.variant === 'banner'
-          ? `Numéro étudiant : ${props.studentData?.studentNumber || 'N/A'}`
+          ? `Numéro étudiant : ${props.studentData?.studentNumber ?? 'N/A'}`
           : `Moyenne : ${getAverageDisplay()}`,
     },
     groups: {
@@ -81,7 +81,7 @@ const typeMap = computed(() => {
     },
     subject: {
       hasAvatar: false,
-      label: props.subjectLabel || props.subjectData?.label || 'Matière',
+      label: props.subjectLabel ?? props.subjectData?.label ?? 'Matière',
       detailLabel: props.subjectData?.groupCount
         ? `${props.subjectData.groupCount} groupes`
         : 'Groupes TBD',
@@ -93,7 +93,7 @@ const typeMap = computed(() => {
 })
 
 const currentConfig = computed(() => {
-  const type = props.type || 'student'
+  const type = props.type ?? 'student'
   return typeMap.value[type as keyof typeof typeMap.value]
 })
 

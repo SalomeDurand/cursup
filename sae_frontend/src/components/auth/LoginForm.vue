@@ -76,7 +76,7 @@ const handleSubmit = () => {
 }
 
 const gitlabCas = () => {
-  window.location.href = "http://localhost:8000/gitlab/";
+  window.location.href = "https://localhost:8000/gitlab/";
 }
 </script>
 

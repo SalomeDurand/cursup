@@ -2,12 +2,11 @@
 import ResultDropDown from '@/components/resultDropDown.vue'
 import { computed } from 'vue'
 import { type Experience, useExperiences } from '@/stores/useExperiencesPro.ts'
-import { formatDateFR } from '@/util.ts'
+import { formatDateFR, mentionClass } from '@/util.ts'
 import { useToast } from 'vue-toastification'
 import type { Parcours } from '@/types/parcours.ts'
 import type { Stage } from '@/types/stage.ts'
 import type { Alternance } from '@/types/alternance.ts'
-import { mentionClass } from "@/util.ts"
 
 const toast = useToast()
 const { experiences, removeExperience } = useExperiences()

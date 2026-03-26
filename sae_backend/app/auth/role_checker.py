@@ -12,7 +12,7 @@ class RoleChecker:
         user_roles = playload.get("roles", [])
 
         for role in user_roles:
-            if not (role in self.allowed_roles):
+            if role not in self.allowed_roles:
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED, detail="Accès interdit"
                 )

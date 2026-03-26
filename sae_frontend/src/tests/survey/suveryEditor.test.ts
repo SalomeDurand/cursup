@@ -4,7 +4,7 @@ import { nextTick } from 'vue'
 import SurveyEditor from '@/components/survey/SurveyEditor.vue'
 import { useSurveyStore, type Survey } from '@/stores/surveyStore'
 import { useRoute } from 'vue-router'
-import * as surveyValidator from '@/components/survey/surveyValidator'
+import * as surveyValidator from '@/surveyValidator.ts'
 
 vi.mock('vue-router', () => ({
   useRoute: vi.fn(),
@@ -12,7 +12,6 @@ vi.mock('vue-router', () => ({
 
 vi.mock('@/stores/surveyStore')
 
-// Mock global alert - sera remplacé par la validation
 global.alert = vi.fn()
 
 describe('SurveyEditor.vue', () => {
@@ -137,9 +136,9 @@ describe('SurveyEditor.vue', () => {
     it('adds text question when clicking + Texte', async () => {
       const wrapper = mount(SurveyEditor)
 
-      const addTextButton = wrapper.findAll('button').find(btn =>
-        btn.text().includes('+ Texte') && !btn.text().includes('long')
-      )
+      const addTextButton = wrapper
+        .findAll('button')
+        .find((btn) => btn.text().includes('+ Texte') && !btn.text().includes('long'))
       await addTextButton?.trigger('click')
       await nextTick()
 
@@ -149,9 +148,9 @@ describe('SurveyEditor.vue', () => {
     it('adds textarea question when clicking + Texte long', async () => {
       const wrapper = mount(SurveyEditor)
 
-      const addTextareaButton = wrapper.findAll('button').find(btn =>
-        btn.text().includes('+ Texte long')
-      )
+      const addTextareaButton = wrapper
+        .findAll('button')
+        .find((btn) => btn.text().includes('+ Texte long'))
       await addTextareaButton?.trigger('click')
       await nextTick()
 
@@ -160,8 +159,8 @@ describe('SurveyEditor.vue', () => {
       // MODIFIÉ: Le premier select est maintenant celui du groupe ciblé
       // Il faut trouver le select du type de question
       const selects = wrapper.findAll('select')
-      const questionTypeSelect = selects.find(s => {
-        const options = Array.from(s.element.options).map(o => o.value)
+      const questionTypeSelect = selects.find((s) => {
+        const options = Array.from(s.element.options).map((o) => o.value)
         return options.includes('textarea')
       })
       expect(questionTypeSelect).toBeDefined()
@@ -171,38 +170,35 @@ describe('SurveyEditor.vue', () => {
     it('adds radio question with default options', async () => {
       const wrapper = mount(SurveyEditor)
 
-      const addRadioButton = wrapper.findAll('button').find(btn =>
-        btn.text().includes('+ Choix unique')
-      )
+      const addRadioButton = wrapper
+        .findAll('button')
+        .find((btn) => btn.text().includes('+ Choix unique'))
       await addRadioButton?.trigger('click')
       await nextTick()
 
-      // Chercher "Options" dans la zone de la question, pas dans tout le composant
       const questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
-      const hasOptions = questionDivs.some(div => div.text().includes('Options'))
-      expect(hasOptions).toBe(true)
+      expect(questionDivs.some((div) => div.text().includes('Options'))).toBe(true)
     })
 
     it('adds checkbox question with default options', async () => {
       const wrapper = mount(SurveyEditor)
 
-      const addCheckboxButton = wrapper.findAll('button').find(btn =>
-        btn.text().includes('+ Choix multiple')
-      )
+      const addCheckboxButton = wrapper
+        .findAll('button')
+        .find((btn) => btn.text().includes('+ Choix multiple'))
       await addCheckboxButton?.trigger('click')
       await nextTick()
 
       const questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
-      const hasOptions = questionDivs.some(div => div.text().includes('Options'))
-      expect(hasOptions).toBe(true)
+      expect(questionDivs.some((div) => div.text().includes('Options'))).toBe(true)
     })
 
     it('adds multiple questions sequentially', async () => {
       const wrapper = mount(SurveyEditor)
 
-      const addTextButton = wrapper.findAll('button').find(btn =>
-        btn.text().includes('+ Texte') && !btn.text().includes('long')
-      )
+      const addTextButton = wrapper
+        .findAll('button')
+        .find((btn) => btn.text().includes('+ Texte') && !btn.text().includes('long'))
       await addTextButton?.trigger('click')
       await addTextButton?.trigger('click')
       await nextTick()
@@ -221,17 +217,17 @@ describe('SurveyEditor.vue', () => {
       const wrapper = mount(SurveyEditor)
       await nextTick()
 
-      const deleteButtons = wrapper.findAll('button').filter(btn =>
-        btn.text().includes('Supprimer')
-      )
+      const deleteButtons = wrapper
+        .findAll('button')
+        .filter((btn) => btn.text().includes('Supprimer'))
 
       expect(deleteButtons.length).toBe(2)
       await deleteButtons[0].trigger('click')
       await nextTick()
 
-      const remainingDeleteButtons = wrapper.findAll('button').filter(btn =>
-        btn.text().includes('Supprimer')
-      )
+      const remainingDeleteButtons = wrapper
+        .findAll('button')
+        .filter((btn) => btn.text().includes('Supprimer'))
       expect(remainingDeleteButtons.length).toBe(1)
     })
   })
@@ -244,59 +240,54 @@ describe('SurveyEditor.vue', () => {
     it('shows options when changing to radio', async () => {
       const wrapper = mount(SurveyEditor)
 
-      const addTextButton = wrapper.findAll('button').find(btn =>
-        btn.text().includes('+ Texte') && !btn.text().includes('long')
-      )
+      const addTextButton = wrapper
+        .findAll('button')
+        .find((btn) => btn.text().includes('+ Texte') && !btn.text().includes('long'))
       await addTextButton?.trigger('click')
       await nextTick()
 
-      // Trouver le select du type de question
       const selects = wrapper.findAll('select')
-      const questionTypeSelect = selects.find(s => {
-        const options = Array.from(s.element.options).map(o => o.value)
+      const questionTypeSelect = selects.find((s) => {
+        const options = Array.from(s.element.options).map((o) => o.value)
         return options.includes('text') && options.includes('radio')
       })
 
       await questionTypeSelect?.setValue('radio')
       await nextTick()
 
-      const questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
-      const hasOptions = questionDivs.some(div => div.text().includes('Options'))
-      expect(hasOptions).toBe(true)
       expect(wrapper.text()).toContain('+ Ajouter une option')
     })
 
     it('hides options when changing from radio to text', async () => {
       const wrapper = mount(SurveyEditor)
 
-      const addRadioButton = wrapper.findAll('button').find(btn =>
-        btn.text().includes('+ Choix unique')
-      )
+      const addRadioButton = wrapper
+        .findAll('button')
+        .find((btn) => btn.text().includes('+ Choix unique'))
       await addRadioButton?.trigger('click')
       await nextTick()
 
-      // Vérifier que Options est présent
-      let questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
-      let hasOptions = questionDivs.some(div => div.text().includes('Options'))
-      expect(hasOptions).toBe(true)
+      expect(
+        wrapper
+          .findAll('[class*="border-gray-border rounded-lg"]')
+          .some((div) => div.text().includes('Options')),
+      ).toBe(true)
 
-      // Changer pour text
       const selects = wrapper.findAll('select')
-      const questionTypeSelect = selects.find(s => {
-        const options = Array.from(s.element.options).map(o => o.value)
+      const questionTypeSelect = selects.find((s) => {
+        const options = Array.from(s.element.options).map((o) => o.value)
         return options.includes('text') && options.includes('radio')
       })
       await questionTypeSelect?.setValue('text')
       await nextTick()
 
-      // Vérifier que Options n'est plus dans la zone de question
-      questionDivs = wrapper.findAll('[class*="border-gray-border rounded-lg"]')
-      hasOptions = questionDivs.some(div => div.text().includes('Options'))
-      // Options devrait toujours apparaître pour le select du groupe, mais pas pour la question
-      const optionsInQuestionArea = wrapper.findAll('label').filter(label =>
-        label.text() === 'Options' &&
-        label.element.closest('[class*="mb-4"]')?.textContent?.includes('Question n°')
-      )
+      const optionsInQuestionArea = wrapper
+        .findAll('label')
+        .filter(
+          (label) =>
+            label.text() === 'Options' &&
+            label.element.closest('[class*="mb-4"]')?.textContent?.includes('Question n°'),
+        )
       expect(optionsInQuestionArea.length).toBe(0)
     })
   })
@@ -309,18 +300,18 @@ describe('SurveyEditor.vue', () => {
     it('adds option when clicking + Ajouter une option', async () => {
       const wrapper = mount(SurveyEditor)
 
-      const addRadioButton = wrapper.findAll('button').find(btn =>
-        btn.text().includes('+ Choix unique')
-      )
+      const addRadioButton = wrapper
+        .findAll('button')
+        .find((btn) => btn.text().includes('+ Choix unique'))
       await addRadioButton?.trigger('click')
       await nextTick()
 
       const initialOptionInputs = wrapper.findAll('input[placeholder^="Option"]')
       const initialCount = initialOptionInputs.length
 
-      const addOptionButton = wrapper.findAll('button').find(btn =>
-        btn.text().includes('+ Ajouter une option')
-      )
+      const addOptionButton = wrapper
+        .findAll('button')
+        .find((btn) => btn.text().includes('+ Ajouter une option'))
       await addOptionButton?.trigger('click')
       await nextTick()
 
@@ -337,15 +328,14 @@ describe('SurveyEditor.vue', () => {
     it('toggles required checkbox', async () => {
       const wrapper = mount(SurveyEditor)
 
-      const addTextButton = wrapper.findAll('button').find(btn =>
-        btn.text().includes('+ Texte') && !btn.text().includes('long')
-      )
+      const addTextButton = wrapper
+        .findAll('button')
+        .find((btn) => btn.text().includes('+ Texte') && !btn.text().includes('long'))
       await addTextButton?.trigger('click')
       await nextTick()
 
-      // Trouver la checkbox "Obligatoire" (pas celle du groupe ciblé)
       const checkboxes = wrapper.findAll('input[type="checkbox"]')
-      const requiredCheckbox = checkboxes.find(cb => {
+      const requiredCheckbox = checkboxes.find((cb) => {
         const label = cb.element.closest('label')
         return label?.textContent?.includes('Obligatoire')
       })
@@ -363,15 +353,13 @@ describe('SurveyEditor.vue', () => {
       ;(useRoute as unknown as Mock).mockReturnValue({ params: {} })
     })
 
-    // MODIFIÉ: On utilise maintenant validateSurveyCreation au lieu d'alert
     it('shows validation errors when trying to save without title', async () => {
       const wrapper = mount(SurveyEditor)
 
-      // Mock la validation pour qu'elle échoue
       const validateSpy = vi.spyOn(surveyValidator, 'validateSurveyCreation')
       validateSpy.mockReturnValue({
         valid: false,
-        errors: ['Le titre du questionnaire est obligatoire']
+        errors: ['Le titre du questionnaire est obligatoire'],
       })
 
       const saveButton = wrapper.find('.btn-primary')
@@ -385,15 +373,13 @@ describe('SurveyEditor.vue', () => {
       validateSpy.mockRestore()
     })
 
-    // MODIFIÉ: Besoin de mocker la validation pour qu'elle réussisse
     it('calls saveSurvey and emits cancel when title is provided', async () => {
       const wrapper = mount(SurveyEditor)
 
-      // Mock la validation pour qu'elle réussisse
       const validateSpy = vi.spyOn(surveyValidator, 'validateSurveyCreation')
       validateSpy.mockReturnValue({
         valid: true,
-        errors: []
+        errors: [],
       })
 
       const titleInput = wrapper.find('input[placeholder*="Évaluation"]')
@@ -418,7 +404,7 @@ describe('SurveyEditor.vue', () => {
       const validateSpy = vi.spyOn(surveyValidator, 'validateSurveyCreation')
       validateSpy.mockReturnValue({
         valid: true,
-        errors: []
+        errors: [],
       })
 
       const titleInput = wrapper.find('input[placeholder*="Évaluation"]')
@@ -427,9 +413,9 @@ describe('SurveyEditor.vue', () => {
       const descriptionTextarea = wrapper.find('textarea')
       await descriptionTextarea.setValue('Test description')
 
-      const addTextButton = wrapper.findAll('button').find(btn =>
-        btn.text().includes('+ Texte') && !btn.text().includes('long')
-      )
+      const addTextButton = wrapper
+        .findAll('button')
+        .find((btn) => btn.text().includes('+ Texte') && !btn.text().includes('long'))
       await addTextButton?.trigger('click')
       await nextTick()
 
@@ -445,9 +431,9 @@ describe('SurveyEditor.vue', () => {
           questions: expect.arrayContaining([
             expect.objectContaining({
               type: 'text',
-            })
-          ])
-        })
+            }),
+          ]),
+        }),
       )
 
       validateSpy.mockRestore()

@@ -4,7 +4,7 @@ from typing import Any, Dict, List
 
 import pandas as pd
 
-DEFAULT_FILE_PATH = os.path.join("data", "testExel2.xls")
+DEFAULT_FILE_PATH = os.path.join(os.path.dirname(__file__), "data", "testExel2.xls")
 
 allowed_fields = [
     "n° etudiant",
@@ -16,7 +16,7 @@ allowed_fields = [
     "abs",
 ]
 
-regex = r"^.+-A6B(RS|RT)\d{3}$|^.+-A6BS\d{3}$|^.+-A6BUE\d{2}$|^.+-A6BR\d{4}$"
+regex = r"^.*-A6B((RS|RT)\d{3}|S\d{3}|UE\d{2}|R\d{4})$"
 
 
 def check_header(columns: List[str]) -> List[str]:
@@ -50,8 +50,3 @@ def parse_excel_to_objects(file_path: str, header_row: int = 0) -> List[Dict[str
 
     records = df.to_dict(orient="records")
     return records
-
-
-if __name__ == "__main__":
-    data = parse_excel_to_objects(DEFAULT_FILE_PATH)
-    print(data)

@@ -39,7 +39,8 @@ async def _get_gitlab_access_token(code: str) -> str:
             return response.json()["access_token"]
         except Exception as e:
             raise HTTPException(
-                status_code=400, detail="Failed to get access token from GitLab" + e
+                status_code=400,
+                detail=f"Failed to get access token from GitLab: {str(e)}",
             )
 
 
@@ -54,7 +55,8 @@ async def _get_gitlab_user(access_token: str) -> dict:
             return response.json()
         except Exception as e:
             raise HTTPException(
-                status_code=400, detail="Failed to fetch user from GitLab" + e
+                status_code=400,
+                detail=f"Failed to get access token from GitLab: {str(e)}",
             )
 
 
@@ -118,6 +120,6 @@ async def handle_gitlab_callback(code: str) -> RedirectResponse:
     else:
         role_str = "student"
 
-    frontend_url = f"http://localhost:8080/{role_str}/?token={access_token}"
+    frontend_url = f"https://localhost:8080/{role_str}/?token={access_token}"
 
     return RedirectResponse(url=frontend_url)

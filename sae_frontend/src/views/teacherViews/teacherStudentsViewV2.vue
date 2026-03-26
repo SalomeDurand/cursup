@@ -338,6 +338,8 @@ const projectsByLevel = computed(() => {
     .map(([level, projets]) => ({ level, projets }))
     .sort((a, b) => a.level.localeCompare(b.level))
 })
+
+defineExpose({handleSelectStudent, activeCard, setActive, activeIndex, projectsByLevel, getStatusIcon })
 </script>
 
 <template>

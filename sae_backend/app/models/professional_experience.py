@@ -1,10 +1,10 @@
-from dataclasses import dataclass
 from datetime import date
 from typing import Optional
 
+from pydantic import BaseModel
 
-@dataclass
-class ProfessionalExperience:
+
+class ProfessionalExperience(BaseModel):
     company_name: str
     job_title: str
     start_date: date

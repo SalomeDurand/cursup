@@ -17,14 +17,14 @@ export const useTicketStore = defineStore('ticket', () => {
   const tickets = ref<Item[]>([])
 
   async function fetchTickets() {
-    const res = await fetch(`http://localhost:8000/tickets`)
+    const res = await fetch(`https://localhost:8000/tickets`)
     if (!res.ok) throw new Error("Error API tickets")
     const data: Item[] = await res.json()
     tickets.value = data
   }
 
   async function addTicket(ticket: Omit<Item, 'id'>) {
-    const res = await fetch(`http://localhost:8000/tickets`, {
+    const res = await fetch(`https://localhost:8000/tickets`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(ticket)
@@ -35,7 +35,7 @@ export const useTicketStore = defineStore('ticket', () => {
   }
 
   async function deleteTicket(id: number) {
-    const res = await fetch(`http://localhost:8000/tickets/${id}`, {
+    const res = await fetch(`https://localhost:8000/tickets/${id}`, {
       method: 'DELETE'
     })
     if (!res.ok) throw new Error("Error deleting ticket")

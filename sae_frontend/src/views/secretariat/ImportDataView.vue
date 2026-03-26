@@ -1,88 +1,139 @@
 <script setup lang="ts">
-import {type Component, onMounted, ref, watch} from 'vue';
-import { useUserStore } from "@/stores/userStore";
+import { type Component, onMounted, ref, watch } from 'vue'
+import { useUserStore } from '@/stores/userStore'
 import PDF from '~icons/material-symbols/picture-as-pdf'
 import Excel from '~icons/material-symbols/Description'
-import Settings from '~icons/material-symbols/settings'
 import Check from '~icons/material-symbols/check-circle'
-import ImportData from "@/components/admin/ImportData.vue";
-import ActivityInfo from "@/components/secretariat/ActivityInfo.vue";
-import axios from "axios";
+import ImportData from '@/components/admin/ImportData.vue'
+import ActivityInfo from '@/components/secretariat/ActivityInfo.vue'
+import axios from 'axios'
+import ExportModal from '@/components/secretariat/ExportModal.vue'
+import { usePdfService } from '@/services/exportService'
+const { generatePdf } = usePdfService()
 
-const userStore = useUserStore();
+const userStore = useUserStore()
 
-const STORAGE_KEY = 'shared_admin_activity';
+const isModalOpenPDF = ref(false)
+const isModalOpenExcel = ref(false)
+
+const STORAGE_KEY = 'shared_admin_activity'
 
 const iconMap: Record<string, Component> = {
-  'pdf': PDF,
-  'excel': Excel,
-  'check': Check
-};
-interface ExportItem {
-  title: string;
-  desc: string;
-  icon: Component;
-  iconName: 'pdf' | 'excel' | 'check';
-  color: string;
-  bg: string;
+  pdf: PDF,
+  excel: Excel,
+  check: Check,
 }
-const savedData = localStorage.getItem(STORAGE_KEY);
-const RecentExport = ref(savedData ? JSON.parse(savedData).map((item: ExportItem) => ({
-  ...item,
-  icon: iconMap[item.iconName] || Check
-})) : [
-  {
-    title: "Exportation des données apogée",
-    desc: "22 Juin 2024 - Dupont J",
-    icon: PDF,
-    iconName: 'pdf',
-    color: 'text-red-primary',
-    bg: "bg-red-secondary"
+
+interface ExportItem {
+  title: string
+  desc: string
+  icon: Component
+  iconName: 'pdf' | 'excel' | 'check'
+  color: string
+  bg: string
+}
+
+const savedData = localStorage.getItem(STORAGE_KEY)
+const RecentExport = ref(
+  savedData
+    ? JSON.parse(savedData).map((item: ExportItem) => ({
+      ...item,
+      icon: iconMap[item.iconName] || Check,
+    }))
+    : [
+      {
+        title: 'Exportation des données apogée',
+        desc: '22 Juin 2024 - Dupont J',
+        icon: PDF,
+        iconName: 'pdf',
+        color: 'text-red-primary',
+        bg: 'bg-red-secondary',
+      },
+      {
+        title: 'Exportation des données entreprise',
+        desc: '18 Juin 2024 - Dupont J',
+        icon: Check,
+        iconName: 'check',
+        color: 'text-green-primary',
+        bg: 'bg-green-light',
+      },
+    ],
+)
+
+watch(
+  RecentExport,
+  (newVal) => {
+    const cleanData = newVal.map(({ ...rest }) => rest)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanData))
   },
-  {
-    title: "Exportation des données entreprise",
-    desc: "18 Juin 2024 - Dupont J",
-    icon: Check,
-    iconName: 'check',
-    color: 'text-green-primary',
-    bg: "bg-green-light"
+  { deep: true },
+)
+
+const TEST_DATA = [
+  { nom: 'Dupont', prenom: 'Jean', classe: 'L3-A', groupe: 'G1' },
+  { nom: 'Martin', prenom: 'Alice', classe: 'L3-A', groupe: 'G2' },
+  { nom: 'Durand', prenom: 'Marc', classe: 'L3-B', groupe: 'G1' },
+]
+
+function handleExport(format: string, type: 'apogee' | 'company') {
+  const now = new Date()
+  const dateStr = now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+  const timestamp = now.getTime()
+  const currentUser = userStore.email ?? 'Secrétariat'
+  const typeLabel = type === 'apogee' ? 'Apogée' : 'Entreprise'
+
+  if (format === 'PDF') {
+    const headers = [['Nom', 'Prénom', 'Classe', 'Groupe']]
+    const rows = TEST_DATA.map((s) => [
+      s.nom.toUpperCase(),
+      s.prenom,
+      s.classe,
+      s.groupe,
+    ])
+
+    generatePdf(
+      'Exportation Liste Étudiants L3-A',
+      headers,
+      rows,
+      `Export_Etudiants_${timestamp}`,
+    )
+
+    RecentExport.value.unshift({
+      title: `Exportation des données ${typeLabel} PDF`,
+      desc: `${dateStr} - ${currentUser}`,
+      icon: PDF,
+      iconName: 'pdf',
+      color: 'text-red-primary',
+      bg: 'bg-red-secondary',
+    })
+  } else {
+    const fileName = `Export_Data_${timestamp}.${format}`
+
+    const blob = new Blob(['Simulation de contenu'], { type: 'text/plain' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', fileName)
+    link.click()
+    window.URL.revokeObjectURL(url)
+
+    RecentExport.value.unshift({
+      title: `Exportation des données ${typeLabel} ${format.toUpperCase()}`,
+      desc: `${dateStr} - ${currentUser}`,
+      icon: Excel,
+      iconName: 'excel',
+      color: 'text-green-primary',
+      bg: 'bg-green-light',
+    })
   }
-]);
-
-watch(RecentExport, (newVal) => {
-  const cleanData = newVal.map(({ ...rest }) => rest);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanData));
-}, { deep: true });
-
-function handleExport(format: 'PDF' | 'Excel') {
-  const currentUser = userStore.email || "Secrétariat";
-  const dateStr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  const fileName = `Export_${format}_${Date.now()}.${format === 'PDF' ? 'pdf' : 'xlsx'}`;
-
-  const blob = new Blob(["Simulation de contenu"], { type: 'text/plain' });
-  const url = window.URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.setAttribute('download', fileName);
-  link.click();
-  window.URL.revokeObjectURL(url);
-
-  RecentExport.value.unshift({
-    title: `Exportation des données ${format.toLowerCase()}`,
-    desc: `${dateStr} - ${currentUser}`,
-    icon: format === 'PDF' ? PDF : Excel,
-    iconName: format === 'PDF' ? 'pdf' : 'excel',
-    color: format === 'PDF' ? 'text-red-primary' : 'text-green-primary',
-    bg: format === 'PDF' ? 'bg-red-secondary' : 'bg-green-light'
-  });
 }
 
 function handleImport(type: string, event: Event) {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  const fileName = file ? file.name : "fichier_inconnu.csv";
-  const currentUser = userStore.email || "Secrétariat";
-  const dateStr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  const fileName = file ? file.name : 'fichier_inconnu.csv'
+  const currentUser = userStore.email ?? 'Secrétariat'
+  const dateStr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
 
   RecentExport.value.unshift({
     title: `Importation ${type}`,
@@ -90,48 +141,55 @@ function handleImport(type: string, event: Event) {
     icon: Check,
     iconName: 'check',
     color: 'text-green-primary',
-    bg: 'bg-green-light'
-  });
+    bg: 'bg-green-light',
+  })
 }
 
 onMounted(() => {
-  scheduleNextCall();
-});
+  scheduleNextCall()
+})
 
 const scheduleNextCall = () => {
-  const now = new Date();
-  const target = new Date();
-  target.setHours(10, 0, 0, 0);
+  const now = new Date()
+  const target = new Date()
+  target.setHours(10, 0, 0, 0)
   if (now > target) {
-    target.setDate(target.getDate() + 1);
+    target.setDate(target.getDate() + 1)
   }
-  const delay = target.getTime() - now.getTime();
-  console.log(`Prochain appel dans ${Math.round(delay / 1000 / 60)} minutes`);
+  const delay = target.getTime() - now.getTime()
+  console.log(`Prochain appel dans ${Math.round(delay / 1000 / 60)} minutes`)
   setTimeout(() => {
-    getStudentCompany();
-    scheduleNextCall();
-  }, delay);
-};
+    getStudentCompany()
+    scheduleNextCall()
+  }, delay)
+}
 
 const getStudentCompany = () => {
   const apiClient = axios.create({
     baseURL: '/api-nexus',
     headers: {
-      'X-API-Key': 'eak_n4dOKPn4DqRq.15e1x6Teja92fgU1bLUiO4rO_coaeqkw'
-    }
-  });
+      'X-API-Key': 'eak_n4dOKPn4DqRq.15e1x6Teja92fgU1bLUiO4rO_coaeqkw',
+    },
+  })
 
-  apiClient.get('/export/global')
-    .then(response => {
-      console.log("Succès !", response.data);
+  apiClient
+    .get('/export/global')
+    .then((response) => {
+      console.log('Succès !', response.data)
     })
-    .catch(error => {
+    .catch((error) => {
       if (error.response) {
-        console.error(`Erreur API (${error.response.status}):`, error.response.data);
+        console.error(`Erreur API (${error.response.status}):`, error.response.data)
       } else {
-        console.error("Erreur réseau ou configuration:", error.message);
+        console.error('Erreur réseau ou configuration:', error.message)
       }
-    });
+    })
+}
+
+function onSaveExport(format: 'PDF' | 'xlsx' | 'csv', event: { type: 'apogee' | 'company' }) {
+  handleExport(format, event.type)
+  isModalOpenPDF.value = false
+  isModalOpenExcel.value = false
 }
 </script>
 
@@ -141,73 +199,99 @@ const getStudentCompany = () => {
       <div class="flex flex-col space-y-4">
         <h1 class="font-bold text-xl">Importation des données d'apogée</h1>
         <div class="rounded-sm">
-          <ImportData @change="(e: Event) => handleImport('Apogée', e)" format="Fichier CSV ou XLS (Max 100mo)"/>
+          <ImportData
+            @change="(e: Event) => handleImport('Apogée', e)"
+            format="Fichier CSV ou XLS (Max 100mo)"
+          />
         </div>
       </div>
 
       <div class="flex flex-col space-y-4">
         <h1 class="font-bold text-xl">Importation des données entreprise</h1>
         <div class="rounded-sm">
-          <ImportData @change="(e: Event) => handleImport('Entreprise', e)" format="Fichier CSV ou XLS (Max 100mo)"/>
+          <ImportData
+            @change="(e: Event) => handleImport('Entreprise', e)"
+            format="Fichier CSV ou XLS (Max 100mo)"
+          />
         </div>
       </div>
     </div>
 
-    <h1 class="font-bold text-xl">Exportation des données</h1>
-
-    <div class="bg-white p-8 rounded-xl border border-gray-border">
-      <div class="grid grid-cols-3 gap-8 pb-10 border-gray-border">
-        <div class="flex flex-col items-center text-center gap-4">
-          <div class="bg-white p-4 rounded-xl">
-            <PDF class="text-5xl text-red-primary"/>
-          </div>
-          <p class="text-sm font-medium text-gray-primary-text text-[14px]">Exportation des données<br>sous format PDF</p>
-          <button
-            @click="handleExport('PDF')"
-            class="bg-red-primary hover:bg-red-900 text-white px-8 py-2 rounded-lg w-full max-w-[160px] text-[14px]">
-            Exporter
-          </button>
-        </div>
-
-        <div class="flex flex-col items-center text-center gap-4">
-          <div class="p-4 rounded-xl">
-            <Excel class="text-5xl text-green-primary"/>
-          </div>
-          <p class="text-sm font-medium text-[14px]">Exportation des données<br>sous format Excel</p>
-          <button
-            @click="handleExport('Excel')"
-            class="bg-green-primary hover:bg-green-primary text-white px-8 py-2 rounded-lg w-full max-w-[160px] text-[14px]">
-            Exporter
-          </button>
-        </div>
-
-        <div class="flex flex-col items-center text-center gap-4">
-          <div class="p-4 rounded-xl">
-            <Settings class="text-5xl text-gray-primary-text"/>
-          </div>
-          <p class="text-sm font-medium">Paramètres<br>d'exportation</p>
-          <button
-            class="bg-gray-primary-text hover:bg-gray-primary-text text-white px-8 py-2 rounded-lg w-full max-w-[160px] text-[14px]">
-            Configurer
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <h2 class="font-bold text-xl mb-4 ">Historique d'exportation</h2>
-    <div class="bg-white p-8 rounded-xl border border-gray-border shadow-sm">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
       <div class="flex flex-col">
-        <ActivityInfo
-          v-for="(item, index) in RecentExport"
-          :key="index"
-          :title="item.title"
-          :description="item.desc"
-          :icon="item.icon"
-          :icon-class="item.color"
-          :bg-class="item.bg"
-        />
-        <div v-if="RecentExport.length === 0" class="text-center py-4 text-gray-400 italic">
-          Aucun historique disponible.
+        <h1 class="font-bold text-xl mb-4">Exportation des données</h1>
+
+        <div
+          class="bg-white p-8 rounded-xl border border-gray-border h-[320px] flex items-center justify-center"
+        >
+          <div class="flex flex-wrap justify-center gap-20">
+            <div class="flex flex-col items-center text-center gap-4">
+              <div class="bg-white p-4 rounded-xl border shadow-sm">
+                <PDF class="text-5xl text-red-primary" />
+              </div>
+              <p class="text-[14px] font-medium text-gray-primary-text">
+                Données Étudiants<br />Format PDF
+              </p>
+
+              <button
+                @click="isModalOpenPDF = true"
+                class="bg-red-primary hover:bg-red-800 text-white px-8 py-2 rounded-lg w-full max-w-[140px] text-[14px] transition-colors"
+              >
+                Exporter
+              </button>
+
+              <ExportModal
+                :isOpen="isModalOpenPDF"
+                @close="isModalOpenPDF = false"
+                @save="(data) => onSaveExport('PDF', data)"
+              />
+            </div>
+
+            <div class="flex flex-col items-center text-center gap-4">
+              <div class="p-4 rounded-xl">
+                <Excel class="text-5xl text-green-primary" />
+              </div>
+              <p class="text-[14px] font-medium text-gray-primary-text">
+                Données Étudiants<br />Format Excel
+              </p>
+
+              <button
+                @click="isModalOpenExcel = true"
+                class="bg-green-primary hover:bg-green-700 text-white px-8 py-2 rounded-lg w-full max-w-[140px] text-[14px] transition-colors"
+              >
+                Exporter
+              </button>
+
+              <ExportModal
+                :isOpen="isModalOpenExcel"
+                @close="isModalOpenExcel = false"
+                @save="(data) => onSaveExport('xlsx', data)"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col">
+        <h2 class="font-bold text-xl mb-4">Historique d'exportation</h2>
+
+        <div
+          class="bg-white p-6 rounded-xl border border-gray-border shadow-sm h-[320px] flex flex-col"
+        >
+          <div class="flex flex-col overflow-y-auto pr-2 gap-2 custom-scrollbar">
+            <ActivityInfo
+              v-for="(item, index) in RecentExport"
+              :key="index"
+              :title="item.title"
+              :description="item.desc"
+              :icon="item.icon"
+              :icon-class="item.color"
+              :bg-class="item.bg"
+            />
+            <div v-if="RecentExport.length === 0" class="text-center py-10 text-gray-400 italic">
+              Aucun historique disponible.
+            </div>
+          </div>
         </div>
       </div>
     </div>
