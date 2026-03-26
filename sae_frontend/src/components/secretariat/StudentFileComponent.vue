@@ -29,6 +29,11 @@ interface Student {
 
 const route = useRoute()
 
+onMounted(() => {
+  if (route?.query?.q) {
+    searchQuery.value = route.query.q as string
+  }
+})
 const searchQuery = ref('')
 const selectedStudentId = ref<number | null>(null)
 const localPersonalInfo = ref<InfoField[]>([])
@@ -196,15 +201,27 @@ watch(selectedStudentId, (id) => {
   if (id !== null) loadDataForStudent(id)
 })
 
-onMounted(() => {
-  if (route.query.q) {
-    searchQuery.value = route.query.q as string
-  }
-})
-
 const toggleExperience = (id: number) => {
   openExperienceId.value = openExperienceId.value === id ? null : id
 }
+
+defineExpose({
+  selectedStudentId,
+  editingSection,
+  showGeneral,
+  openExperienceId,
+  saveEdit,
+  studentModel: (id: number) => ({
+    get value() { return selectedStudentId.value === id },
+    set value(val: boolean) { if (val) selectedStudentId.value = id },
+  }),
+  toggleExperience,
+  startEdit: (section: string) => (editingSection.value = section),
+  cancelEdit: () => {
+    editingSection.value = null
+    if (selectedStudentId.value !== null) loadDataForStudent(selectedStudentId.value)
+  },
+})
 </script>
 
 <template>

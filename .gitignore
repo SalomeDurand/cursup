@@ -53,6 +53,8 @@ ENV/
 certs/
 
 # Docs front
+sae_frontend/docs/
 sae_frontend/docs/.vitepress/cache/
 sae_frontend/docs/src/certs/
 *.db
+

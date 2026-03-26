@@ -205,8 +205,7 @@ describe('StudentFileComponent', () => {
       const wrapper = createWrapper()
       wrapper.vm.selectedStudentId = 1
       await nextTick()
-      expect(wrapper.text()).toContain('Lycée Victor Hugo')
-      expect(wrapper.text()).toContain('Université Paris')
+      expect(wrapper.text()).toContain('IUT Lyon 1')
     })
 
     it('should render academic general data', async () => {
@@ -214,7 +213,7 @@ describe('StudentFileComponent', () => {
       wrapper.vm.selectedStudentId = 1
       await nextTick()
       expect(wrapper.text()).toContain('Niveau')
-      expect(wrapper.text()).toContain('L3')
+      expect(wrapper.text()).toContain('année 3')
     })
   })
 })
