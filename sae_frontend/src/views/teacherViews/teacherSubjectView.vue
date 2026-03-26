@@ -247,8 +247,8 @@ const pieChartOptions = ref({
 </script>
 
 <template>
-  <div class="flex flex-col flex-1 min-w-0 overflow-auto p-4">
-    <SutdentPanelComponent class="hidden custom-md:flex flex-shrink-0">
+  <div class="flex flex-row min-w-0 h-full overflow-hidden">
+    <SutdentPanelComponent class="hidden custom-md:flex flex-shrink-0 self-stretch">
       <template v-slot:title>
         <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Mes matières</h2>
       </template>
@@ -291,7 +291,7 @@ const pieChartOptions = ref({
       </div>
     </Transition>
 
-    <div class="flex flex-col flex-1 min-w-0 overflow-hidden p-4">
+    <div class="flex flex-col flex-1 min-w-0 overflow-auto p-4">
 
       <button
         class="custom-md:hidden self-start mb-4 px-4 py-2 bg-blue-primary text-white rounded-md text-sm"

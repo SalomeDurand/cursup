@@ -85,8 +85,8 @@ watch(
         <template #description>{{ header.description }}</template>
         <template #user_name>John Doe</template>
       </AppHeader>
-      <div class="flex-1 overflow-auto bg-gray-100">
-        <router-view />
+      <div class="flex-1 overflow-hidden bg-gray-100">
+        <router-view class="h-full" />
       </div>
     </div>
   </div>
