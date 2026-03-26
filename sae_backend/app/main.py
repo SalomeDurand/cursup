@@ -1,6 +1,6 @@
-import os
-
 from api.data.data_routes import router as data_router
+from auth.gitlab.gitlab_auth import get_gitlab_auth_url, handle_gitlab_callback
+from auth.gitlab.login import login as auth_login
 from core.config import settings
 from core.database.database import get_db, test_db_tables
 from core.security import (
@@ -9,9 +9,8 @@ from core.security import (
     create_access_token,
     verify_password,
 )
-from pydantic import BaseModel
-
 from fastapi import Depends, FastAPI, HTTPException, Path, status
+from fastapi.responses import RedirectResponse
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from models.professional_experience import ProfessionalExperience
@@ -19,6 +18,7 @@ from models.tickets import Ticket
 from models.token import Token
 from models.user import User
 from models.user_login import UserLogin
+from pydantic import BaseModel
 from repository.annotation_repository import get_all_annotation
 from repository.professional_experience_repository import (
     add_experience,
@@ -239,26 +239,22 @@ def delete_ticket(
 ):
     return delete_ticket_by_id(ticket_id, db)
 
-from auth.gitlab.gitlab_auth import get_gitlab_auth_url, handle_gitlab_callback
-from auth.gitlab.login import login as auth_login
-
-from fastapi.responses import RedirectResponse
 
 class LoginRequest(BaseModel):
     identifier: str
     password: str
 
-# pour les étudiants, faut récupérer le mail et https://claude.ai/chat/ba16a915-3360-4f5a-b85f-84ef1a9d2a61
+
 @app.get("/gitlab")
 def gitlab_redirect():
     return RedirectResponse(url=get_gitlab_auth_url())
 
-@app.get("/gitlab/callback")
-async def gitlab_callback(code: str, db: Session = Depends(get_db)):
-    return await handle_gitlab_callback(code, db)
+
 @app.get("/auth/gitlab/callback")
 async def gitlab_callback(code: str):
     return await handle_gitlab_callback(code)
+
+
 @app.post("/gitlab/login")
 def login(body: LoginRequest, db: Session = Depends(get_db)):
     return auth_login(body.identifier, body.password, db)

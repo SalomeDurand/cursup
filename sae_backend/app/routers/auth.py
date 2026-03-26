@@ -4,7 +4,7 @@ from typing import Any
 from auth.jwt_handler import create_access_token, create_refresh_token, decode_token
 from auth.utils import verify_password
 from core.config import settings
-from fastapi import APIRouter, Body, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from jose import JWTError
 from models.token import Token

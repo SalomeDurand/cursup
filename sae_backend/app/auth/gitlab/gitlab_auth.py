@@ -1,22 +1,24 @@
-from datetime import timedelta
 import re
+from datetime import timedelta
+from urllib.parse import urlencode
 
 import httpx
-from urllib.parse import urlencode
+from auth.jwt_handler import create_access_token
+from config.gitlab_config import GITLAB_CONFIG
+from core.config import settings
 from fastapi import HTTPException
 from fastapi.responses import RedirectResponse
 
-from config.gitlab_config import GITLAB_CONFIG
-from auth.jwt_handler import create_access_token
-from core.config import settings
 
 def get_gitlab_auth_url() -> str:
-    params = urlencode({
-        "client_id": GITLAB_CONFIG["client_id"],
-        "redirect_uri": GITLAB_CONFIG["redirect_uri"],
-        "response_type": "code",
-        "scope": "openid profile read_user",
-    })
+    params = urlencode(
+        {
+            "client_id": GITLAB_CONFIG["client_id"],
+            "redirect_uri": GITLAB_CONFIG["redirect_uri"],
+            "response_type": "code",
+            "scope": "openid profile read_user",
+        }
+    )
     return f"{GITLAB_CONFIG['base_url']}/oauth/authorize?{params}"
 
 
@@ -36,7 +38,9 @@ async def _get_gitlab_access_token(code: str) -> str:
             response.raise_for_status()
             return response.json()["access_token"]
         except Exception as e:
-            raise HTTPException(status_code=400, detail="Failed to get access token from GitLab")
+            raise HTTPException(
+                status_code=400, detail="Failed to get access token from GitLab" + e
+            )
 
 
 async def _get_gitlab_user(access_token: str) -> dict:
@@ -49,7 +53,9 @@ async def _get_gitlab_user(access_token: str) -> dict:
             response.raise_for_status()
             return response.json()
         except Exception as e:
-            raise HTTPException(status_code=400, detail="Failed to fetch user from GitLab")
+            raise HTTPException(
+                status_code=400, detail="Failed to fetch user from GitLab" + e
+            )
 
 
 def _is_student_email(email: str) -> bool:
@@ -78,8 +84,18 @@ async def handle_gitlab_callback(code: str) -> RedirectResponse:
     gitlab_user = await _get_gitlab_user(access_token_jwt)
     all_roles = get_affiliation_from_identities(gitlab_user)
     valid_roles = [
-        role for role in all_roles
-        if str(role).strip().lower() in ["student", "admin", "teacher", "headteacher", "director", "secretariat", "alumni"]
+        role
+        for role in all_roles
+        if str(role).strip().lower()
+        in [
+            "student",
+            "admin",
+            "teacher",
+            "headteacher",
+            "director",
+            "secretariat",
+            "alumni",
+        ]
     ]
     if not valid_roles:
         raise HTTPException(status_code=403, detail="Aucun rôle valide trouvé")
@@ -92,7 +108,13 @@ async def handle_gitlab_callback(code: str) -> RedirectResponse:
     )
 
     if isinstance(valid_roles, list) and len(valid_roles) > 0:
-        role_str = str(valid_roles[0]).strip().replace("'", "").replace("[", "").replace("]", "")
+        role_str = (
+            str(valid_roles[0])
+            .strip()
+            .replace("'", "")
+            .replace("[", "")
+            .replace("]", "")
+        )
     else:
         role_str = "student"
 
