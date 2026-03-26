@@ -74,7 +74,7 @@ watch(
 
 
     <div class="flex-1 flex flex-col overflow-hidden">
-      <AppHeader v-if="header" :hasSearch="header.hasSearch ?? false">
+      <AppHeader v-if="header">
         <!-- Mobile -->
         <template #prepend>
           <button

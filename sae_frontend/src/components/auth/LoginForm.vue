@@ -80,10 +80,10 @@ const handleSubmit = () => {
 </script>
 
 <template>
-  <div class="relative min-h-screen flex items-center justify-center bg-gray-light-bg">
-    <img class="absolute top-4 left-4 w-64 h-64" src="../../assets/logo_black.png" alt="logo"/>
+  <div class="min-h-screen flex flex-col items-center justify-center bg-gray-light-bg p-4 gap-6">
+    <img class="w-40 h-40" src="../../assets/logo_black.png" alt="logo"/>
 
-    <div class="flex flex-col gap-4 w-[350px] p-6 rounded-lg shadow-md bg-white">
+    <div class="flex flex-col gap-4 w-full max-w-[350px] p-6 rounded-lg shadow-md bg-white">
       <p v-if="errorMessage" class="text-red-primary text-sm text-center">{{ errorMessage }}</p>
 
       <template v-if="mode === 'login' || mode === 'changeEmail'">
