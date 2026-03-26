@@ -51,9 +51,9 @@ const students: Student[] = [
 
 <template>
   <div class="max-w-6xl mx-auto p-6">
-    <div class="flex gap-4 overflow-x-auto">
-      <QuickInfoCard class="w-full" title="Étudiants en difficulté pour toutes les cohortes suivies" data="4" :icon="Alerts" info="" color="red" />
-      <QuickInfoCard class="w-full" title="Annotations" data="5" :icon="Edit" info="" color="yellow" />
+    <div class="flex flex-wrap gap-4 overflow-x-auto">
+      <QuickInfoCard title="Étudiants en difficulté pour toutes les cohortes suivies" data="4" :icon="Alerts" info="" color="red" />
+      <QuickInfoCard title="Annotations" data="5" :icon="Edit" info="" color="yellow" />
     </div>
 
     <div

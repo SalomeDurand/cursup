@@ -5,7 +5,6 @@ declare module 'vue-router' {
     header?: {
       title?: string
       description?: string
-      hasSearch?: boolean
     }
   }
 }

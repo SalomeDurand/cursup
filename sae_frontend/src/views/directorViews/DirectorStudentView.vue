@@ -45,14 +45,14 @@ const progressionData = [
 </script>
 <template>
   <div class="flex flex-col h-full bg-gray-light-bg p-4 gap-4 overflow-auto">
-    <div class="flex gap-4 overflow-x-auto flex-shrink-0">
+    <div class="flex flex-wrap gap-4 flex-shrink-0">
       <QuickInfoCard title="Étudiants suivis" data="65" :icon="GroupStudent" info="" color="blue" />
       <QuickInfoCard title="Réorientations" data="5" :icon="Alerts" info="" color="red" />
       <QuickInfoCard title="Taux de réussite" data="89 %" :icon="Stats" info="" color="green" />
       <QuickInfoCard title="Abandons" data="4" :icon="Edit" info="" color="yellow" />
     </div>
 
-    <div class="flex gap-4 flex-shrink-0">
+    <div class="flex flex-col custom-md:flex-row gap-4 flex-shrink-0">
       <div class="bg-white rounded-xl shadow-sm p-6 flex-1 min-w-0">
         <h3 class="text-lg font-semibold text-blue-dark mb-4">Répartition des Notes</h3>
         <div class="h-64 relative">
@@ -83,9 +83,9 @@ const progressionData = [
       </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow-sm p-4 flex items-center justify-between">
+    <div class="bg-white rounded-xl shadow-sm p-4 flex items-center justify-between flex-wrap">
       <h3 class="text-lg font-semibold text-blue-dark">Actions et Exports</h3>
-      <div class="flex gap-3">
+      <div class="flex flex-wrap gap-3">
         <button class="px-4 py-2 bg-gray-light-bg text-gray-secondary-text rounded-lg hover:bg-gray-border transition-colors">
           Filtre avancés
         </button>

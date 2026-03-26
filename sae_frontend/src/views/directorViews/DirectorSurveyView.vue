@@ -68,13 +68,13 @@ const totalAnswersCount = computed(() => answers.value.length)
 
 <template>
   <div class="max-w-6xl mx-auto p-6">
-    <div class="flex gap-4 overflow-x-auto mb-6">
-      <QuickInfoCard class="w-full" title="Campagnes en cours" :data="ongoingSurveysCount" :icon="HourGlass" info="" color="yellow" />
-      <QuickInfoCard class="w-full" title="Réponses aux campagnes" :data="totalAnswersCount" :icon="Edit" info="" color="yellow" />
-      <QuickInfoCard class="w-full" title="Campagnes terminées" :data="completedSurveysCount" :icon="taskCompleted" info="" color="green" />
+    <div class="flex flex-wrap gap-4 mb-6">
+      <QuickInfoCard title="Campagnes en cours" :data="ongoingSurveysCount" :icon="HourGlass" info="" color="yellow" />
+      <QuickInfoCard title="Réponses aux campagnes" :data="totalAnswersCount" :icon="Edit" info="" color="yellow" />
+      <QuickInfoCard title="Campagnes terminées" :data="completedSurveysCount" :icon="taskCompleted" info="" color="green" />
     </div>
 
-    <div class="flex space-x-4 mb-6 border-b">
+    <div class="flex flex-wrap space-x-4 mb-6 border-b">
       <button
         @click="backToList"
         :class="['px-4 py-2', activeTab === 'list' ? 'border-b-2 border-blue-primary font-semibold' : 'text-gray-600']"

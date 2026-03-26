@@ -37,7 +37,7 @@ const teachingData: TeachingType[] = [
         :label="teaching.label"
         class="w-full"
       >
-      <div class="flex gap-3 p-2 w-full justify-between">
+      <div class="flex flex-wrap gap-3 p-2 w-full justify-between">
         <QuickInfoCard
           title="Élèves en difficulté"
           :data="teaching.stats.nbEnDifficulte"
