@@ -1,3 +1,5 @@
+import type { StudentGradeResult, StudentListItem } from '@/types/studentGrade'
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:8000'
 
 export interface StudentData {
@@ -87,6 +89,46 @@ export const apiService = {
     }
     const query = params.toString() ? `?${params.toString()}` : ''
     return fetchApi<StudentData[]>(`/api/data${query}`)
+  },
+
+  async importData(
+    filePath: string,
+    headerRow: number = 0,
+    schoolYear: string = '2025-2026',
+  ): Promise<{ message: string; students_imported: number }> {
+    const params = new URLSearchParams({
+      file_path: filePath,
+      header_row: headerRow.toString(),
+      school_year: schoolYear,
+    })
+    return fetchApi<{ message: string; students_imported: number }>(
+      `/api/data/import?${params.toString()}`,
+      { method: 'POST' },
+    )
+  },
+
+  async getStudentGrades(
+    lastName?: string,
+    firstName?: string,
+    schoolYear?: string,
+  ): Promise<StudentGradeResult[]> {
+    const params = new URLSearchParams()
+    if (lastName) params.append('last_name', lastName)
+    if (firstName) params.append('first_name', firstName)
+    if (schoolYear) params.append('school_year', schoolYear)
+    const query = params.toString() ? `?${params.toString()}` : ''
+    return fetchApi<StudentGradeResult[]>(`/api/data/students/grades${query}`)
+  },
+
+  async getStudentList(schoolYear?: string): Promise<StudentListItem[]> {
+    const params = new URLSearchParams()
+    if (schoolYear) params.append('school_year', schoolYear)
+    const query = params.toString() ? `?${params.toString()}` : ''
+    return fetchApi<StudentListItem[]>(`/api/data/students${query}`)
+  },
+
+  async getAvailableYears(): Promise<string[]> {
+    return fetchApi<string[]>('/api/data/years')
   },
 }
 

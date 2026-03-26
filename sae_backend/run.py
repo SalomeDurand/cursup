@@ -48,6 +48,10 @@ async def get_data(
         default=None, description="Chemin vers le fichier Excel à parser"
     ),
     header_row: int = Query(default=0, description="Ligne d'en-tête (0-indexed)"),
+    mode: Optional[str] = Query(
+        default="student",
+        description="Mode: 'student', 'ressource', 'project'",
+    ),
 ):
     """
     Récupère les données depuis un fichier Excel.
@@ -62,7 +66,7 @@ async def get_data(
                 status_code=404, detail=f"Fichier non trouvé: {file_path}"
             )
 
-        data = parse_excel_to_objects(file_path, header_row)
+        data = parse_excel_to_objects(file_path, header_row, mode)
         return data
     except HTTPException:
         raise

@@ -4,7 +4,8 @@ exclude =
     .venv,
     __pycache__,
     .git,
-    .mypy_cache
+    .mypy_cache,
+    sae_frontend/node_modules
 max-line-length = 88
 
 

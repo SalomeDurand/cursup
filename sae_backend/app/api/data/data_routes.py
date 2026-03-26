@@ -3,8 +3,21 @@ import tempfile
 import traceback
 from typing import Any, Dict, List, Optional
 
-from data.fetchData import parse_excel_to_objects
-from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from core.database.database import get_db
+from data.fetchData import (
+    build_student_grade_hierarchy,
+    import_excel_grades,
+    parse_excel_to_objects,
+)
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from repository.student_grade_repository import (
+    ensure_student_grade_table,
+    get_all_student_grades,
+    get_available_years,
+    get_distinct_students,
+    get_grades_by_student,
+)
+from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/data", tags=["Data"])
 
@@ -14,9 +27,14 @@ DATA_DIR = "/app/app/data/data"
 @router.get("/", response_model=List[Dict[str, Any]])
 async def get_data(
     file_path: Optional[str] = Query(
-        default=None, description="Nom du fichier Excel à parser (ex: SyntheseBUT1.xls)"
+        default=None,
+        description="Nom du fichier Excel à parser (ex: SyntheseBUT1.xls)",
     ),
     header_row: int = Query(default=0, description="Ligne d'en-tête (0-indexed)"),
+    mode: Optional[str] = Query(
+        default="student",
+        description="Mode de parsing: 'student', 'ressource' ou 'project'",
+    ),
 ):
     """
     Récupère les données depuis un fichier Excel situé dans le dossier data/.
@@ -32,14 +50,19 @@ async def get_data(
                 status_code=404, detail=f"Fichier non trouvé: {resolved_path}"
             )
 
-        data = parse_excel_to_objects(resolved_path, header_row)
+        data = parse_excel_to_objects(
+            file_path=resolved_path,
+            mode=mode,
+            header_row=header_row,
+        )
         return data
     except HTTPException:
         raise
     except Exception as e:
         print(f"[ERROR] {traceback.format_exc()}")
         raise HTTPException(
-            status_code=500, detail=f"Erreur lors du parsing du fichier: {str(e)}"
+            status_code=500,
+            detail=f"Erreur lors du parsing: {str(e)}",
         )
 
 
@@ -47,6 +70,10 @@ async def get_data(
 async def upload_and_parse_excel(
     file: UploadFile = File(..., description="Fichier Excel à parser"),
     header_row: int = Query(default=0, description="Ligne d'en-tête (0-indexed)"),
+    mode: str = Query(
+        default="student",
+        description="Mode: 'student', 'ressource', 'project'",
+    ),
 ):
     """
     Upload un fichier Excel et retourne les données parsées.
@@ -65,7 +92,11 @@ async def upload_and_parse_excel(
             tmp.write(content)
             tmp_path = tmp.name
 
-        data = parse_excel_to_objects(tmp_path, header_row)
+        data = parse_excel_to_objects(
+            file_path=tmp_path,
+            mode=mode,
+            header_row=header_row,
+        )
 
         os.unlink(tmp_path)
 
@@ -74,5 +105,92 @@ async def upload_and_parse_excel(
         if "tmp_path" in locals() and os.path.exists(tmp_path):
             os.unlink(tmp_path)
         raise HTTPException(
-            status_code=500, detail=f"Erreur lors du parsing du fichier: {str(e)}"
+            status_code=500,
+            detail=f"Erreur lors du parsing du fichier: {str(e)}",
         )
+
+
+@router.post("/import")
+async def import_data_to_db(
+    file_path: str = Query(..., description="Nom du fichier Excel"),
+    header_row: int = Query(default=0, description="Ligne d'en-tête (0-indexed)"),
+    school_year: str = Query(
+        default="2025-2026", description="Année scolaire (ex: 2025-2026)"
+    ),
+    db: Session = Depends(get_db),
+):
+    """
+    Parse un fichier Excel et stocke les notes des étudiants en base de données.
+    """
+    resolved_path = os.path.join(DATA_DIR, file_path)
+
+    if not os.path.exists(resolved_path):
+        raise HTTPException(
+            status_code=404, detail=f"Fichier non trouvé: {resolved_path}"
+        )
+
+    try:
+        count = import_excel_grades(resolved_path, header_row, school_year, db)
+        return {"message": "Import réussi", "students_imported": count}
+    except Exception as e:
+        print(f"[ERROR] {traceback.format_exc()}")
+        raise HTTPException(
+            status_code=500, detail=f"Erreur lors de l'import: {str(e)}"
+        )
+
+
+@router.get("/students")
+async def list_students(
+    school_year: Optional[str] = Query(default=None, description="Année scolaire"),
+    db: Session = Depends(get_db),
+):
+    """
+    Liste les étudiants ayant des notes en base.
+    """
+    try:
+        ensure_student_grade_table(db)
+        students = get_distinct_students(db, school_year)
+        return [
+            {
+                "lastName": s["student_last_name"],
+                "firstName": s["student_first_name"],
+            }
+            for s in students
+        ]
+    except Exception as e:
+        print(f"[ERROR] {traceback.format_exc()}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/students/grades")
+async def get_student_grades_route(
+    last_name: Optional[str] = Query(default=None, description="Nom de l'étudiant"),
+    first_name: Optional[str] = Query(default=None, description="Prénom de l'étudiant"),
+    school_year: Optional[str] = Query(default=None, description="Année scolaire"),
+    db: Session = Depends(get_db),
+):
+    """
+    Récupère les notes structurées (UE > Matière > Évaluation) depuis la base.
+    """
+    try:
+        ensure_student_grade_table(db)
+        if last_name and first_name:
+            rows = get_grades_by_student(db, last_name, first_name, school_year)
+        else:
+            rows = get_all_student_grades(db, school_year)
+        return build_student_grade_hierarchy(rows)
+    except Exception as e:
+        print(f"[ERROR] {traceback.format_exc()}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/years")
+async def get_years(db: Session = Depends(get_db)):
+    """
+    Récupère les années scolaires disponibles.
+    """
+    try:
+        ensure_student_grade_table(db)
+        return get_available_years(db)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
