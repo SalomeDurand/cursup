@@ -117,6 +117,14 @@ npm install -D vitepress
 npm run docs:generate
 npm run docs:dev
 ```
+
+### 7. Login
+```shell
+login: role@example.com
+password: secret
+
+possible roles : admin, student, headteacher, teacher, alumni, director, secretariat
+```
  
 ## Service Access
  
