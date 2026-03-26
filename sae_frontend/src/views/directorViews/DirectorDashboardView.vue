@@ -99,14 +99,14 @@ const campagnesData = [
 </script>
 <template>
   <div class="flex flex-col h-full bg-gray-light-bg p-4 gap-4 overflow-auto">
-    <div class="flex gap-4 overflow-x-auto flex-shrink-0">
+    <div class="flex gap-4 flex-wrap flex-shrink-0">
       <QuickInfoCard title="Étudiants suivis" data="65" :icon="GroupStudent" info="+5 élèves par rapport à 2024-25" color="blue" />
       <QuickInfoCard title="Réorientations" data="5" :icon="Alerts" info="+12 % par rapport à 2024-25" color="red" />
       <QuickInfoCard title="Taux de réussite" data="89 %" :icon="Stats" info="+1 % par rapport à 2024-25" color="green" />
       <QuickInfoCard title="Abandons" data="4" :icon="Close" info="+12 % par rapport à 2024-25" color="red" />
     </div>
 
-    <div class="flex gap-4 flex-shrink-0">
+    <div class="flex flex-col custom-md:flex-row gap-4 flex-shrink-0">
       <div class="bg-white rounded-xl shadow-sm p-6 flex-1 min-w-0">
         <h3 class="text-lg font-semibold text-blue-dark mb-4">Évolution taux de réussite</h3>
         <div class="h-48 relative">
@@ -122,7 +122,7 @@ const campagnesData = [
       </div>
     </div>
 
-    <div class="flex gap-4 flex-shrink-0">
+    <div class="flex flex-col custom-md:flex-row gap-4 flex-shrink-0">
       <div class="bg-white rounded-xl shadow-sm p-6 flex-1 min-w-0">
         <h3 class="text-lg font-semibold text-blue-dark mb-4">Validation UE</h3>
         <div class="flex flex-col gap-3">
