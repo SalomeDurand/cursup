@@ -1,9 +1,10 @@
 from dataclasses import dataclass
 from typing import Optional
+import datetime
 
 
 @dataclass
 class Annotation:
     id: Optional[int]
     content: str
-    date: date
+    date: datetime.date
