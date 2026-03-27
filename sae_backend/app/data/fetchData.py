@@ -76,7 +76,7 @@ def check_header(columns: List[str], mode: str) -> List[str]:
 
 
 def parse_excel_to_objects(
-    file_path: str, mode: str, header_row: int = 0
+        file_path: str, mode: str, header_row: int = 0
 ) -> List[Dict[str, Any]]:
     df = pd.read_excel(file_path, header=header_row)
 
@@ -87,11 +87,12 @@ def parse_excel_to_objects(
     if valid_columns:
         df = df[valid_columns]
     else:
-        print("Aucune colonne ne correspond au mode selectionner!")
+        df = df[[]]
 
     df = df.where(pd.notnull(df), None)
 
     records = df.to_dict(orient="records")
+
     return records
 
 
