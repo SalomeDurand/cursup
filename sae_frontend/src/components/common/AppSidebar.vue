@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ref, computed, watch} from 'vue'
+import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
 import ElementSidebar from '@/components/common/ElementSidebar.vue'
 import Forbidden from '~icons/material-symbols/do-not-disturb-on-rounded'
@@ -18,16 +20,15 @@ import Survey from '~icons/material-symbols/how-to-vote-sharp'
 import Dashboard from '~icons/material-symbols/dashboard-2'
 import Experiences from '~icons/material-symbols/route-outline'
 import Setting from '~icons/material-symbols/settings'
-import Setting2 from '~icons/material-symbols/settings'
-
+import ChevronDown from '~icons/material-symbols/keyboard-arrow-down'
+const route = useRoute()
+const userStore = useUserStore()
+const roles = userStore.roles
 const props = defineProps({
   open: Boolean,
 })
 
 const emit = defineEmits(['close'])
-
-const userStore = useUserStore()
-const roles = userStore.roles
 
 const sections = [
   {
@@ -35,12 +36,12 @@ const sections = [
     label: 'Administration',
     links: [
       { label: 'Tableau de bord', href: '/admin/dashboard', icon: Dashboard },
-      { label: 'Paramètres de l’application', href: '/admin/parameters', icon: Setting },
+      { label: 'Paramètres de l\'application', href: '/admin/parameters', icon: Setting },
       { label: 'Accès Utilisateurs', href: '/admin/user-access', icon: Forbidden },
       { label: 'Ticket', href: '/admin/Ticket', icon: Ticket },
       { label: 'Import Données', href: '/admin/import-data', icon: Storage },
       { label: 'Supervision Liens', href: '/admin/link-monitoring', icon: Link },
-      { label: 'Paramètres', href: '/admin/settings', icon: Setting2 },
+      { label: 'Paramètres', href: '/admin/settings', icon: Setting },
     ],
   },
   {
@@ -111,7 +112,35 @@ const sections = [
   },
 ]
 
-const visibleSections = sections.filter(s => roles.includes(s.role))
+const isAdmin = roles.includes('admin')
+const visibleSections = isAdmin
+  ? sections
+  : sections.filter(s => roles.includes(s.role))
+
+const openSections = ref<Record<string, boolean>>(
+  Object.fromEntries(
+    visibleSections.map(s => {
+      const isActive = route.path.startsWith(`/${s.role}`)
+      return [s.role, isActive]
+    })
+  )
+)
+watch(
+  () => route.path,
+  (newPath) => {
+    visibleSections.forEach(s => {
+      if (newPath.startsWith(`/${s.role}`)) {
+        openSections.value[s.role] = true
+      } else if (isAdmin) {
+        openSections.value[s.role] = false
+      }
+    })
+  }
+)
+
+function toggleSection(role: string) {
+  openSections.value[role] = !openSections.value[role]
+}
 </script>
 
 <template>
@@ -123,8 +152,8 @@ const visibleSections = sections.filter(s => roles.includes(s.role))
            w-full top-0 left-0 right-0
            md:inset-y-0 md:left-0 md:w-60 md:right-auto"
     :class="props.open
-    ? 'translate-y-0 md:translate-x-0'
-    : '-translate-y-full md:-translate-x-full md:translate-y-0'"
+      ? 'translate-y-0 md:translate-x-0'
+      : '-translate-y-full md:-translate-x-full md:translate-y-0'"
   >
     <div class="flex items-center justify-between px-4 my-4">
       <img
@@ -145,23 +174,34 @@ const visibleSections = sections.filter(s => roles.includes(s.role))
     <div class="space-y-1 overflow-y-auto">
       <template v-for="(section, index) in visibleSections" :key="section.role">
 
-        <template v-if="visibleSections.length > 1">
-          <div
-            v-if="index > 0"
-            class="mx-4 my-2 border-t border-white/10"
-          />
-          <div class="px-6 pt-3 pb-1 text-[10px] font-bold text-white/40 uppercase tracking-widest">
-            {{ section.label }}
-          </div>
-        </template>
+        <div v-if="index > 0" class="mx-4 my-2 border-t border-white/10" />
 
-        <ElementSidebar
-          v-for="link in section.links"
-          :key="link.href"
-          :label="link.label"
-          :href="link.href"
-          :icon="link.icon"
-        />
+        <!-- En-tête de section cliquable -->
+        <button
+          class="w-full flex items-center justify-between px-4 pt-3 pb-1 text-left group"
+          @click="toggleSection(section.role)"
+        >
+          <span class="text-[10px] font-bold text-white/40 uppercase tracking-widest group-hover:text-white/60 transition-colors">
+            {{ section.label }}
+          </span>
+          <ChevronDown
+            class="w-4 h-4 text-white/30 group-hover:text-white/50 transition-all duration-200"
+            :class="openSections[section.role] ? 'rotate-0' : '-rotate-90'"
+          />
+        </button>
+
+        <div
+          v-show="openSections[section.role]"
+          class="overflow-hidden transition-all duration-200"
+        >
+          <ElementSidebar
+            v-for="link in section.links"
+            :key="link.href"
+            :label="link.label"
+            :href="link.href"
+            :icon="link.icon"
+          />
+        </div>
 
       </template>
     </div>
