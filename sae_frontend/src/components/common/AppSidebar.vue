@@ -18,6 +18,8 @@ import Survey from '~icons/material-symbols/how-to-vote-sharp'
 import Dashboard from '~icons/material-symbols/dashboard-2'
 import Experiences from '~icons/material-symbols/route-outline'
 import Setting from '~icons/material-symbols/settings'
+import Setting2 from '~icons/material-symbols/settings'
+
 const props = defineProps({
   open: Boolean,
 })
@@ -38,7 +40,7 @@ const sections = [
       { label: 'Ticket', href: '/admin/Ticket', icon: Ticket },
       { label: 'Import Données', href: '/admin/import-data', icon: Storage },
       { label: 'Supervision Liens', href: '/admin/link-monitoring', icon: Link },
-      { label: 'Paramètres', href: '/admin/parameters', icon: Setting },
+      { label: 'Paramètres', href: '/admin/settings', icon: Setting2 },
     ],
   },
   {
