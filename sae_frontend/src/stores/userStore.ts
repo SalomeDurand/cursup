@@ -9,48 +9,36 @@ interface TokenPayload {
 }
 
 export const useUserStore = defineStore('user', () => {
-  const role = ref<string | null>(null)
+  const roles = ref<string[]>([])
   const id = ref<number | null>(null)
   const email = ref<string | null>(null)
 
   function login(token: string) {
     try {
       localStorage.setItem('token', token)
-
       const decoded = jwtDecode<TokenPayload>(token)
-
       email.value = decoded.email ?? null
-
-      if (Array.isArray(decoded.roles) && decoded.roles.length > 0) {
-        role.value = decoded.roles[0]
-      } else {
-        role.value = null
-      }
-
+      roles.value = Array.isArray(decoded.roles) ? decoded.roles : []
       id.value = decoded.id ?? null
-
     } catch (error) {
       console.error("Erreur de décodage du token", error)
       logout()
     }
   }
 
-  const savedToken = localStorage.getItem('token')
-  if (savedToken) {
-    login(savedToken)
+  function hasAnyRole(required: string[]): boolean {
+    return required.some(r => roles.value.includes(r))
   }
 
-  function setUser(r: string | null, userId: number | null) {
-    role.value = r
-    id.value = userId
-  }
+  const savedToken = localStorage.getItem('token')
+  if (savedToken) login(savedToken)
 
   function logout() {
-    role.value = null
+    roles.value = []
     id.value = null
     email.value = null
     localStorage.removeItem('token')
   }
 
-  return { role, id, email, setUser, logout, login }
+  return { roles, id, email, logout, login, hasAnyRole }
 })
