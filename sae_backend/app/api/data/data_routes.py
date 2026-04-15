@@ -7,6 +7,7 @@ from core.database.database import get_db
 from data.fetchData import (
     build_student_grade_hierarchy,
     import_excel_grades,
+    import_excel_teacher,
     parse_excel_to_objects,
 )
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
@@ -16,6 +17,12 @@ from repository.student_grade_repository import (
     get_available_years,
     get_distinct_students,
     get_grades_by_student,
+)
+from repository.teacher_repository import (
+    ensure_teacher_table,
+    get_all_teacher,
+    get_teacher_professors,
+    get_teacher_resources,
 )
 from sqlalchemy.orm import Session
 
@@ -66,14 +73,16 @@ async def get_data(
         )
 
 
-@router.post("/upload", response_model=List[Dict[str, Any]])
+@router.post("/upload")
 async def upload_and_parse_excel(
     file: UploadFile = File(..., description="Fichier Excel à parser"),
     header_row: int = Query(default=0, description="Ligne d'en-tête (0-indexed)"),
+    school_year: str = Query(default="2025-2026", description="Année scolaire"),
     mode: str = Query(
         default="student",
         description="Mode: 'student', 'ressource', 'project'",
     ),
+    db: Session = Depends(get_db),
 ):
     """
     Upload un fichier Excel et retourne les données parsées.
@@ -92,22 +101,31 @@ async def upload_and_parse_excel(
             tmp.write(content)
             tmp_path = tmp.name
 
-        data = parse_excel_to_objects(
-            file_path=tmp_path,
-            mode=mode,
-            header_row=header_row,
-        )
+        if mode == "student":
+            return parse_excel_to_objects(
+                file_path=tmp_path,
+                mode=mode,
+                header_row=header_row,
+            )
+        elif mode == "ressource":
+            count = import_excel_teacher(tmp_path, header_row, school_year, db)
+            return {"message": "Import réussi", "teachers_imported": count}
+        elif mode == "project":
+            return parse_excel_to_objects(
+                file_path=tmp_path,
+                mode=mode,
+                header_row=header_row,
+            )
 
-        os.unlink(tmp_path)
-
-        return data
+        raise HTTPException(status_code=400, detail=f"Mode non supporté: {mode}")
     except Exception as e:
-        if "tmp_path" in locals() and os.path.exists(tmp_path):
-            os.unlink(tmp_path)
         raise HTTPException(
             status_code=500,
             detail=f"Erreur lors du parsing du fichier: {str(e)}",
         )
+    finally:
+        if "tmp_path" in locals() and os.path.exists(tmp_path):
+            os.unlink(tmp_path)
 
 
 @router.post("/import")
@@ -192,5 +210,72 @@ async def get_years(db: Session = Depends(get_db)):
     try:
         ensure_student_grade_table(db)
         return get_available_years(db)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/teachers")
+async def get_teachers(db: Session = Depends(get_db)):
+    """Récupère la liste des enseignants."""
+    try:
+        ensure_teacher_table(db)
+        return get_all_teacher(db)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/teacher/import")
+async def import_teacher_data_to_db(
+    file_path: str = Query(..., description="Nom du fichier Excel"),
+    header_row: int = Query(default=0, description="Ligne d'en-tête (0-indexed)"),
+    school_year: str = Query(
+        default="2025-2026", description="Année scolaire (ex: 2025-2026)"
+    ),
+    db: Session = Depends(get_db),
+):
+    resolved_path = os.path.join(DATA_DIR, file_path)
+
+    if not os.path.exists(resolved_path):
+        raise HTTPException(
+            status_code=404, detail=f"Fichier non trouvé: {resolved_path}"
+        )
+
+    try:
+        count = import_excel_teacher(resolved_path, header_row, school_year, db)
+        return {"message": "Import réussi", "teachers_imported": count}
+    except Exception as e:
+        print(f"[ERROR] {traceback.format_exc()}")
+        raise HTTPException(
+            status_code=500, detail=f"Erreur lors de l'import enseignants: {str(e)}"
+        )
+
+
+@router.get("/teacher/professors")
+async def list_teacher_professors(
+    school_year: Optional[str] = Query(default=None, description="Année scolaire"),
+    db: Session = Depends(get_db),
+):
+    try:
+        ensure_teacher_table(db)
+        return get_teacher_professors(db, school_year)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/teacher/resources")
+async def list_teacher_resources(
+    mail_professor: Optional[str] = Query(
+        default=None, description="Email de l'enseignant"
+    ),
+    school_year: Optional[str] = Query(default=None, description="Année scolaire"),
+    db: Session = Depends(get_db),
+):
+    try:
+        ensure_teacher_table(db)
+        return get_teacher_resources(
+            db,
+            mail_professor=mail_professor,
+            school_year=school_year,
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
