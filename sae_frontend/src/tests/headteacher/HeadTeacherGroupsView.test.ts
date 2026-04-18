@@ -1,19 +1,43 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
+import { mount, flushPromises, VueWrapper, DOMWrapper } from '@vue/test-utils'
+import { ref, Ref } from 'vue'
 import HeadTeacherGroupsView from '@/views/headTeacherViews/HeadTeacherGroupsView.vue'
 import * as util from '@/util'
 
 vi.mock('@/util', () => ({
-  difficultyFilter: {
-    value: 'all',
-  },
+  difficultyFilter: ref('all'),
 }))
 
+type DifficultyFilterValue = 'all' | 'enDifficulte' | 'normal'
+
+interface StudentData {
+  id: number
+  name: string
+  studentNumber: string
+  level: string
+  average: number
+  enDifficulte: boolean
+}
+
+interface GroupStats {
+  suivi: number
+  enDifficulte: number
+  tauxReussite: string
+  annotations: number
+}
+
+interface StudentGroup {
+  id: number
+  label: string
+  students: StudentData[]
+  stats: GroupStats
+}
+
 describe('HeadTeacherGroupsView', () => {
-  let wrapper: any
+  let wrapper: VueWrapper<InstanceType<typeof HeadTeacherGroupsView>>
 
   beforeEach(() => {
-    ;(util.difficultyFilter as any).value = 'all'
+    ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'all'
 
     wrapper = mount(HeadTeacherGroupsView, {
       global: {
@@ -66,7 +90,7 @@ describe('HeadTeacherGroupsView', () => {
 
     it('renders student panel with correct title', () => {
       const titles = wrapper.findAll('h2')
-      expect(titles.some((t: any) => t.text().includes('Mes étudiants'))).toBe(true)
+      expect(titles.some((t: DOMWrapper<Element>) => t.text().includes('Mes étudiants'))).toBe(true)
     })
 
     it('renders QuickInfoCard components for stats', () => {
@@ -76,7 +100,7 @@ describe('HeadTeacherGroupsView', () => {
 
     it('renders difficulty filter buttons', () => {
       const buttons = wrapper.findAll('button')
-      const filterButtons = buttons.filter((b: any) => {
+      const filterButtons = buttons.filter((b: DOMWrapper<Element>) => {
         const text = b.text()
         return (
           text.includes('Tous') || text.includes('En difficulté') || text.includes('Normaux')
@@ -91,7 +115,7 @@ describe('HeadTeacherGroupsView', () => {
       const heading = wrapper.find('h2')
       const headings = wrapper.findAll('h2')
       const groupHeading = headings.find(
-        (h: any) => h.text().includes('Groupe') && !h.text().includes('étudiants'),
+        (h: DOMWrapper<Element>) => h.text().includes('Groupe') && !h.text().includes('étudiants'),
       )
       expect(groupHeading?.text()).toContain('Groupe A')
     })
@@ -132,7 +156,7 @@ describe('HeadTeacherGroupsView', () => {
 
   describe('Difficulty Filter', () => {
     it('displays all students when filter is "all"', () => {
-      ;(util.difficultyFilter as any).value = 'all'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'all'
       wrapper.vm.$forceUpdate()
 
       const filtered = wrapper.vm.filteredStudents
@@ -142,21 +166,21 @@ describe('HeadTeacherGroupsView', () => {
     })
 
     it('filters students in difficulty correctly', () => {
-      ;(util.difficultyFilter as any).value = 'enDifficulte'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'enDifficulte'
       wrapper.vm.$forceUpdate()
 
       const filtered = wrapper.vm.filteredStudents
-      const allInDifficulty = filtered.every((s: any) => s.enDifficulte === true)
+      const allInDifficulty = filtered.every((s: StudentData) => s.enDifficulte === true)
       expect(allInDifficulty).toBe(true)
     })
 
     it('filters normal students correctly', () => {
-      ;(util.difficultyFilter as any).value = 'normal'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'normal'
       wrapper.vm.$forceUpdate()
 
       const filtered = wrapper.vm.filteredStudents
       if (filtered.length > 0) {
-        const allNormal = filtered.every((s: any) => s.enDifficulte === false)
+        const allNormal = filtered.every((s: StudentData) => s.enDifficulte === false)
         expect(allNormal).toBe(true)
       } else {
         expect(filtered.length).toBe(0)
@@ -164,11 +188,11 @@ describe('HeadTeacherGroupsView', () => {
     })
 
     it('updates filtered list when filter changes', async () => {
-      ;(util.difficultyFilter as any).value = 'all'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'all'
       let filtered = wrapper.vm.filteredStudents
       const initialCount = filtered.length
 
-      ;(util.difficultyFilter as any).value = 'enDifficulte'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'enDifficulte'
       wrapper.vm.$forceUpdate()
       await flushPromises()
 
@@ -178,7 +202,7 @@ describe('HeadTeacherGroupsView', () => {
 
     it('filter buttons apply correct difficulty filter', async () => {
       const buttons = wrapper.findAll('button')
-      const filterButtons = buttons.filter((b: any) => {
+      const filterButtons = buttons.filter((b: DOMWrapper<Element>) => {
         const text = b.text()
         return (
           text.includes('Tous') ||
@@ -199,7 +223,7 @@ describe('HeadTeacherGroupsView', () => {
 
     it('displays correct stats in QuickInfoCard', () => {
       const cards = wrapper.findAll('.quick-info-card')
-      const cardTexts = cards.map((c: any) => c.text())
+      const cardTexts = cards.map((c: DOMWrapper<Element>) => c.text())
 
       expect(cardTexts.some((t: string) => t.includes('Étudiants suivis'))).toBe(true)
       expect(cardTexts.some((t: string) => t.includes('difficulté'))).toBe(true)
@@ -222,7 +246,7 @@ describe('HeadTeacherGroupsView', () => {
     it('displays default values for missing stats', async () => {
       const cards = wrapper.findAll('.quick-info-card')
       expect(cards.length).toBeGreaterThan(0)
-      cards.forEach((card: any) => {
+      cards.forEach((card: DOMWrapper<Element>) => {
         expect(card.text()).toBeTruthy()
       })
     })
@@ -244,7 +268,7 @@ describe('HeadTeacherGroupsView', () => {
       wrapper.vm.studentPanelOpen = false
       const buttons = wrapper.findAll('button')
       const filterButton = buttons.find(
-        (b: any) =>
+        (b: DOMWrapper<Element>) =>
           b.text().includes('Filtrer') && b.classes().includes('custom-md:hidden'),
       )
 
@@ -267,7 +291,7 @@ describe('HeadTeacherGroupsView', () => {
       await flushPromises()
 
       const buttons = wrapper.findAll('button')
-      const closeButton = buttons.find((b: any) => b.text().includes('✕'))
+      const closeButton = buttons.find((b: DOMWrapper<Element>) => b.text().includes('✕'))
       expect(closeButton).toBeDefined()
     })
 
@@ -292,11 +316,11 @@ describe('HeadTeacherGroupsView', () => {
     })
 
     it('renders StudentCard for each filtered student', () => {
-      ;(util.difficultyFilter as any).value = 'all'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'all'
       wrapper.vm.$forceUpdate()
 
       const studentCards = wrapper.findAll('.student-card')
-      const filteredStudentCards = studentCards.filter((card: any) => {
+      const filteredStudentCards = studentCards.filter((card: DOMWrapper<Element>) => {
         const text = card.text()
         return text && !text.includes('groups')
       })
@@ -348,7 +372,7 @@ describe('HeadTeacherGroupsView', () => {
     })
 
     it('filteredStudents returns empty array when no students match filter', () => {
-      (util.difficultyFilter as any).value = 'normal'
+      (util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'normal'
       wrapper.vm.$forceUpdate()
 
       const filtered = wrapper.vm.filteredStudents
@@ -365,7 +389,7 @@ describe('HeadTeacherGroupsView', () => {
   describe('Integration', () => {
     it('changing group updates stats and filter simultaneously', async () => {
       wrapper.vm.setActiveCard(0)
-      ;(util.difficultyFilter as any).value = 'all'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'all'
       wrapper.vm.$forceUpdate()
       await flushPromises()
 
@@ -375,7 +399,7 @@ describe('HeadTeacherGroupsView', () => {
       expect(students.length).toBe(2)
 
       wrapper.vm.setActiveCard(1)
-      ;(util.difficultyFilter as any).value = 'enDifficulte'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'enDifficulte'
       wrapper.vm.$forceUpdate()
       await flushPromises()
 
@@ -394,10 +418,10 @@ describe('HeadTeacherGroupsView', () => {
     })
 
     it('applies all difficulty filters in sequence', async () => {
-      const filters = ['all', 'enDifficulte', 'normal']
+      const filters: DifficultyFilterValue[] = ['all', 'enDifficulte', 'normal']
 
       for (const filter of filters) {
-        ;(util.difficultyFilter as any).value = filter
+        ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = filter
         wrapper.vm.$forceUpdate()
         await flushPromises()
 
@@ -411,11 +435,11 @@ describe('HeadTeacherGroupsView', () => {
       const operations = [
         () => wrapper.vm.setActiveCard(1),
         () => {
-          ;(util.difficultyFilter as any).value = 'enDifficulte'
+          ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'enDifficulte'
         },
         () => wrapper.vm.setActiveCard(2),
         () => {
-          ;(util.difficultyFilter as any).value = 'all'
+          ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'all'
         },
       ]
 
@@ -443,7 +467,7 @@ describe('HeadTeacherGroupsView', () => {
     it('group label heading is displayed', () => {
       const headings = wrapper.findAll('h2')
       const groupHeading = headings.find(
-        (h: any) => h.text().includes('Groupe') && !h.text().includes('étudiants'),
+        (h: DOMWrapper<Element>) => h.text().includes('Groupe') && !h.text().includes('étudiants'),
       )
       expect(groupHeading?.exists()).toBe(true)
     })
@@ -476,9 +500,9 @@ describe('HeadTeacherGroupsView', () => {
     })
 
     it('handles rapid filter changes', async () => {
-      const filters = ['all', 'enDifficulte', 'normal', 'all', 'enDifficulte']
+      const filters: DifficultyFilterValue[] = ['all', 'enDifficulte', 'normal', 'all', 'enDifficulte']
       for (const filter of filters) {
-        ;(util.difficultyFilter as any).value = filter
+        ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = filter
         wrapper.vm.$forceUpdate()
         await flushPromises()
       }
@@ -487,7 +511,7 @@ describe('HeadTeacherGroupsView', () => {
 
     it('maintains correct state after group selection and filter change', async () => {
       wrapper.vm.setActiveCard(1)
-      ;(util.difficultyFilter as any).value = 'enDifficulte'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'enDifficulte'
       wrapper.vm.$forceUpdate()
       await flushPromises()
 
@@ -506,14 +530,14 @@ describe('HeadTeacherGroupsView', () => {
     })
 
     it('filters remain stable across group changes', async () => {
-      ;(util.difficultyFilter as any).value = 'enDifficulte'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'enDifficulte'
       wrapper.vm.$forceUpdate()
 
       wrapper.vm.setActiveCard(1)
       await flushPromises()
 
       const filtered = wrapper.vm.filteredStudents
-      const allInDifficulty = filtered.every((s: any) => s.enDifficulte === true)
+      const allInDifficulty = filtered.every((s: StudentData) => s.enDifficulte === true)
       expect(allInDifficulty).toBe(true)
     })
   })
@@ -526,21 +550,21 @@ describe('HeadTeacherGroupsView', () => {
     })
 
     it('filter buttons have correct styling based on state', () => {
-      ;(util.difficultyFilter as any).value = 'all'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'all'
       wrapper.vm.$forceUpdate()
 
       const buttons = wrapper.findAll('button')
-      const tousButton = buttons.find((b: any) => b.text() === 'Tous')
+      const tousButton = buttons.find((b: DOMWrapper<Element>) => b.text() === 'Tous')
       const hasBlue = tousButton?.classes().some((c: string) => c.includes('blue')) || false
       expect(tousButton?.exists()).toBe(true)
     })
 
     it('inactive filter buttons have gray background', () => {
-      ;(util.difficultyFilter as any).value = 'enDifficulte'
+      ;(util.difficultyFilter as Ref<DifficultyFilterValue>).value = 'enDifficulte'
       wrapper.vm.$forceUpdate()
 
       const buttons = wrapper.findAll('button')
-      const tousButton = buttons.find((b: any) => b.text() === 'Tous')
+      const tousButton = buttons.find((b: DOMWrapper<Element>) => b.text() === 'Tous')
       expect(tousButton?.classes()).toContain('bg-gray-200')
     })
 
@@ -551,8 +575,8 @@ describe('HeadTeacherGroupsView', () => {
 
     it('student panel title shows correct text', () => {
       const titles = wrapper.findAll('h2')
-      const panelTitle = titles.find((t: any) => t.text() === 'Mestudiants')
-      expect(wrapper.findAll('h2').some((h: any) => h.text().includes('Mes étudiants'))).toBe(true)
+      const panelTitle = titles.find((t: DOMWrapper<Element>) => t.text() === 'Mestudiants')
+      expect(wrapper.findAll('h2').some((h: DOMWrapper<Element>) => h.text().includes('Mes étudiants'))).toBe(true)
     })
   })
 
@@ -567,7 +591,7 @@ describe('HeadTeacherGroupsView', () => {
 
     it('all students have required properties', () => {
       const group = wrapper.vm.selectedGroup
-      group.students.forEach((student: any) => {
+      group.students.forEach((student: StudentData) => {
         expect(student).toHaveProperty('id')
         expect(student).toHaveProperty('name')
         expect(student).toHaveProperty('studentNumber')
@@ -587,7 +611,7 @@ describe('HeadTeacherGroupsView', () => {
 
     it('student average is within expected range', () => {
       const group = wrapper.vm.selectedGroup
-      group.students.forEach((student: any) => {
+      group.students.forEach((student: StudentData) => {
         expect(student.average).toBeGreaterThanOrEqual(0)
         expect(student.average).toBeLessThanOrEqual(20)
       })
@@ -605,7 +629,7 @@ describe('HeadTeacherGroupsView', () => {
     })
 
     it('difficulty filter defaults to all', () => {
-      expect((util.difficultyFilter as any).value).toEqual('all')
+      expect((util.difficultyFilter as Ref<DifficultyFilterValue>).value).toEqual('all')
     })
 
     it('ref values are reactive', async () => {

@@ -201,10 +201,10 @@ const filteredStudents = computed(() => {
             <button
               class="px-3 py-1 rounded-lg"
               :class="{
-                'bg-blue-primary text-white': difficultyFilter === 'all',
-                'bg-gray-200': difficultyFilter !== 'all',
+                'bg-blue-primary text-white': difficultyFilter.value === 'all',
+                'bg-gray-200': difficultyFilter.value !== 'all',
               }"
-              @click="difficultyFilter = 'all'"
+              @click="difficultyFilter.value = 'all'"
             >
               Tous
             </button>
@@ -212,10 +212,10 @@ const filteredStudents = computed(() => {
             <button
               class="px-3 py-1 rounded-lg"
               :class="{
-                'bg-red-primary text-white': difficultyFilter === 'enDifficulte',
-                'bg-gray-200': difficultyFilter !== 'enDifficulte',
+                'bg-red-primary text-white': difficultyFilter.value === 'enDifficulte',
+                'bg-gray-200': difficultyFilter.value !== 'enDifficulte',
               }"
-              @click="difficultyFilter = 'enDifficulte'"
+              @click="difficultyFilter.value = 'enDifficulte'"
             >
               En difficulté
             </button>
@@ -223,10 +223,10 @@ const filteredStudents = computed(() => {
             <button
               class="px-3 py-1 rounded-lg"
               :class="{
-                'bg-green-primary text-white': difficultyFilter === 'normal',
-                'bg-gray-200': difficultyFilter !== 'normal',
+                'bg-green-primary text-white': difficultyFilter.value === 'normal',
+                'bg-gray-200': difficultyFilter.value !== 'normal',
               }"
-              @click="difficultyFilter = 'normal'"
+              @click="difficultyFilter.value = 'normal'"
             >
               Normaux
             </button>
