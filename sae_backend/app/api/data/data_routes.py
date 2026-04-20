@@ -5,8 +5,10 @@ from typing import Any, Dict, List, Optional
 
 from core.database.database import get_db
 from data.fetchData import (
+    build_student_project_hierarchy,
     build_student_grade_hierarchy,
     import_excel_grades,
+    import_excel_projects,
     import_excel_teacher,
     parse_excel_to_objects,
 )
@@ -23,6 +25,11 @@ from repository.teacher_repository import (
     get_all_teacher,
     get_teacher_professors,
     get_teacher_resources,
+)
+from repository.project_repository import (
+    ensure_project_table,
+    get_all_projects,
+    get_projects_by_student,
 )
 from sqlalchemy.orm import Session
 
@@ -111,11 +118,8 @@ async def upload_and_parse_excel(
             count = import_excel_teacher(tmp_path, header_row, school_year, db)
             return {"message": "Import réussi", "teachers_imported": count}
         elif mode == "project":
-            return parse_excel_to_objects(
-                file_path=tmp_path,
-                mode=mode,
-                header_row=header_row,
-            )
+            count = import_excel_projects(tmp_path, header_row, school_year, db)
+            return {"message": "Import réussi", "projects_imported": count}
 
         raise HTTPException(status_code=400, detail=f"Mode non supporté: {mode}")
     except Exception as e:
@@ -277,5 +281,51 @@ async def list_teacher_resources(
             mail_professor=mail_professor,
             school_year=school_year,
         )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/project/import")
+async def import_project_data_to_db(
+    file_path: str = Query(..., description="Nom du fichier Excel"),
+    header_row: int = Query(default=0, description="Ligne d'en-tête (0-indexed)"),
+    school_year: str = Query(
+        default="2025-2026", description="Année scolaire (ex: 2025-2026)"
+    ),
+    db: Session = Depends(get_db),
+):
+    resolved_path = os.path.join(DATA_DIR, file_path)
+
+    if not os.path.exists(resolved_path):
+        raise HTTPException(
+            status_code=404, detail=f"Fichier non trouvé: {resolved_path}"
+        )
+
+    try:
+        count = import_excel_projects(resolved_path, header_row, school_year, db)
+        return {"message": "Import réussi", "projects_imported": count}
+    except Exception as e:
+        print(f"[ERROR] {traceback.format_exc()}")
+        raise HTTPException(
+            status_code=500, detail=f"Erreur lors de l'import projets: {str(e)}"
+        )
+
+
+@router.get("/project/resources")
+async def list_project_resources(
+    last_name: Optional[str] = Query(default=None, description="Nom de l'étudiant"),
+    first_name: Optional[str] = Query(
+        default=None, description="Prénom de l'étudiant"
+    ),
+    school_year: Optional[str] = Query(default=None, description="Année scolaire"),
+    db: Session = Depends(get_db),
+):
+    try:
+        ensure_project_table(db)
+        if last_name and first_name:
+            rows = get_projects_by_student(db, last_name, first_name, school_year)
+        else:
+            rows = get_all_projects(db, school_year)
+        return build_student_project_hierarchy(rows)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

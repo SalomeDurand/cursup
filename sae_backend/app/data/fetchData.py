@@ -421,3 +421,112 @@ def import_excel_teacher(file_path: str, header_row: int, school_year: str, db):
     print(f"[IMPORT-TEACHER] {teacher_count} lignes prof importées")
 
     return teacher_count
+
+
+def import_excel_projects(file_path: str, header_row: int, school_year: str, db):
+    """Parse un fichier Excel projet et insère les projets en base."""
+    from repository.project_repository import bulk_insert_projects, ensure_project_table
+
+    ensure_project_table(db)
+
+    df = pd.read_excel(file_path, header=header_row)
+    df.columns = [str(c).strip() for c in df.columns]
+
+    col_map = {c.lower(): c for c in df.columns}
+    last_name_col = col_map.get("nom")
+    first_name_col = col_map.get("prenom")
+    description_col = col_map.get("description")
+    progression_col = col_map.get("progression")
+    note_col = col_map.get("note")
+    tutor_col = col_map.get("tuteur")
+    deliverables_col = col_map.get("livrables")
+
+    if not last_name_col or not first_name_col:
+        raise ValueError("Colonnes 'nom' et 'prenom' requises")
+
+    project_records = []
+    project_count = 0
+
+    for _, row in df.iterrows():
+        last_name = (
+            str(row[last_name_col]).strip() if pd.notnull(row[last_name_col]) else ""
+        )
+        first_name = (
+            str(row[first_name_col]).strip() if pd.notnull(row[first_name_col]) else ""
+        )
+
+        if not last_name or not first_name:
+            continue
+
+        project_count += 1
+
+        note_value = None
+        if note_col and pd.notnull(row[note_col]):
+            try:
+                note_value = float(row[note_col])
+            except (ValueError, TypeError):
+                note_value = None
+
+        project_records.append(
+            {
+                "student_last_name": last_name,
+                "student_first_name": first_name,
+                "description": (
+                    str(row[description_col]).strip()
+                    if description_col and pd.notnull(row[description_col])
+                    else None
+                ),
+                "progression": (
+                    str(row[progression_col]).strip()
+                    if progression_col and pd.notnull(row[progression_col])
+                    else None
+                ),
+                "note": note_value,
+                "tutor": (
+                    str(row[tutor_col]).strip()
+                    if tutor_col and pd.notnull(row[tutor_col])
+                    else None
+                ),
+                "deliverables": (
+                    str(row[deliverables_col]).strip()
+                    if deliverables_col and pd.notnull(row[deliverables_col])
+                    else None
+                ),
+                "school_year": school_year,
+            }
+        )
+
+    bulk_insert_projects(db, project_records)
+    print(f"[IMPORT-PROJECT] {project_count} projets importés")
+
+    return project_count
+
+
+def build_student_project_hierarchy(rows) -> List[Dict[str, Any]]:
+    """Regroupe les projets par étudiant pour le frontend."""
+    students = {}
+
+    for row in rows:
+        key = (row["student_last_name"], row["student_first_name"])
+        if key not in students:
+            students[key] = []
+
+        students[key].append(
+            {
+                "description": row.get("description"),
+                "progression": row.get("progression"),
+                "note": row.get("note"),
+                "tutor": row.get("tutor"),
+                "deliverables": row.get("deliverables"),
+                "schoolYear": row.get("school_year"),
+            }
+        )
+
+    return [
+        {
+            "studentName": last_name,
+            "studentFirstName": first_name,
+            "projects": projects,
+        }
+        for (last_name, first_name), projects in students.items()
+    ]
