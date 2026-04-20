@@ -176,16 +176,15 @@ function toggleSection(role: string) {
 
         <div v-if="index > 0" class="mx-4 my-2 border-t border-white/10" />
 
-        <!-- En-tête de section cliquable -->
         <button
           class="w-full flex items-center justify-between px-4 pt-3 pb-1 text-left group"
           @click="toggleSection(section.role)"
         >
-          <span class="text-[10px] font-bold text-white/40 uppercase tracking-widest group-hover:text-white/60 transition-colors">
+          <span class="text-[10px] font-bold uppercase tracking-widest group-hover:text-white/60 transition-colors">
             {{ section.label }}
           </span>
           <ChevronDown
-            class="w-4 h-4 text-white/30 group-hover:text-white/50 transition-all duration-200"
+            class="w-4 h-4 group-hover:text-white/50 transition-all duration-200"
             :class="openSections[section.role] ? 'rotate-0' : '-rotate-90'"
           />
         </button>

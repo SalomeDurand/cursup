@@ -48,7 +48,7 @@ fake_users_db = {
         "email": "secretariat@example.com",
         "hashed_password": HASHED_SECRET,
         "full_name": "secretariat User",
-        "roles": ["secretariat"],
+        "roles": ["secretariat", "teacher"],
         "is_active": True,
     },
     "alumni@example.com": {
