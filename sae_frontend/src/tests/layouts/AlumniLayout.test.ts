@@ -34,7 +34,6 @@ describe('AlumniLayout', () => {
   let wrapper: VueWrapper<InstanceType<typeof AlumniLayout>>
 
   beforeEach(() => {
-    // Mock window.matchMedia
     const mockMatchMedia = vi.fn()
     mockMatchMedia.mockReturnValue({
       matches: true,
@@ -43,14 +42,12 @@ describe('AlumniLayout', () => {
     })
     window.matchMedia = mockMatchMedia as typeof window.matchMedia
 
-    // Mock window.innerWidth
     Object.defineProperty(window, 'innerWidth', {
       writable: true,
       configurable: true,
       value: 1024,
     })
 
-    // useRoute is mocked globally
     wrapper = mount(AlumniLayout, {
       global: {
         stubs: {

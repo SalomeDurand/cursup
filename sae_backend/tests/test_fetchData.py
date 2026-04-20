@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-from app.data.fetchData import (
+from data.fetchData import (
     build_student_grade_hierarchy,
     check_header,
     parse_column_structure,

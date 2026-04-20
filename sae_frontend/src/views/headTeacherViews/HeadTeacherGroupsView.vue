@@ -2,15 +2,13 @@
 import SutdentPanelComponent from '@/components/student/sutdentPanelComponent.vue'
 import StudentCard from '@/components/student/StudentCard.vue'
 import QuickInfoCard from '@/components/QuickInfoCard.vue'
-import { computed, ref, type Ref } from 'vue'
+import { computed, ref } from 'vue'
 import GroupStudent from '~icons/material-symbols/groups'
 import Alerts from '~icons/material-symbols/warning-rounded'
 import Stats from '~icons/material-symbols/monitoring-rounded'
 import Edit from '~icons/material-symbols/edit-document-outline'
 import { difficultyFilter } from '@/util.ts'
 import type { Group } from '@/types/group'
-
-type DifficultyFilterValue = 'all' | 'enDifficulte' | 'normal'
 
 const typedDifficultyFilter = computed(() => difficultyFilter.value)
 const activeCard = ref(0)
@@ -113,6 +111,15 @@ const filteredStudents = computed(() => {
     default:
       return selectedGroup.value.students
   }
+})
+
+defineExpose({
+  activeCard,
+  setActiveCard,
+  selectedCard,
+  studentPanelOpen,
+  selectedGroup,
+  filteredStudents,
 })
 </script>
 
