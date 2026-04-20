@@ -26,3 +26,81 @@ def update_company(db: Session, id: int, name: str, sector: str):
 def delete_company(db: Session, id: int):
     db.execute(text("DELETE FROM Company WHERE id=:id"), {"id": id})
     db.commit()
+
+
+def ensure_company_resource_table(db: Session):
+    db.execute(
+        text(
+            """
+            CREATE TABLE IF NOT EXISTS Company (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                external_student_id VARCHAR(255),
+                student_last_name VARCHAR(255),
+                student_first_name VARCHAR(255),
+                status VARCHAR(255),
+                company_name VARCHAR(255),
+                tutors TEXT,
+                start_date VARCHAR(50),
+                end_date VARCHAR(50),
+                education_level_id VARCHAR(50),
+                raw_payload_json LONGTEXT,
+                fetched_at DATETIME NOT NULL
+            )
+            """
+        )
+    )
+    db.commit()
+
+
+def replace_company_records(
+    db: Session,
+    records: list[dict],
+    education_level_id: str | None = None,
+):
+    if education_level_id:
+        db.execute(
+            text("DELETE FROM Company WHERE education_level_id = :education_level_id"),
+            {"education_level_id": education_level_id},
+        )
+    else:
+        db.execute(text("DELETE FROM Company"))
+
+    if not records:
+        db.commit()
+        return
+
+    db.execute(
+        text(
+            """
+            INSERT INTO Company
+                (external_student_id, student_last_name, student_first_name,
+                 status, company_name, tutors, start_date, end_date,
+                 education_level_id, raw_payload_json, fetched_at)
+            VALUES
+                (:external_student_id, :student_last_name, :student_first_name,
+                 :status, :company_name, :tutors, :start_date, :end_date,
+                 :education_level_id, :raw_payload_json, :fetched_at)
+            """
+        ),
+        records,
+    )
+    db.commit()
+
+
+def get_company_records(db: Session, education_level_id: str | None = None):
+    data_query = (
+        "SELECT external_student_id, student_last_name, student_first_name, "
+        "status, company_name, tutors, start_date, end_date, "
+        "education_level_id, raw_payload_json, fetched_at "
+        "FROM Company"
+    )
+    data_params = {}
+
+    if education_level_id:
+        data_query += " WHERE education_level_id = :education_level_id"
+        data_params["education_level_id"] = education_level_id
+
+    data_query += " ORDER BY student_last_name, student_first_name, external_student_id"
+
+    result = db.execute(text(data_query), data_params)
+    return [dict(row._mapping) for row in result.fetchall()]
