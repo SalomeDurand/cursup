@@ -1,10 +1,9 @@
 import pandas as pd
 import pytest
-
 from app.data.fetchData import (
+    build_student_grade_hierarchy,
     check_header,
     parse_column_structure,
-    build_student_grade_hierarchy,
     parse_excel_to_objects,
 )
 
@@ -290,11 +289,11 @@ class TestParseExcelToObjects:
 
     def test_parse_excel_no_valid_columns(self, monkeypatch):
         df = pd.DataFrame(
-                {
-                    "Random1": [1],
-                    "Random2": [2],
-                }
-            )
+            {
+                "Random1": [1],
+                "Random2": [2],
+            }
+        )
 
         def mock_read_excel(*args, **kwargs):
             return df

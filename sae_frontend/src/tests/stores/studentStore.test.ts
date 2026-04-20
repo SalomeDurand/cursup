@@ -334,14 +334,15 @@ describe('StudentStore', () => {
     it('should import data successfully', async () => {
       const store = useStudentStore()
       vi.mocked(apiService.importData).mockResolvedValue({
-        success: true,
+        message: 'Import successful',
+        students_imported: 2,
       })
       vi.mocked(apiService.getStudentGrades).mockResolvedValue(mockGrades)
       vi.mocked(apiService.getStudentList).mockResolvedValue(mockStudents)
 
       const result = await store.importData('data.xlsx', 0, '2025-2026')
 
-      expect(result).toEqual({ success: true })
+      expect(result).toEqual({ message: 'Import successful', students_imported: 2 })
       expect(store.loading).toBe(false)
       expect(store.error).toBeNull()
       expect(apiService.importData).toHaveBeenCalledWith(
@@ -356,7 +357,8 @@ describe('StudentStore', () => {
     it('should import data with default parameters', async () => {
       const store = useStudentStore()
       vi.mocked(apiService.importData).mockResolvedValue({
-        success: true,
+        message: 'Import successful',
+        students_imported: 2,
       })
       vi.mocked(apiService.getStudentGrades).mockResolvedValue([])
       vi.mocked(apiService.getStudentList).mockResolvedValue([])
@@ -375,7 +377,7 @@ describe('StudentStore', () => {
       vi.mocked(apiService.importData).mockImplementation(
         () =>
           new Promise((resolve) => {
-            setTimeout(() => resolve({ success: true }), 100)
+            setTimeout(() => resolve({ message: 'Import successful', students_imported: 2 }), 100)
           }),
       )
       vi.mocked(apiService.getStudentGrades).mockResolvedValue([])
@@ -392,7 +394,8 @@ describe('StudentStore', () => {
       const store = useStudentStore()
       store.error = 'Previous error'
       vi.mocked(apiService.importData).mockResolvedValue({
-        success: true,
+        message: 'Import successful',
+        students_imported: 2,
       })
       vi.mocked(apiService.getStudentGrades).mockResolvedValue([])
       vi.mocked(apiService.getStudentList).mockResolvedValue([])
@@ -423,7 +426,7 @@ describe('StudentStore', () => {
 
       try {
         await store.importData('invalid.xlsx')
-      } catch (e) {}
+      } catch {}
 
       expect(store.error).toBe("Erreur lors de l'import")
     })

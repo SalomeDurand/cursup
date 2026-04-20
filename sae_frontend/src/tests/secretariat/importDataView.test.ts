@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { mount, VueWrapper } from '@vue/test-utils'
 import { setActivePinia } from 'pinia'
 import { createTestingPinia } from '@pinia/testing'
 import ImportDataView from '@/views/secretariat/ImportDataView.vue'
@@ -31,7 +31,7 @@ vi.mock('~icons/material-symbols/Description', () => ({ default: { template: '<d
 vi.mock('~icons/material-symbols/check-circle', () => ({ default: { template: '<div />' } }))
 
 describe('ImportDataView', () => {
-  let wrapper
+  let wrapper: VueWrapper<InstanceType<typeof ImportDataView>>
 
   beforeEach(() => {
     vi.useFakeTimers()
@@ -88,7 +88,7 @@ describe('ImportDataView', () => {
   it('adds an item to RecentExport when handleImport is appelé', () => {
     const initialLength = wrapper.vm.RecentExport.length
 
-    const testEvent = { target: { files: [{ name: 'donnees_apogee.csv' }] } }
+    const testEvent = { target: { files: [{ name: 'donnees_apogee.csv' }] } } as unknown as Event
     wrapper.vm.handleImport('Apogée', testEvent)
 
     expect(wrapper.vm.RecentExport.length).toBe(initialLength + 1)
@@ -99,7 +99,7 @@ describe('ImportDataView', () => {
   })
 
   it('saves RecentExport to localStorage when updated', async () => {
-    wrapper.vm.handleImport('Apogée', { target: { files: [{ name: 'donnees_apogee.csv' }] } })
+    wrapper.vm.handleImport('Apogée', { target: { files: [{ name: 'donnees_apogee.csv' }] } } as unknown as Event)
     await wrapper.vm.$nextTick()
 
     expect(window.localStorage.setItem).toHaveBeenCalledWith(
@@ -111,8 +111,9 @@ describe('ImportDataView', () => {
   it('calls API /export/global after schedule delay', async () => {
     const spy = vi.spyOn(wrapper.vm, 'getStudentCompany')
 
-    wrapper.vm.scheduleNextCall = vi.fn(() => { spy() })
-    wrapper.vm.scheduleNextCall()
+    const mockScheduleNextCall = vi.fn(() => { spy() })
+    wrapper.vm.scheduleNextCall = mockScheduleNextCall
+    mockScheduleNextCall()
 
     expect(spy).toHaveBeenCalled()
   })

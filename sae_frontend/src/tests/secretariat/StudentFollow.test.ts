@@ -29,11 +29,9 @@ vi.mock('@/components/secretariat/AnnotationModal.vue', () => ({
     `,
     props: ['isOpen'],
     emits: ['close', 'save'],
-    setup() {
-      return {
-        save() {
-          this.$emit('save', { type: 'positive', label: 'Test annotation' })
-        }
+    methods: {
+      save(this: { $emit: (event: string, data: Record<string, string>) => void }) {
+        this.$emit('save', { type: 'positive', label: 'Test annotation' })
       }
     }
   },
@@ -475,7 +473,7 @@ describe('StudentFollow', () => {
       const firstStudent = saved[0]
       expect(
         firstStudent.annotations.some(
-          (a: any) => a.label === 'New annotation',
+          (a: { label: string }) => a.label === 'New annotation',
         ),
       ).toBe(true)
     })
@@ -570,7 +568,7 @@ describe('StudentFollow', () => {
       const saved = JSON.parse(localStorage.getItem('students_data_storage') || '[]')
       expect(
         saved[0].annotations.some(
-          (a: any) => a.label === 'Test workflow annotation',
+          (a: { label: string }) => a.label === 'Test workflow annotation',
         ),
       ).toBe(true)
     })

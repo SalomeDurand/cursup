@@ -389,7 +389,7 @@ describe('StudentDashboardView', () => {
     it('should have valid UE status data structure', () => {
       const wrapper = mount(StudentDashboardView)
 
-      wrapper.vm.ueStatusData.forEach((ue: any) => {
+      wrapper.vm.ueStatusData.forEach((ue: { label: string; status: string }) => {
         expect(ue).toHaveProperty('label')
         expect(ue).toHaveProperty('status')
         expect(typeof ue.label).toBe('string')
@@ -400,7 +400,7 @@ describe('StudentDashboardView', () => {
     it('should have valid annotation data structure', () => {
       const wrapper = mount(StudentDashboardView)
 
-      wrapper.vm.recentAnnotations.forEach((annotation: any) => {
+      wrapper.vm.recentAnnotations.forEach((annotation: { author: string; content: string; type: string }) => {
         expect(annotation).toHaveProperty('author')
         expect(annotation).toHaveProperty('content')
         expect(annotation).toHaveProperty('type')
@@ -411,7 +411,7 @@ describe('StudentDashboardView', () => {
     it('should have valid campaign data structure', () => {
       const wrapper = mount(StudentDashboardView)
 
-      wrapper.vm.recentCampaigns.forEach((campaign: any) => {
+      wrapper.vm.recentCampaigns.forEach((campaign: { title: string; description: string }) => {
         expect(campaign).toHaveProperty('title')
         expect(campaign).toHaveProperty('description')
       })
@@ -420,7 +420,7 @@ describe('StudentDashboardView', () => {
     it('should have valid grade data structure', () => {
       const wrapper = mount(StudentDashboardView)
 
-      wrapper.vm.recentGrades.forEach((grade: any) => {
+      wrapper.vm.recentGrades.forEach((grade: { note: number; subject: string }) => {
         expect(grade).toHaveProperty('note')
         expect(grade).toHaveProperty('subject')
         expect(typeof grade.note).toBe('number')
@@ -543,7 +543,6 @@ describe('StudentDashboardView', () => {
     })
 
     it('should format single digit grade with zero padding', () => {
-      const wrapper = mount(StudentDashboardView)
       const padded = '6'.padStart(2, '0')
 
       expect(padded).toBe('06')

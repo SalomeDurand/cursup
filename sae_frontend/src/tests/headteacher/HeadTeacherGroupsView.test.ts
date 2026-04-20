@@ -19,20 +19,6 @@ interface StudentData {
   enDifficulte: boolean
 }
 
-interface GroupStats {
-  suivi: number
-  enDifficulte: number
-  tauxReussite: string
-  annotations: number
-}
-
-interface StudentGroup {
-  id: number
-  label: string
-  students: StudentData[]
-  stats: GroupStats
-}
-
 describe('HeadTeacherGroupsView', () => {
   let wrapper: VueWrapper<InstanceType<typeof HeadTeacherGroupsView>>
 
@@ -112,7 +98,6 @@ describe('HeadTeacherGroupsView', () => {
 
   describe('Group Selection', () => {
     it('displays Groupe A by default', () => {
-      const heading = wrapper.find('h2')
       const headings = wrapper.findAll('h2')
       const groupHeading = headings.find(
         (h: DOMWrapper<Element>) => h.text().includes('Groupe') && !h.text().includes('étudiants'),
@@ -320,10 +305,6 @@ describe('HeadTeacherGroupsView', () => {
       wrapper.vm.$forceUpdate()
 
       const studentCards = wrapper.findAll('.student-card')
-      const filteredStudentCards = studentCards.filter((card: DOMWrapper<Element>) => {
-        const text = card.text()
-        return text && !text.includes('groups')
-      })
       expect(studentCards.length).toBeGreaterThan(0)
     })
 
@@ -555,7 +536,6 @@ describe('HeadTeacherGroupsView', () => {
 
       const buttons = wrapper.findAll('button')
       const tousButton = buttons.find((b: DOMWrapper<Element>) => b.text() === 'Tous')
-      const hasBlue = tousButton?.classes().some((c: string) => c.includes('blue')) || false
       expect(tousButton?.exists()).toBe(true)
     })
 
@@ -574,8 +554,6 @@ describe('HeadTeacherGroupsView', () => {
     })
 
     it('student panel title shows correct text', () => {
-      const titles = wrapper.findAll('h2')
-      const panelTitle = titles.find((t: DOMWrapper<Element>) => t.text() === 'Mestudiants')
       expect(wrapper.findAll('h2').some((h: DOMWrapper<Element>) => h.text().includes('Mes étudiants'))).toBe(true)
     })
   })

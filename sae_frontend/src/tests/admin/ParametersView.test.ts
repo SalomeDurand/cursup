@@ -63,7 +63,6 @@ describe('ParametersView', () => {
 
     it('should render three main sections', () => {
       const wrapper = mount(ParametersView)
-      const sections = wrapper.findAll('.flex.flex-col.gap-8')
       expect(wrapper.find('div.w-full.p-8').exists()).toBe(true)
     })
 

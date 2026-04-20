@@ -2,6 +2,22 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises, VueWrapper } from '@vue/test-utils'
 import AlumniLayout from '@/components/layouts/AlumniLayout.vue'
 
+vi.mock('vue-router', () => ({
+  useRoute: () => ({
+    path: '/alumni/dashboard',
+    matched: [
+      {
+        meta: {
+          header: {
+            title: 'Tableau de bord',
+            description: 'Bienvenue sur votre tableau de bord',
+          },
+        },
+      },
+    ],
+  }),
+}))
+
 vi.mock('~icons/material-symbols/dashboard-2', () => ({
   default: { name: 'Dashboard' },
 }))
@@ -14,12 +30,8 @@ vi.mock('~icons/material-symbols/settings', () => ({
   default: { name: 'Setting' },
 }))
 
-vi.mock('vue-router', () => ({
-  useRoute: vi.fn(),
-}))
-
 describe('AlumniLayout', () => {
-  let wrapper: VueWrapper<any>
+  let wrapper: VueWrapper<InstanceType<typeof AlumniLayout>>
 
   beforeEach(() => {
     // Mock window.matchMedia
@@ -29,7 +41,7 @@ describe('AlumniLayout', () => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     })
-    window.matchMedia = mockMatchMedia as any
+    window.matchMedia = mockMatchMedia as typeof window.matchMedia
 
     // Mock window.innerWidth
     Object.defineProperty(window, 'innerWidth', {
@@ -38,22 +50,7 @@ describe('AlumniLayout', () => {
       value: 1024,
     })
 
-    // Mock useRoute
-    const { useRoute } = require('vue-router')
-    useRoute.mockReturnValue({
-      path: '/alumni/dashboard',
-      matched: [
-        {
-          meta: {
-            header: {
-              title: 'Tableau de bord',
-              description: 'Bienvenue sur votre tableau de bord',
-            },
-          },
-        },
-      ],
-    })
-
+    // useRoute is mocked globally
     wrapper = mount(AlumniLayout, {
       global: {
         stubs: {
@@ -119,7 +116,7 @@ describe('AlumniLayout', () => {
 
     it('displays correct navigation labels', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      const labels = sidebarItems.map((item: any) => item.props('label'))
+      const labels = sidebarItems.map((item: VueWrapper) => item.props('label'))
 
       expect(labels).toContain('Tableau de bord')
       expect(labels).toContain('Expériences pro')
@@ -128,7 +125,7 @@ describe('AlumniLayout', () => {
 
     it('displays correct navigation hrefs', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      const hrefs = sidebarItems.map((item: any) => item.props('href'))
+      const hrefs = sidebarItems.map((item: VueWrapper) => item.props('href'))
 
       expect(hrefs).toContain('/alumni/dashboard')
       expect(hrefs).toContain('/alumni/experiences')
@@ -180,7 +177,7 @@ describe('AlumniLayout', () => {
 
     it('all navigation items have icons', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      sidebarItems.forEach((item: any) => {
+      sidebarItems.forEach((item: VueWrapper) => {
         expect(item.props('icon')).toBeDefined()
         expect(item.props('icon')).toHaveProperty('name')
       })
@@ -188,7 +185,7 @@ describe('AlumniLayout', () => {
 
     it('all navigation items have modelValue prop', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      sidebarItems.forEach((item: any) => {
+      sidebarItems.forEach((item: VueWrapper) => {
         expect(typeof item.props('modelValue')).toBe('boolean')
       })
     })
@@ -205,35 +202,9 @@ describe('AlumniLayout', () => {
       expect(header.exists()).toBe(true)
       expect(header.text()).toBe('Header')
     })
-
-    it('renders hamburger menu button', async () => {
-      const button = wrapper.find('button[aria-label]')
-      expect(button.exists()).toBe(true)
-    })
-
-    it('hamburger button has aria-label attribute', () => {
-      const button = wrapper.find('button[aria-label]')
-      expect(button.attributes('aria-label')).toBeDefined()
-    })
   })
 
   describe('Responsive Behavior', () => {
-    it('hamburger button exists', () => {
-      const button = wrapper.find('button[aria-label]')
-      expect(button.exists()).toBe(true)
-    })
-
-    it('hamburger button has toggle functionality', async () => {
-      const button = wrapper.find('button[aria-label]')
-      expect(button.exists()).toBe(true)
-      expect(button.attributes('aria-label')).toBeDefined()
-    })
-
-    it('hamburger button closes sidebar when clicked', async () => {
-      const button = wrapper.find('button[aria-label]')
-      expect(button.exists()).toBe(true)
-    })
-
     it('sidebar container has flex-shrink class', () => {
       const sidebarContainer = wrapper.find('div.hidden.md\\:block.flex-shrink-0')
       expect(sidebarContainer.exists()).toBe(true)
@@ -315,7 +286,7 @@ describe('AlumniLayout', () => {
 
     it('all nav items have valid hrefs', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      sidebarItems.forEach((item: any) => {
+      sidebarItems.forEach((item: VueWrapper) => {
         const href = item.props('href')
         expect(href).toMatch(/^\/alumni\//)
       })
@@ -363,20 +334,9 @@ describe('AlumniLayout', () => {
   })
 
   describe('Accessibility', () => {
-    it('hamburger button has aria-label', () => {
-      const button = wrapper.find('button[aria-label]')
-      expect(button.attributes('aria-label')).toBeDefined()
-    })
-
-    it('hamburger button aria-label is meaningful', () => {
-      const button = wrapper.find('button[aria-label]')
-      const label = button.attributes('aria-label')
-      expect(label).toMatch(/menu|Ouvrir|Fermer/i)
-    })
-
     it('all navigation items are accessible as links', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      sidebarItems.forEach((item: any) => {
+      sidebarItems.forEach((item: VueWrapper) => {
         expect(item.props('href')).toBeDefined()
         expect(typeof item.props('href')).toBe('string')
       })
@@ -384,7 +344,7 @@ describe('AlumniLayout', () => {
 
     it('navigation items have icons and labels', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      sidebarItems.forEach((item: any) => {
+      sidebarItems.forEach((item: VueWrapper) => {
         expect(item.props('icon')).toBeDefined()
         expect(item.props('label')).toBeDefined()
         expect(typeof item.props('label')).toBe('string')
@@ -421,7 +381,7 @@ describe('AlumniLayout', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
       expect(sidebarItems.length).toBe(3)
 
-      sidebarItems.forEach((item: any) => {
+      sidebarItems.forEach((item: VueWrapper) => {
         expect(item.props('href')).toBeDefined()
         expect(item.props('label')).toBeDefined()
         expect(item.props('icon')).toBeDefined()

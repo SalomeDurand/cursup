@@ -246,7 +246,7 @@ describe('AdminLayout', () => {
     })
 
     it('should return undefined when route has no header metadata', () => {
-      const { useRoute } = vi.hoisted(() => ({
+      vi.hoisted(() => ({
         useRoute: vi.fn(),
       }))
 

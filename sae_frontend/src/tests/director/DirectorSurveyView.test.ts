@@ -38,8 +38,8 @@ vi.mock('~icons/material-symbols/edit-document-outline', () => ({
 }))
 
 describe('DirectorSurveyView', () => {
-  let mockRouter: any
-  let mockRoute: any
+  let mockRouter: { push: ReturnType<typeof vi.fn> }
+  let mockRoute: { path: string }
   let store: ReturnType<typeof useSurveyStore>
 
   beforeEach(() => {
@@ -211,7 +211,6 @@ describe('DirectorSurveyView', () => {
     })
 
     it('should not call deleteSurvey when cancelled', () => {
-      const wrapper = createWrapper()
       const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false)
       const deleteSpy = vi.spyOn(store, 'deleteSurvey')
 
