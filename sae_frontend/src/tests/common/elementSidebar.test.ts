@@ -1,23 +1,29 @@
 import { mount } from '@vue/test-utils'
 import ElementSidebar from '@/components/common/ElementSidebar.vue'
-import { vi } from 'vitest'
 import { createRouter, createMemoryHistory } from 'vue-router'
-import { markRaw } from 'vue'
-
-const mockRouterPush = vi.fn()
-const router = createRouter({
-  history: createMemoryHistory(),
-  routes: [],
-})
-router.push = mockRouterPush
+import { markRaw, nextTick } from 'vue'
+import flushPromises from 'flush-promises'
 
 const DummyIcon = markRaw({ template: '<svg />' })
 
 describe('ElementSidebar.vue', () => {
-  let wrapper: ReturnType<typeof mount>
+  let router: ReturnType<typeof createRouter>
 
-  beforeEach(() => {
-    wrapper = mount(ElementSidebar, {
+  beforeEach(async () => {
+    router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', component: { template: '<div />' } },
+        { path: '/dashboard', component: { template: '<div />' } },
+      ],
+    })
+
+    router.push('/')
+    await router.isReady()
+  })
+
+  it('sets isActive and calls router.push when clicked', async () => {
+    const wrapper = mount(ElementSidebar, {
       props: {
         label: 'Dashboard',
         href: '/dashboard',
@@ -25,24 +31,17 @@ describe('ElementSidebar.vue', () => {
       },
       global: {
         plugins: [router],
-        stubs: {
-          RouterLink: {
-            template: '<a><slot /></a>',
-          },
-        },
       },
     })
-  })
 
-  it('sets isActive and calls router.push when clicked', async () => {
-    const link = wrapper.find('a')
-    const event = { preventDefault: vi.fn() } as unknown as Event
-    await link.trigger('click', event)
+    await wrapper.find('a').trigger('click')
+
+    await flushPromises()
+    await nextTick()
+
+    expect(router.currentRoute.value.path).toBe('/dashboard')
 
     const vm = wrapper.vm as unknown as { isActive: boolean }
     expect(vm.isActive).toBe(true)
-
-    expect(mockRouterPush).toHaveBeenCalledWith('/dashboard')
-    expect(event.preventDefault).toHaveBeenCalled()
   })
 })
