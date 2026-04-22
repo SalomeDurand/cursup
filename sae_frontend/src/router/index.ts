@@ -644,7 +644,9 @@ export const router = createRouter({
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
 
-  const requiredRoles = to.matched.flatMap((record) => record.meta.requiresRole || [])
+  const requiredRoles = to.matched
+  .flatMap((record) => record.meta.requiresRole || [])
+  .filter((role): role is string => typeof role === 'string')
 
   if (requiredRoles.length > 0) {
     if (userStore.roles.length === 0) {
