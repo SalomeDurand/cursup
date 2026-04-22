@@ -11,9 +11,7 @@ def _column_exists(db: Session, table_name: str, column_name: str) -> bool:
 
 
 def ensure_project_table(db: Session):
-    db.execute(
-        text(
-            """
+    db.execute(text("""
             CREATE TABLE IF NOT EXISTS Project (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 student_last_name VARCHAR(255) NOT NULL,
@@ -25,9 +23,7 @@ def ensure_project_table(db: Session):
                 deliverables TEXT,
                 school_year VARCHAR(20)
             )
-            """
-        )
-    )
+            """))
 
     # Migration douce: si la table Project existe deja avec un ancien schema,
     # on ajoute les nouvelles colonnes necessaires pour les imports XLS actuels.
@@ -44,9 +40,7 @@ def ensure_project_table(db: Session):
 
     for column_name, sql_type in required_columns.items():
         if not _column_exists(db, "Project", column_name):
-            db.execute(
-                text(f"ALTER TABLE Project ADD COLUMN {column_name} {sql_type}")
-            )
+            db.execute(text(f"ALTER TABLE Project ADD COLUMN {column_name} {sql_type}"))
 
     db.commit()
 
@@ -88,12 +82,10 @@ def bulk_insert_projects(db: Session, records: list[dict]):
     values_sql = ", ".join([f":{col}" for col in insert_columns])
 
     db.execute(
-        text(
-            f"""
+        text(f"""
             INSERT INTO Project ({columns_sql})
             VALUES ({values_sql})
-            """
-        ),
+            """),
         prepared_records,
     )
     db.commit()

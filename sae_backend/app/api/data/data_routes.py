@@ -46,9 +46,8 @@ from sqlalchemy.orm import Session
 router = APIRouter(prefix="/data", tags=["Data"])
 
 DATA_DIR = "/app/app/data/data"
-NEXUS_STUDENTS_EXPORT_URL = (
-    "https://api.nexusportal.tech/external/export/students"
-)
+NEXUS_STUDENTS_EXPORT_URL = "https://api.nexusportal.tech/external/export/students"
+
 
 def _nexus_headers() -> Dict[str, str]:
     api_key = os.getenv("NEXUS_API_KEY")
@@ -67,7 +66,9 @@ def _nexus_headers() -> Dict[str, str]:
     }
 
 
-def _fetch_nexus_students(education_level_id: Optional[str] = None) -> List[Dict[str, Any]]:
+def _fetch_nexus_students(
+    education_level_id: Optional[str] = None,
+) -> List[Dict[str, Any]]:
     params = {}
     if education_level_id:
         params["educationLevelId"] = education_level_id
@@ -145,16 +146,16 @@ def _extract_company_record(
             item.get("lastName") or item.get("nom") or item.get("studentLastName")
         ),
         "student_first_name": _as_text(
-            item.get("firstName")
-            or item.get("prenom")
-            or item.get("studentFirstName")
+            item.get("firstName") or item.get("prenom") or item.get("studentFirstName")
         ),
         "status": _as_text(item.get("status") or item.get("statut")),
         "company_name": company_name,
         "tutors": tutor_text,
         "start_date": _as_text(item.get("startDate") or item.get("dateDebut")),
         "end_date": _as_text(item.get("endDate") or item.get("dateFin")),
-        "education_level_id": _as_text(education_level_id or item.get("educationLevelId")),
+        "education_level_id": _as_text(
+            education_level_id or item.get("educationLevelId")
+        ),
         "raw_payload_json": json.dumps(item, ensure_ascii=False),
         "fetched_at": fetched_at,
     }
@@ -461,9 +462,7 @@ async def import_project_data_to_db(
 @router.get("/project/resources")
 async def list_project_resources(
     last_name: Optional[str] = Query(default=None, description="Nom de l'étudiant"),
-    first_name: Optional[str] = Query(
-        default=None, description="Prénom de l'étudiant"
-    ),
+    first_name: Optional[str] = Query(default=None, description="Prénom de l'étudiant"),
     school_year: Optional[str] = Query(default=None, description="Année scolaire"),
     db: Session = Depends(get_db),
 ):

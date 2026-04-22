@@ -10,7 +10,7 @@ export interface StudentData {
   bac?: string
   groupe?: string
   abs?: number | string
-  [key: string]: unknown // Pour les colonnes notes, UE ...
+  [key: string]: unknown
 }
 
 export interface HealthResponse {
@@ -130,6 +130,10 @@ export const apiService = {
   async getAvailableYears(): Promise<string[]> {
     return fetchApi<string[]>('/api/data/years')
   },
+
+  async getCompanyResources(): Promise<any[]> {
+  return fetchApi<any[]>('/api/data/company/resources')
+}
 }
 
 export default apiService

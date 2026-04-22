@@ -3,9 +3,7 @@ from sqlalchemy.orm import Session
 
 
 def ensure_teacher_table(db: Session):
-    db.execute(
-        text(
-            """
+    db.execute(text("""
             CREATE TABLE IF NOT EXISTS Teacher (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 firstname_teacher VARCHAR(255),
@@ -21,9 +19,7 @@ def ensure_teacher_table(db: Session):
                 mail_student VARCHAR(255),
                 school_year VARCHAR(20)
             )
-            """
-        )
-    )
+            """))
     db.commit()
 
 
@@ -32,8 +28,7 @@ def bulk_insert_teacher_resources(db: Session, records: list[dict]):
         return
 
     db.execute(
-        text(
-            """
+        text("""
             INSERT INTO Teacher
                 (firstname_teacher, name_teacher, mail_teacher, name_module,
                  type, name_skill, code_skill, name_groupe,
@@ -42,8 +37,7 @@ def bulk_insert_teacher_resources(db: Session, records: list[dict]):
                 (:firstname_teacher, :name_teacher, :mail_teacher, :name_module,
                  :type, :name_skill, :code_skill, :name_groupe,
                  :name_student, :surname_student, :mail_student, :school_year)
-            """
-        ),
+            """),
         records,
     )
     db.commit()

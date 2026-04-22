@@ -3,13 +3,13 @@ from sqlalchemy.orm import Session
 
 
 def get_all_company(db: Session):
-    result = db.execute(text("SELECT * FROM Company"))
+    result = db.execute(text("SELECT * FROM StudentInternship"))
     return result.fetchall()
 
 
 def create_company(db: Session, name: str, sector: str):
     db.execute(
-        text("INSERT INTO Company (company_name, sector) VALUES (:n, :s)"),
+        text("INSERT INTO StudentInternship (company_name, sector) VALUES (:n, :s)"),
         {"n": name, "s": sector},
     )
     db.commit()
@@ -17,22 +17,20 @@ def create_company(db: Session, name: str, sector: str):
 
 def update_company(db: Session, id: int, name: str, sector: str):
     db.execute(
-        text("UPDATE Company SET company_name=:n, sector=:s WHERE id=:id"),
+        text("UPDATE StudentInternship SET company_name=:n, sector=:s WHERE id=:id"),
         {"n": name, "s": sector, "id": id},
     )
     db.commit()
 
 
 def delete_company(db: Session, id: int):
-    db.execute(text("DELETE FROM Company WHERE id=:id"), {"id": id})
+    db.execute(text("DELETE FROM StudentInternship WHERE id=:id"), {"id": id})
     db.commit()
 
 
 def ensure_company_resource_table(db: Session):
-    db.execute(
-        text(
-            """
-            CREATE TABLE IF NOT EXISTS Company (
+    db.execute(text("""
+            CREATE TABLE IF NOT EXISTS StudentInternship (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 external_student_id VARCHAR(255),
                 student_last_name VARCHAR(255),
@@ -46,9 +44,7 @@ def ensure_company_resource_table(db: Session):
                 raw_payload_json LONGTEXT,
                 fetched_at DATETIME NOT NULL
             )
-            """
-        )
-    )
+            """))
     db.commit()
 
 
@@ -59,20 +55,19 @@ def replace_company_records(
 ):
     if education_level_id:
         db.execute(
-            text("DELETE FROM Company WHERE education_level_id = :education_level_id"),
+            text("DELETE FROM StudentInternship WHERE education_level_id = :education_level_id"),
             {"education_level_id": education_level_id},
         )
     else:
-        db.execute(text("DELETE FROM Company"))
+        db.execute(text("DELETE FROM StudentInternship"))
 
     if not records:
         db.commit()
         return
 
     db.execute(
-        text(
-            """
-            INSERT INTO Company
+        text("""
+            INSERT INTO StudentInternship
                 (external_student_id, student_last_name, student_first_name,
                  status, company_name, tutors, start_date, end_date,
                  education_level_id, raw_payload_json, fetched_at)
@@ -80,8 +75,7 @@ def replace_company_records(
                 (:external_student_id, :student_last_name, :student_first_name,
                  :status, :company_name, :tutors, :start_date, :end_date,
                  :education_level_id, :raw_payload_json, :fetched_at)
-            """
-        ),
+            """),
         records,
     )
     db.commit()
@@ -92,7 +86,7 @@ def get_company_records(db: Session, education_level_id: str | None = None):
         "SELECT external_student_id, student_last_name, student_first_name, "
         "status, company_name, tutors, start_date, end_date, "
         "education_level_id, raw_payload_json, fetched_at "
-        "FROM Company"
+        "FROM StudentInternship"
     )
     data_params = {}
 
