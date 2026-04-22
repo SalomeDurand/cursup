@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed, onMounted } from "vue";
 import ExpandMore from '~icons/material-symbols/expand-more-rounded'
 import BaseUser from '~icons/material-symbols/man'
 import AnnotationComponent from "@/components/student/AnnotationComponent.vue";

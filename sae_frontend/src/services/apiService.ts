@@ -22,6 +22,20 @@ export interface RootResponse {
   docs?: string
 }
 
+export interface CompanyResource {
+  external_student_id: number | null
+  student_last_name: string
+  student_first_name: string
+  status: string
+  company_name: string | null
+  tutors: string | null
+  start_date: string | null
+  end_date: string | null
+  education_level_id: number | null
+  raw_payload_json: string
+  fetched_at: string
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -131,8 +145,8 @@ export const apiService = {
     return fetchApi<string[]>('/api/data/years')
   },
 
-  async getCompanyResources(): Promise<any[]> {
-  return fetchApi<any[]>('/api/data/company/resources')
+  async getCompanyResources(): Promise<CompanyResource[]> {
+  return fetchApi<CompanyResource[]>('/api/data/company/resources')
 }
 }
 
