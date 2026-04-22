@@ -98,27 +98,24 @@ sonarqube:
 deploy:
   stage: deploy
   timeout: 20 minutes
-  image: alpine:latest
   tags:
-    - sae-host
+    - sae-host        
   script:
-    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "
-      set -e
-      cd /var/www/cursup.clem0213.com/sae_anne_3
-      
-      echo '>>> Pull du code...'  
-      git checkout feature/CD
-      git pull origin feature/CD
-      
-      echo '>>> Rebuild avec les Dockerfile.prod...'
-      docker compose -f docker-compose.prod.yml up -d --build --force-recreate
-      
-      echo '>>> Nettoyage des images obsolètes...'
-      docker image prune -f
-      
-      echo '>>> Conteneurs actifs :'
-      docker compose -f docker-compose.prod.yml ps
-      "
+    - cd /var/www/cursup.clem0213.com/sae_anne_3
+
+    - echo '>>> Pull du code...'
+    - git checkout feature/CD
+    - git pull origin feature/CD
+
+    - echo '>>> Rebuild avec les Dockerfile.prod...'
+    - docker compose -f docker-compose.prod.yml up -d --build --force-recreate
+
+    - echo '>>> Nettoyage...'
+    - docker image prune -f
+
+    - echo '>>> Conteneurs actifs :'
+    - docker compose -f docker-compose.prod.yml ps
+
   needs:
     - sonarqube
   rules:
