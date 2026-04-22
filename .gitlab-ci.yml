@@ -94,3 +94,32 @@ sonarqube:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*|fix\/.*)$/
+deploy:
+  stage: deploy
+  timeout: 20 minutes
+  tags:
+    - sae-host         
+  script:
+    - cd /var/www/cursup.clem0213.com/sae_anne_3
+
+    - echo '>>> Pull du code...'
+    - git checkout feature/CD
+    - git pull origin feature/CD
+
+    - echo '>>> Rebuild avec les Dockerfile.prod...'
+    - docker compose -f docker-compose.prod.yml up -d --build --force-recreate
+
+    - echo '>>> Nettoyage...'
+    - docker image prune -f
+
+    - echo '>>> Conteneurs actifs :'
+    - docker compose -f docker-compose.prod.yml ps
+
+  needs:
+    - sonarqube
+  rules:
+    - if: $CI_COMMIT_BRANCH == "feature/CD"
+      when: on_success
+  environment:
+    name: production
+    url: https://cursup.clem0213.com
