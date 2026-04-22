@@ -117,40 +117,32 @@ def _as_text(value: Any) -> Optional[str]:
 def _extract_company_record(
     item: Dict[str, Any], education_level_id: Optional[str], fetched_at: datetime
 ) -> Dict[str, Any]:
-    tutor_value = item.get("tuteurs") or item.get("tutors") or item.get("tuteur")
+    company_value = (
+        item.get("company") or item.get("entreprise") or item.get("companyName")
+    )
+
+    tutor_value = (
+        item.get("companyTutor")
+        or item.get("tuteurs")
+        or item.get("tutors")
+        or item.get("tuteur")
+    )
     if isinstance(tutor_value, list):
         tutor_text = ", ".join([str(v) for v in tutor_value if v is not None])
-    elif isinstance(tutor_value, dict):
-        tutor_text = json.dumps(tutor_value, ensure_ascii=False)
     else:
         tutor_text = _as_text(tutor_value)
 
-    company_value = item.get("entreprise")
-    if isinstance(company_value, dict):
-        company_name = _as_text(
-            company_value.get("name")
-            or company_value.get("nom")
-            or company_value.get("companyName")
-        )
-    else:
-        company_name = _as_text(item.get("companyName") or company_value)
-
     return {
         "external_student_id": _as_text(
-            item.get("studentId")
-            or item.get("id")
-            or item.get("userId")
-            or item.get("numeroEtudiant")
+            item.get("studentId") or item.get("id") or item.get("userId")
         ),
-        "student_last_name": _as_text(
-            item.get("lastName") or item.get("nom") or item.get("studentLastName")
+        "student_last_name": _as_text(item.get("lastName") or item.get("nom")),
+        "student_first_name": _as_text(item.get("firstName") or item.get("prenom")),
+        "status": _as_text(
+            item.get("relationStatus") or item.get("status") or item.get("statut")
         ),
-        "student_first_name": _as_text(
-            item.get("firstName") or item.get("prenom") or item.get("studentFirstName")
-        ),
-        "status": _as_text(item.get("status") or item.get("statut")),
-        "company_name": company_name,
-        "tutors": tutor_text,
+        "company_name": _as_text(company_value) or None,
+        "tutors": tutor_text or None,
         "start_date": _as_text(item.get("startDate") or item.get("dateDebut")),
         "end_date": _as_text(item.get("endDate") or item.get("dateFin")),
         "education_level_id": _as_text(

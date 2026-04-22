@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import StudentCard from '../../components/student/StudentCard.vue'
-import { type Component, computed, ref, watch } from 'vue'
+import { type Component, computed, ref, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import TabNav from '@/components/common/TabNav.vue'
 import ResultsLayout from '@/components/layouts/ResultLayout.vue'
@@ -16,6 +16,7 @@ import type { Parcours } from '@/types/parcours.ts'
 import type { Subject } from '@/types/subject.ts'
 import type { Projet } from '@/types/projet.ts'
 import { mentionClass } from '@/util.ts'
+import apiService from '@/services/apiService.ts'
 
 const route = useRoute()
 
@@ -34,6 +35,61 @@ const selectedCard = computed(() => activeCard.value)
 const setActive = (index: number) => {
   activeIndex.value = index
 }
+
+const studentsData = ref<StudentData[]>([])
+const loading = ref(true)
+
+onMounted(async () => {
+  try {
+    const [studentList, allGrades, companyData] = await Promise.all([
+      apiService.getStudentList(),
+      apiService.getStudentGrades(),
+      apiService.getCompanyResources(),
+    ])
+
+    studentsData.value = studentList.map((s, index) => {
+      const grades = allGrades.find(
+        g => g.studentName === s.lastName && g.studentFirstName === s.firstName
+      )
+
+      const company = companyData.find(
+        c => c.student_last_name === s.lastName && c.student_first_name === s.firstName
+      )
+
+      return {
+        id: index,
+        name: `${s.lastName} ${s.firstName}`,
+        studentNumber: 'N/A',
+        group: 'N/A',
+        level: 'N/A',
+        parcours: [],
+        projets: [],
+        annotations: [],
+        ueData: grades?.ues?.map(ue => ({
+          ueLabel: ue.ueLabel,
+          ueStatus: ue.ueStatus,
+          subjects: ue.subjects,
+        })) ?? [],
+        internship: company ? {
+          type: 'Stage',
+          status: company.status ?? 'Inconnu',
+          company: company.company_name ?? 'Non renseigné',
+          companyTutor: company.tutors ?? 'Non renseigné',
+          dates: `${company.start_date ?? ''} - ${company.end_date ?? ''}`,
+        } : null,
+      }
+    })
+  } catch (error) {
+    console.error('Erreur chargement données:', error)
+  } finally {
+    loading.value = false
+  }
+})
+
+const selectedStudentData = computed(() => {
+  if (activeCard.value === undefined) return undefined
+  return studentsData.value.find(s => s.id === activeCard.value)
+})
 
 type ParcoursSection = {
   label: string
@@ -58,227 +114,19 @@ type StudentData = {
   projets: Projet[]
   annotations: Annotation[]
   ueData: UE[]
+  internship?: {
+    type: string
+    status: string
+    company: string
+    companyTutor: string
+    dates: string
+  } | null
 }
-
-const studentsData: StudentData[] = [
-  {
-    id: 0,
-    name: 'Jean Dupond',
-    studentNumber: '2024001',
-    group: 'R3-G2',
-    level: 'BUT 2',
-    average: 13.7,
-    enDifficulte: false,
-    parcours: [
-      {
-        label: 'Lycée',
-        items: [
-          { établissement: 'Lycée Victor Hugo', adresse: '12 rue de la République, Paris', diplôme: 'Baccalauréat', mention: 'Très bien', année: 2020 },
-        ],
-      },
-      {
-        label: 'Études supérieures',
-        items: [
-          { établissement: 'Université de Lyon', option: 'Informatique', mention: 'Bien', année: 2023 },
-          { établissement: 'École Polytechnique', option: 'Data Science', mention: 'Très bien', année: 2024 },
-        ],
-      },
-    ],
-    projets: [
-      { label: 'Application web', status: 'Validé', description: 'Projet full-stack réalisé en équipe', dueDate: '15/01/2025', note: 16, niveau: 'BUT 2' },
-      { label: 'Projet IA', status: 'En cours', description: 'Implémentation d\'un modèle de classification', dueDate: '30/06/2025', niveau: 'BUT 3' },
-    ],
-    annotations: [
-      { author: 'Prof A', content: 'Bon travail sur le projet final.', type: 'positive', date: '12/01/2025' },
-      { author: 'Prof B', content: 'Participation active en cours.', type: 'positive', date: '08/02/2025' },
-    ],
-    ueData: [
-      {
-        ueLabel: 'UE1 - Programmation',
-        ueStatus: 'valid',
-        subjects: [
-          { label: 'Mathématiques', note: 15, evaluations: [{ label: 'Évaluation n° 1', note: 20 }, { label: 'Évaluation n° 2', note: 10 }] },
-          { label: 'Physique', note: 12, evaluations: [{ label: 'Évaluation n° 1', note: 12 }] },
-        ],
-      },
-      {
-        ueLabel: 'UE2 - Langues',
-        ueStatus: 'invalid',
-        subjects: [
-          { label: 'Anglais', note: 8, evaluations: [{ label: 'Évaluation n° 1', note: 8 }] },
-        ],
-      },
-    ],
-  },
-  {
-    id: 1,
-    name: 'Marie Martin',
-    studentNumber: '2024002',
-    group: 'R3-G1',
-    level: 'BUT 2',
-    average: 16,
-    enDifficulte: false,
-    parcours: [
-      {
-        label: 'Lycée',
-        items: [
-          { établissement: 'Lycée Montesquieu', adresse: '45 rue Victor Hugo, Lyon', diplôme: 'Bac S', mention: 'Bien', année: 2019 },
-        ],
-      },
-      {
-        label: 'Études supérieures',
-        items: [
-          { établissement: 'Université Grenoble', option: 'Mathématiques', mention: 'Bien', année: 2022 },
-        ],
-      },
-    ],
-    projets: [
-      { label: 'Projet API web', status: 'Validé', description: 'Projet API web réalisé en équipe', dueDate: '15/01/2025', note: 16, niveau: 'BUT 2' },
-    ],
-    annotations: [
-      { author: 'Prof C', content: 'Très sérieux.', type: 'positive', date: '01/02/2025' },
-    ],
-    ueData: [
-      {
-        ueLabel: 'UE1 - Statistiques',
-        ueStatus: 'valid',
-        subjects: [
-          { label: 'Statistiques', note: 16, evaluations: [{ label: 'Évaluation n° 1', note: 16 }] },
-        ],
-      },
-    ],
-  },
-  {
-    id: 2,
-    name: 'Pierre Durant',
-    studentNumber: '2024003',
-    group: 'R3-G2',
-    level: 'BUT 2',
-    average: 12.3,
-    enDifficulte: false,
-    parcours: [
-      {
-        label: 'Lycée',
-        items: [
-          { établissement: 'Lycée Jean Jaurès', adresse: '1 avenue de la Liberté, Toulouse', diplôme: 'Bac ES', mention: 'Assez bien', année: 2018 },
-        ],
-      },
-      {
-        label: 'Études supérieures',
-        items: [
-          { établissement: 'Université Toulouse', option: 'Économie', mention: 'Bien', année: 2021 },
-        ],
-      },
-    ],
-    projets: [
-      { label: 'Application web', status: 'Validé', description: 'Projet full-stack réalisé en équipe', dueDate: '15/01/2025', note: 16, niveau: 'BUT 1' },
-      { label: 'Projet IA', status: 'En cours', description: 'Implémentation d\'un modèle de classification', dueDate: '30/06/2025', niveau: 'BUT 2' },
-    ],
-    annotations: [
-      { author: 'Prof D', content: 'Bonne participation.', type: 'positive', date: '05/03/2025' },
-    ],
-    ueData: [
-      {
-        ueLabel: 'UE1 - Économie',
-        ueStatus: 'pending',
-        subjects: [
-          { label: 'Microéconomie', note: 14, evaluations: [{ label: 'Évaluation n° 1', note: 14 }] },
-        ],
-      },
-    ],
-  },
-  {
-    id: 3,
-    name: 'Sophie Leclerc',
-    studentNumber: '2024004',
-    group: 'R3-G3',
-    level: 'BUT 2',
-    average: 9.5,
-    enDifficulte: true,
-    parcours: [
-      {
-        label: 'Lycée',
-        items: [
-          { établissement: 'Lycée Condorcet', adresse: '10 rue Lafayette, Lille', diplôme: 'Bac L', mention: 'Bien', année: 2017 },
-        ],
-      },
-      {
-        label: 'Études supérieures',
-        items: [
-          { établissement: 'Université Lille', option: 'Lettres Modernes', mention: 'Bien', année: 2020 },
-        ],
-      },
-    ],
-    projets: [
-      { label: 'Projet API web', status: 'Validé', description: 'Projet API REST avec authentification et gestion des rôles.', dueDate: '15/01/2025', note: 16, niveau: 'BUT 1' },
-      { label: 'Projet Front-end Vue', status: 'Validé', description: 'Application SPA réalisée avec Vue 3 et Tailwind CSS.', dueDate: '28/02/2025', note: 18, niveau: 'BUT 2' },
-    ],
-    annotations: [
-      { author: 'Prof E', content: 'Doit s\'améliorer en rédaction.', type: '', date: '10/04/2025' },
-    ],
-    ueData: [
-      {
-        ueLabel: 'UE1 - Littérature',
-        ueStatus: 'invalid',
-        subjects: [
-          { label: 'Français', note: 9, evaluations: [{ label: 'Évaluation n° 1', note: 9 }] },
-        ],
-      },
-    ],
-  },
-  {
-    id: 4,
-    name: 'Thomas Petit',
-    studentNumber: '2024005',
-    group: 'R3-G1',
-    level: 'BUT 3',
-    average: 17.8,
-    enDifficulte: false,
-    parcours: [
-      {
-        label: 'Lycée',
-        items: [
-          { établissement: 'Lycée Louis Pasteur', adresse: '20 rue Pasteur, Marseille', diplôme: 'Bac S', mention: 'Très bien', année: 2020 },
-        ],
-      },
-      {
-        label: 'Études supérieures',
-        items: [
-          { établissement: 'Université Aix-Marseille', option: 'Chimie', mention: 'Très bien', année: 2023 },
-        ],
-      },
-    ],
-    projets: [
-      { label: 'Projet Base de données', status: 'En cours', description: 'Conception d\'une base relationnelle et requêtes SQL avancées.', dueDate: '30/04/2025', niveau: 'BUT 2' },
-      { label: 'Projet Intelligence Artificielle', status: 'En cours', description: 'Implémentation d\'un modèle de classification supervisée.', dueDate: '15/06/2025', niveau: 'BUT 3' },
-    ],
-    annotations: [
-      { author: 'Prof F', content: 'Excellent esprit scientifique.', type: 'positive', date: '15/05/2025' },
-    ],
-    ueData: [
-      {
-        ueLabel: 'UE1 - Chimie',
-        ueStatus: 'valid',
-        subjects: [
-          { label: 'Chimie générale', note: 18, evaluations: [{ label: 'Évaluation n° 1', note: 18 }] },
-        ],
-      },
-    ],
-  },
-]
-
-const selectedStudentData = computed(() => {
-  if (activeCard.value === undefined) {
-    return undefined
-  }
-
-  return studentsData.find((s) => s.id === activeCard.value)
-})
 
 const initializeFromRoute = () => {
   if (route.params.id) {
     const id = Number(route.params.id)
-    if (!isNaN(id) && studentsData.some(s => s.id === id)) {
+    if (!isNaN(id) && studentsData.value.some(s => s.id === id)) {
       activeCard.value = id
     }
   }
@@ -291,7 +139,7 @@ watch(
   (newId) => {
     if (newId) {
       const id = Number(newId)
-      if (!isNaN(id) && studentsData.some(s => s.id === id)) {
+      if (!isNaN(id) && studentsData.value.some(s => s.id === id)) {
         activeCard.value = id
         activeIndex.value = 0
       }
