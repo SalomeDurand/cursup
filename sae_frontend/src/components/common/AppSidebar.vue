@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch} from 'vue'
+import { ref, watch} from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
 import ElementSidebar from '@/components/common/ElementSidebar.vue'
