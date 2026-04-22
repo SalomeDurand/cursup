@@ -126,7 +126,7 @@ deploy:
   needs:
     - sonarqube
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "feature/CD"
       when: on_success
   environment:
     name: production
