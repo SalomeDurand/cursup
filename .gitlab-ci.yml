@@ -98,15 +98,8 @@ deploy:
   stage: deploy
   timeout: 20 minutes
   tags:
-    - sae-host         
+    - sae-host
   script:
-    - git config --global --add safe.directory /var/www/cursup.clem0213.com/sae_anne_3
-    - cd /var/www/cursup.clem0213.com/sae_anne_3
-
-    - echo '>>> Pull du code...'
-    - git checkout feature/CD
-    - git pull origin feature/CD
-
     - echo '>>> Rebuild avec les Dockerfile.prod...'
     - docker compose -f docker-compose.prod.yml up -d --build --force-recreate
 
