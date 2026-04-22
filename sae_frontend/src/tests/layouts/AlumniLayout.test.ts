@@ -113,7 +113,7 @@ describe('AlumniLayout', () => {
 
     it('displays correct navigation labels', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      const labels = sidebarItems.map((item: VueWrapper) => item.props('label'))
+      const labels = sidebarItems.map((item: VueWrapper<Record<string, unknown>>) => (item.props() as Record<string, unknown>)['label'])
 
       expect(labels).toContain('Tableau de bord')
       expect(labels).toContain('Expériences pro')
@@ -122,7 +122,7 @@ describe('AlumniLayout', () => {
 
     it('displays correct navigation hrefs', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      const hrefs = sidebarItems.map((item: VueWrapper) => item.props('href'))
+      const hrefs = sidebarItems.map((item: VueWrapper<Record<string, unknown>>) => (item.props() as Record<string, unknown>)['href'])
 
       expect(hrefs).toContain('/alumni/dashboard')
       expect(hrefs).toContain('/alumni/experiences')
@@ -156,34 +156,34 @@ describe('AlumniLayout', () => {
 
     it('first navigation item is Dashboard', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      expect(sidebarItems[0].props('label')).toBe('Tableau de bord')
-      expect(sidebarItems[0].props('href')).toBe('/alumni/dashboard')
+      expect((sidebarItems[0].props() as Record<string, unknown>)['label']).toBe('Tableau de bord')
+      expect((sidebarItems[0].props() as Record<string, unknown>)['href']).toBe('/alumni/dashboard')
     })
 
     it('second navigation item is Experiences', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      expect(sidebarItems[1].props('label')).toBe('Expériences pro')
-      expect(sidebarItems[1].props('href')).toBe('/alumni/experiences')
+      expect((sidebarItems[1].props() as Record<string, unknown>)['label']).toBe('Expériences pro')
+      expect((sidebarItems[1].props() as Record<string, unknown>)['href']).toBe('/alumni/experiences')
     })
 
     it('third navigation item is Settings', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      expect(sidebarItems[2].props('label')).toBe('Paramètres')
-      expect(sidebarItems[2].props('href')).toBe('/alumni/settings')
+      expect((sidebarItems[2].props() as Record<string, unknown>)['label']).toBe('Paramètres')
+      expect((sidebarItems[2].props() as Record<string, unknown>)['href']).toBe('/alumni/settings')
     })
 
     it('all navigation items have icons', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      sidebarItems.forEach((item: VueWrapper) => {
-        expect(item.props('icon')).toBeDefined()
-        expect(item.props('icon')).toHaveProperty('name')
+      sidebarItems.forEach((item: VueWrapper<Record<string, unknown>>) => {
+        expect((item.props() as Record<string, unknown>)['icon']).toBeDefined()
+        expect((item.props() as Record<string, unknown>)['icon']).toHaveProperty('name')
       })
     })
 
     it('all navigation items have modelValue prop', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      sidebarItems.forEach((item: VueWrapper) => {
-        expect(typeof item.props('modelValue')).toBe('boolean')
+      sidebarItems.forEach((item: VueWrapper<Record<string, unknown>>) => {
+        expect(typeof (item.props() as Record<string, unknown>)['modelValue']).toBe('boolean')
       })
     })
   })
@@ -283,8 +283,8 @@ describe('AlumniLayout', () => {
 
     it('all nav items have valid hrefs', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      sidebarItems.forEach((item: VueWrapper) => {
-        const href = item.props('href')
+      sidebarItems.forEach((item: VueWrapper<Record<string, unknown>>) => {
+        const href = (item.props() as Record<string, unknown>)['href']
         expect(href).toMatch(/^\/alumni\//)
       })
     })
@@ -333,18 +333,18 @@ describe('AlumniLayout', () => {
   describe('Accessibility', () => {
     it('all navigation items are accessible as links', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      sidebarItems.forEach((item: VueWrapper) => {
-        expect(item.props('href')).toBeDefined()
-        expect(typeof item.props('href')).toBe('string')
+      sidebarItems.forEach((item: VueWrapper<Record<string, unknown>>) => {
+        expect((item.props() as Record<string, unknown>)['href']).toBeDefined()
+        expect(typeof (item.props() as Record<string, unknown>)['href']).toBe('string')
       })
     })
 
     it('navigation items have icons and labels', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
-      sidebarItems.forEach((item: VueWrapper) => {
-        expect(item.props('icon')).toBeDefined()
-        expect(item.props('label')).toBeDefined()
-        expect(typeof item.props('label')).toBe('string')
+      sidebarItems.forEach((item: VueWrapper<Record<string, unknown>>) => {
+        expect((item.props() as Record<string, unknown>)['icon']).toBeDefined()
+        expect((item.props() as Record<string, unknown>)['label']).toBeDefined()
+        expect(typeof (item.props() as Record<string, unknown>)['label']).toBe('string')
       })
     })
   })
@@ -378,10 +378,10 @@ describe('AlumniLayout', () => {
       const sidebarItems = wrapper.findAllComponents({ name: 'ElementSidebar' })
       expect(sidebarItems.length).toBe(3)
 
-      sidebarItems.forEach((item: VueWrapper) => {
-        expect(item.props('href')).toBeDefined()
-        expect(item.props('label')).toBeDefined()
-        expect(item.props('icon')).toBeDefined()
+      sidebarItems.forEach((item: VueWrapper<Record<string, unknown>>) => {
+        expect((item.props() as Record<string, unknown>)['href']).toBeDefined()
+        expect((item.props() as Record<string, unknown>)['label']).toBeDefined()
+        expect((item.props() as Record<string, unknown>)['icon']).toBeDefined()
       })
     })
 

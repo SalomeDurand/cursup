@@ -51,13 +51,13 @@ describe('DirectorSurveyView', () => {
       path: '/director/surveys',
     }
 
-    vi.mocked(useRouter).mockReturnValue(mockRouter)
-    vi.mocked(useRoute).mockReturnValue(mockRoute)
+    vi.mocked(useRouter).mockReturnValue(mockRouter as unknown as ReturnType<typeof useRouter>)
+    vi.mocked(useRoute).mockReturnValue(mockRoute as unknown as ReturnType<typeof useRoute>)
   })
 
   const createWrapper = (routePath = '/director/surveys') => {
     mockRoute.path = routePath
-    vi.mocked(useRoute).mockReturnValue(mockRoute)
+  vi.mocked(useRoute).mockReturnValue(mockRoute as unknown as ReturnType<typeof useRoute>)
 
     const wrapper = mount(DirectorSurveyView, {
       global: {
@@ -633,7 +633,7 @@ describe('DirectorSurveyView', () => {
       expect(buttons[0].classes()).toContain('border-b-2')
 
       mockRoute.path = '/director/surveys/results'
-      vi.mocked(useRoute).mockReturnValue(mockRoute)
+      vi.mocked(useRoute).mockReturnValue(mockRoute as unknown as ReturnType<typeof useRoute>)
 
       await wrapper.vm.$forceUpdate()
       await flushPromises()

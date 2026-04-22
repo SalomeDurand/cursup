@@ -211,10 +211,10 @@ defineExpose({
             <button
               class="px-3 py-1 rounded-lg"
               :class="{
-                'bg-blue-primary text-white': typedDifficultyFilter.value === 'all',
-                'bg-gray-200': typedDifficultyFilter.value !== 'all',
+                'bg-blue-primary text-white': typedDifficultyFilter === 'all',
+                'bg-gray-200': typedDifficultyFilter !== 'all',
               }"
-              @click="typedDifficultyFilter.value = 'all'"
+              @click="typedDifficultyFilter = 'all'"
             >
               Tous
             </button>
@@ -222,10 +222,10 @@ defineExpose({
             <button
               class="px-3 py-1 rounded-lg"
               :class="{
-                'bg-red-primary text-white': typedDifficultyFilter.value === 'enDifficulte',
-                'bg-gray-200': typedDifficultyFilter.value !== 'enDifficulte',
+                'bg-red-primary text-white': typedDifficultyFilter === 'enDifficulte',
+                'bg-gray-200': typedDifficultyFilter !== 'enDifficulte',
               }"
-              @click="typedDifficultyFilter.value = 'enDifficulte'"
+              @click="typedDifficultyFilter = 'enDifficulte'"
             >
               En difficulté
             </button>
@@ -233,10 +233,10 @@ defineExpose({
             <button
               class="px-3 py-1 rounded-lg"
               :class="{
-                'bg-green-primary text-white': typedDifficultyFilter.value === 'normal',
-                'bg-gray-200': typedDifficultyFilter.value !== 'normal',
+                'bg-green-primary text-white': typedDifficultyFilter === 'normal',
+                'bg-gray-200': typedDifficultyFilter !== 'normal',
               }"
-              @click="typedDifficultyFilter.value = 'normal'"
+              @click="typedDifficultyFilter = 'normal'"
             >
               Normaux
             </button>

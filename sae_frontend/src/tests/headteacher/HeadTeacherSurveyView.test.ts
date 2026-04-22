@@ -51,13 +51,13 @@ describe('HeadTeacherSurveyView', () => {
       path: '/headteacher/surveys',
     }
 
-    vi.mocked(useRouter).mockReturnValue(mockRouter)
-    vi.mocked(useRoute).mockReturnValue(mockRoute)
+    vi.mocked(useRouter).mockReturnValue(mockRouter as unknown as ReturnType<typeof useRouter>)
+    vi.mocked(useRoute).mockReturnValue(mockRoute as unknown as ReturnType<typeof useRoute>)
   })
 
   const createWrapper = (routePath = '/headteacher/surveys') => {
     mockRoute.path = routePath
-    vi.mocked(useRoute).mockReturnValue(mockRoute)
+  vi.mocked(useRoute).mockReturnValue(mockRoute as unknown as ReturnType<typeof useRoute>)
 
     const wrapper = mount(HeadTeacherSurveyView, {
       global: {
@@ -633,7 +633,7 @@ describe('HeadTeacherSurveyView', () => {
       expect(buttons[0].classes()).toContain('border-b-2')
 
       mockRoute.path = '/headteacher/surveys/results'
-      vi.mocked(useRoute).mockReturnValue(mockRoute)
+      vi.mocked(useRoute).mockReturnValue(mockRoute as unknown as ReturnType<typeof useRoute>)
 
       const wrapper2 = createWrapper('/headteacher/surveys/results')
       const buttons2 = wrapper2.findAll('button')
