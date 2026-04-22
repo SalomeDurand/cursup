@@ -8,16 +8,26 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from core.database.database import SessionLocal, get_db
+from core.database.database import get_db
 from data.fetchData import (
-    build_student_project_hierarchy,
     build_student_grade_hierarchy,
+    build_student_project_hierarchy,
     import_excel_grades,
     import_excel_projects,
     import_excel_teacher,
     parse_excel_to_objects,
 )
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from repository.company_repository import (
+    ensure_company_resource_table,
+    get_company_records,
+    replace_company_records,
+)
+from repository.project_repository import (
+    ensure_project_table,
+    get_all_projects,
+    get_projects_by_student,
+)
 from repository.student_grade_repository import (
     ensure_student_grade_table,
     get_all_student_grades,
@@ -30,16 +40,6 @@ from repository.teacher_repository import (
     get_all_teacher,
     get_teacher_professors,
     get_teacher_resources,
-)
-from repository.project_repository import (
-    ensure_project_table,
-    get_all_projects,
-    get_projects_by_student,
-)
-from repository.company_repository import (
-    ensure_company_resource_table,
-    get_company_records,
-    replace_company_records,
 )
 from sqlalchemy.orm import Session
 

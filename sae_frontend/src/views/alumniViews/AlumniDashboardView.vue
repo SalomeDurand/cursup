@@ -1,15 +1,36 @@
 <script setup lang="ts">
 import ResultDropDown from '@/components/resultDropDown.vue'
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { type Experience, useExperiences } from '@/stores/useExperiencesPro.ts'
 import { formatDateFR, mentionClass } from '@/util.ts'
 import { useToast } from 'vue-toastification'
 import type { Parcours } from '@/types/parcours.ts'
 import type { Stage } from '@/types/stage.ts'
 import type { Alternance } from '@/types/alternance.ts'
+import apiService from '@/services/apiService.ts'
 
 const toast = useToast()
 const { experiences, removeExperience } = useExperiences()
+
+const stages = ref<Stage[]>([])
+const loading = ref(true)
+
+onMounted(async () => {
+  try {
+    const companyData = await apiService.getCompanyResources()
+
+    stages.value = companyData.map(c => ({
+      entreprise: c.company_name ?? 'Non renseigné',
+      tuteur: c.tutors ?? 'Non renseigné',
+      note: undefined,
+      date: `${c.start_date ?? ''} - ${c.end_date ?? ''}`,
+    }))
+  } catch (error) {
+    console.error('Erreur chargement stages:', error)
+  } finally {
+    loading.value = false
+  }
+})
 
 type ParcoursSection = {
   label: string
@@ -67,20 +88,7 @@ const selectedStudentData = {
   parcoursPro: [
     {
       label: 'Stages',
-      stages: [
-        {
-          tuteur: 'Mme Dupont',
-          entreprise: 'Capgemini',
-          note: 18,
-          date: 'Juin 2023',
-        },
-        {
-          tuteur: 'M. Martin',
-          entreprise: 'Thales',
-          note: 16,
-          date: 'Août 2022',
-        },
-      ],
+      stages: stages.value,
     },
     {
       label: 'Alternances',
