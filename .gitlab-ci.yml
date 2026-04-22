@@ -100,19 +100,17 @@ deploy:
   tags:
     - sae-host
   script:
-
     - echo '>>> Copie du .env...'
     - cp /var/www/cursup.clem0213.com/sae_anne_3/.env .env
 
     - echo '>>> Rebuild avec les Dockerfile.prod...'
-    - docker compose -f docker-compose.prod.yml up -d --build --force-recreate
+    - docker compose -p sae_anne_3 -f docker-compose.prod.yml up -d --build --force-recreate
 
     - echo '>>> Nettoyage...'
     - docker image prune -f
 
     - echo '>>> Conteneurs actifs :'
-    - docker compose -f docker-compose.prod.yml ps
-
+    - docker compose -p sae_anne_3 -f docker-compose.prod.yml ps
   needs:
     - sonarqube
   rules:
