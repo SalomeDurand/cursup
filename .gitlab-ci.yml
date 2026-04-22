@@ -111,7 +111,8 @@ deploy:
       cd /var/www/cursup.clem0213.com
       
       echo '>>> Pull du code...'
-      git pull origin main
+      git checkout feature/CD
+      git pull origin feature/CD
       
       echo '>>> Rebuild avec les Dockerfile.prod...'
       docker compose -f docker-compose.prod.yml up -d --build --force-recreate
