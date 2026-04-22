@@ -3,6 +3,7 @@ stages:
   - test
   - build
   - quality
+  - deploy
 
 backend_lint:
   stage: lint
@@ -93,3 +94,39 @@ sonarqube:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*|fix\/.*)$/
+
+deploy:
+  stage: deploy
+  timeout: 20 minutes
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client bash
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+  script:
+    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "
+      set -e
+      cd /var/www/cursup.clem0213.com
+      
+      echo '>>> Pull du code...'
+      git pull origin main
+      
+      echo '>>> Rebuild avec les Dockerfile.prod...'
+      docker compose -f docker-compose.prod.yml up -d --build --force-recreate
+      
+      echo '>>> Nettoyage des images obsolètes...'
+      docker image prune -f
+      
+      echo '>>> Conteneurs actifs :'
+      docker compose -f docker-compose.prod.yml ps
+      "
+  needs:
+    - sonarqube
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: on_success
+  environment:
+    name: production
+    url: https://cursup.clem0213.com
