@@ -95,6 +95,14 @@ const activeIndex = ref(Number(route.query.tab) || 0)
 const setActive = (index: number) => {
   activeIndex.value = index
 }
+
+defineExpose({
+  activeIndex,
+  setActive,
+  getStatusIcon,
+  getStatusColor,
+  selectedYear,
+})
 </script>
 <template>
     <div class="flex-1 overflow-auto bg-gray-light-bg">

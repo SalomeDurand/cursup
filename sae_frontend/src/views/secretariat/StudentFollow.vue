@@ -6,6 +6,7 @@ import AnnotationComponent from "@/components/student/AnnotationComponent.vue";
 import AnnotationModal from '@/components/secretariat/AnnotationModal.vue'
 import { useRoute } from "vue-router";
 import apiService from '@/services/apiService.ts'
+import type { Annotation } from '@/types/annotation'
 
 type StudentFollowData = {
   lastName: string
@@ -84,17 +85,21 @@ const selectedStudent = computed(() => {
 
 const isModalOpen = ref(false)
 
-interface Annotation {
-  type: string;
-  label: string;
-}
-
 function handleSaveAnnotation(newNote: Annotation) {
   if (selectedStudent.value) {
     selectedStudent.value.annotations.push(newNote);
     isModalOpen.value = false;
   }
 }
+
+defineExpose({
+  isOpen,
+  searchQuery,
+  handleSaveAnnotation,
+  selectedStudent,
+  students,
+  isModalOpen,
+})
 
 </script>
 

@@ -51,6 +51,16 @@ const resetSettings = () => {
     triggerToast("Paramètres réinitialisés");
   }
 };
+
+defineExpose({
+  form,
+  showPasswordModal,
+  showToast,
+  toastMessage,
+  triggerToast,
+  resetSettings,
+  handleLogoutAll,
+})
 </script>
 
 <template>
