@@ -1,6 +1,6 @@
 import os
-
 import uvicorn
+import time
 from api.data.data_routes import router as data_router
 from core.config import settings
 from core.database.database import get_db
@@ -9,6 +9,7 @@ from routers import auth, experiences, tickets, users
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.middleware.cors import CORSMiddleware
+from seed import run_seed
 
 router = FastAPI(
     title=settings.PROJECT_NAME, openapi_url=f"{settings.API_STR}/openapi.json"
@@ -31,6 +32,17 @@ router.include_router(data_router, prefix="/api", tags=["Data"])
 router.include_router(experiences.router, tags=["Experiences"])
 router.include_router(tickets.router, tags=["Tickets"])
 
+@router.on_event("startup")
+async def startup_event():
+    if os.getenv("RUN_SEED", "false").lower() == "true":
+        for i in range(10):
+            try:
+                run_seed()
+                print("Seed OK")
+                break
+            except Exception as e:
+                print(f"DB not ready, retry {i+1}/10...")
+                time.sleep(2)
 
 @router.get("/")
 async def root():
