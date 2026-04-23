@@ -5,7 +5,7 @@ import traceback
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 from core.database.database import get_db
@@ -36,17 +36,20 @@ from repository.student_grade_repository import (
     get_grades_by_student,
 )
 from repository.teacher_repository import (
+    bulk_insert_teacher_resources,
     ensure_teacher_table,
     get_all_teacher,
     get_teacher_professors,
     get_teacher_resources,
 )
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/data", tags=["Data"])
 
 DATA_DIR = "/app/app/data/data"
 NEXUS_STUDENTS_EXPORT_URL = "https://api.nexusportal.tech/external/export/students"
+RENDER_TEACHER_EXPORT_URL = "https://ressourceo-backend-latest.onrender.com/api-cursup/teachers"
 
 
 def _nexus_headers() -> Dict[str, str]:
@@ -175,6 +178,285 @@ def _sync_company_data(
         "message": "Synchronisation module entreprise réussie",
         "records_imported": len(records),
         "fetched_at": fetched_at.isoformat(),
+    }
+
+
+def _fetch_render_teachers(mail_teacher: Optional[str] = None) -> List[Dict[str, Any]]:
+    url = RENDER_TEACHER_EXPORT_URL
+    if mail_teacher:
+        url = f"{url}/{quote(mail_teacher, safe='')}"
+
+    request = Request(url, headers={"Accept": "application/json"}, method="GET")
+
+    try:
+        with urlopen(request, timeout=30) as response:
+            payload = response.read().decode("utf-8")
+            data = json.loads(payload)
+            if isinstance(data, list):
+                return data
+            if isinstance(data, dict):
+                if isinstance(data.get("data"), list):
+                    return data["data"]
+                return [data]
+            return []
+    except HTTPError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Erreur API Render teacher: HTTP {exc.code}",
+        )
+    except URLError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"API Render teacher indisponible: {str(exc)}",
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Erreur API Render teacher: {str(exc)}",
+        )
+
+
+def _extract_teacher_api_record(
+    item: Dict[str, Any],
+    school_year: str,
+    fallback_mail_teacher: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    first_name = _as_text(
+        item.get("nameProfessor")
+        or item.get("firstname_teacher")
+        or item.get("teacherFirstName")
+    )
+    last_name = _as_text(
+        item.get("surnameProfessor")
+        or item.get("name_teacher")
+        or item.get("teacherLastName")
+    )
+
+    if not first_name or not last_name:
+        return None
+
+    return {
+        "firstname_teacher": first_name,
+        "name_teacher": last_name,
+        "mail_teacher": _as_text(
+            item.get("mailProfessor")
+            or item.get("mail_teacher")
+            or item.get("teacherMail")
+            or fallback_mail_teacher
+        ),
+        "name_module": _as_text(item.get("nameModule") or item.get("name_module")),
+        "type": _as_text(item.get("type")),
+        "name_skill": _as_text(item.get("nameSkill") or item.get("name_skill")),
+        "code_skill": _as_text(item.get("codeSkill") or item.get("code_skill")),
+        "name_groupe": _as_text(item.get("nameGroupe") or item.get("name_groupe")),
+        "name_student": _as_text(item.get("nameStudent") or item.get("name_student")),
+        "surname_student": _as_text(
+            item.get("surnameStudent") or item.get("surname_student")
+        ),
+        "mail_student": _as_text(item.get("mailStudent") or item.get("mail_student")),
+        "school_year": school_year,
+    }
+
+
+def _extract_teacher_api_records(
+    item: Dict[str, Any],
+    school_year: str,
+    fallback_mail_teacher: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """Support both flat rows and nested teacher->modules->groups->students payloads."""
+    base_record = _extract_teacher_api_record(
+        item,
+        school_year=school_year,
+        fallback_mail_teacher=fallback_mail_teacher,
+    )
+    if not base_record:
+        return []
+
+    modules = item.get("modules")
+    if not isinstance(modules, list) or not modules:
+        return [base_record]
+
+    records: List[Dict[str, Any]] = []
+    for module in modules:
+        if not isinstance(module, dict):
+            continue
+
+        module_name = _as_text(module.get("nameModule") or module.get("name_module"))
+        module_type = _as_text(module.get("type"))
+        skills = module.get("skills")
+        skill_pairs: List[tuple[Optional[str], Optional[str]]] = []
+        if isinstance(skills, list) and skills:
+            for skill in skills:
+                if not isinstance(skill, dict):
+                    continue
+                skill_pairs.append(
+                    (
+                        _as_text(skill.get("nameSkill") or skill.get("name_skill")),
+                        _as_text(skill.get("codeSkill") or skill.get("code_skill")),
+                    )
+                )
+        if not skill_pairs:
+            skill_pairs = [
+                (
+                    _as_text(module.get("nameSkill") or module.get("name_skill")),
+                    _as_text(module.get("codeSkill") or module.get("code_skill")),
+                )
+            ]
+
+        groups = module.get("groups") or module.get("groupes")
+        if not isinstance(groups, list) or not groups:
+            for skill_name, skill_code in skill_pairs:
+                records.append(
+                    {
+                        **base_record,
+                        "name_module": module_name,
+                        "type": module_type,
+                        "name_skill": skill_name,
+                        "code_skill": skill_code,
+                        "name_groupe": None,
+                        "name_student": None,
+                        "surname_student": None,
+                        "mail_student": None,
+                    }
+                )
+            continue
+
+        for group in groups:
+            if not isinstance(group, dict):
+                continue
+
+            group_name = _as_text(group.get("nameGroupe") or group.get("name_groupe"))
+            students = group.get("students")
+
+            if not isinstance(students, list) or not students:
+                for skill_name, skill_code in skill_pairs:
+                    records.append(
+                        {
+                            **base_record,
+                            "name_module": module_name,
+                            "type": module_type,
+                            "name_skill": skill_name,
+                            "code_skill": skill_code,
+                            "name_groupe": group_name,
+                            "name_student": None,
+                            "surname_student": None,
+                            "mail_student": None,
+                        }
+                    )
+                continue
+
+            for student in students:
+                if not isinstance(student, dict):
+                    continue
+
+                for skill_name, skill_code in skill_pairs:
+                    records.append(
+                        {
+                            **base_record,
+                            "name_module": module_name,
+                            "type": module_type,
+                            "name_skill": skill_name,
+                            "code_skill": skill_code,
+                            "name_groupe": group_name,
+                            "name_student": _as_text(
+                                student.get("nameStudent") or student.get("name_student")
+                            ),
+                            "surname_student": _as_text(
+                                student.get("surnameStudent")
+                                or student.get("surname_student")
+                            ),
+                            "mail_student": _as_text(
+                                student.get("mailStudent") or student.get("mail_student")
+                            ),
+                        }
+                    )
+
+    return records or [base_record]
+
+
+def _sync_teacher_api_data(
+    db: Session,
+    school_year: str,
+    mail_teacher: Optional[str] = None,
+) -> Dict[str, Any]:
+    ensure_teacher_table(db)
+
+    payload = _fetch_render_teachers(mail_teacher=mail_teacher)
+    records = []
+
+    for item in payload:
+        if not isinstance(item, dict):
+            continue
+        records.extend(
+            _extract_teacher_api_records(
+                item,
+                school_year=school_year,
+                fallback_mail_teacher=mail_teacher,
+            )
+        )
+
+    # Keep one row per exact payload line in this sync to avoid duplicates.
+    seen = set()
+    deduped_records = []
+    dedupe_fields = (
+        "firstname_teacher",
+        "name_teacher",
+        "mail_teacher",
+        "name_module",
+        "type",
+        "name_skill",
+        "code_skill",
+        "name_groupe",
+        "name_student",
+        "surname_student",
+        "mail_student",
+        "school_year",
+    )
+    for record in records:
+        signature = tuple(record.get(field) for field in dedupe_fields)
+        if signature in seen:
+            continue
+        seen.add(signature)
+        deduped_records.append(record)
+
+    teacher_mails = {
+        rec["mail_teacher"] for rec in deduped_records if rec.get("mail_teacher")
+    }
+    if teacher_mails:
+        for teacher_mail in teacher_mails:
+            db.execute(
+                text(
+                    """
+                    DELETE FROM Teacher
+                    WHERE school_year = :school_year AND mail_teacher = :mail_teacher
+                    """
+                ),
+                {
+                    "school_year": school_year,
+                    "mail_teacher": teacher_mail,
+                },
+            )
+        db.commit()
+    elif mail_teacher:
+        db.execute(
+            text(
+                """
+                DELETE FROM Teacher
+                WHERE school_year = :school_year AND mail_teacher = :mail_teacher
+                """
+            ),
+            {
+                "school_year": school_year,
+                "mail_teacher": mail_teacher,
+            },
+        )
+        db.commit()
+
+    bulk_insert_teacher_resources(db, deduped_records)
+
+    return {
+        "message": "Synchronisation teacher API réussie",
+        "records_imported": len(deduped_records),
     }
 
 
@@ -424,6 +706,47 @@ async def list_teacher_resources(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
+@router.post("/teacher-api/sync")
+async def sync_teacher_api_data(
+    school_year: str = Query(
+        default="2025-2026",
+        description="Année scolaire (ex: 2025-2026)",
+    ),
+    mail_teacher: Optional[str] = Query(
+        default=None,
+        alias="mailTeacher",
+        description="Email enseignant optionnel",
+    ),
+    db: Session = Depends(get_db),
+):
+    try:
+        return _sync_teacher_api_data(
+            db,
+            school_year=school_year,
+            mail_teacher=mail_teacher,
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/teacher-api/resources")
+async def list_teacher_api_resources(
+    mail_teacher: Optional[str] = Query(
+        default=None,
+        alias="mailTeacher",
+        description="Email enseignant optionnel (ajouté à la fin de l'URL Render)",
+    ),
+):
+    try:
+        return _fetch_render_teachers(mail_teacher=mail_teacher)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    
 
 @router.post("/project/import")
 async def import_project_data_to_db(
