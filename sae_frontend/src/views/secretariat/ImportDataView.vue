@@ -191,6 +191,17 @@ function onSaveExport(format: 'PDF' | 'xlsx' | 'csv', event: { type: 'apogee' | 
   isModalOpenPDF.value = false
   isModalOpenExcel.value = false
 }
+
+defineExpose({
+  isModalOpenPDF,
+  isModalOpenExcel,
+  RecentExport,
+  handleExport,
+  handleImport,
+  onSaveExport,
+  scheduleNextCall,
+  getStudentCompany,
+})
 </script>
 
 <template>
