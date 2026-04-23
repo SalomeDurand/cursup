@@ -39,14 +39,14 @@ const handleLogin = async () => {
 
   try {
     const response = await axios.post("https://localhost:8000/api/auth/login", formData, { withCredentials: true })
-  } catch() {
-
+  } catch(e) {
+    console.log(e)
   }
 
   try {
     const response = await axios.post("https://api.clem0213.com/api/auth/login", formData, { withCredentials: true })
-  } catch() {
-
+  } catch(e) {
+    console.log(e)
   }
   
   userStore.login(response.data.access_token)
