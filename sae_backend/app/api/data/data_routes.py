@@ -49,7 +49,9 @@ router = APIRouter(prefix="/data", tags=["Data"])
 
 DATA_DIR = "/app/app/data/data"
 NEXUS_STUDENTS_EXPORT_URL = "https://api.nexusportal.tech/external/export/students"
-RENDER_TEACHER_EXPORT_URL = "https://ressourceo-backend-latest.onrender.com/api-cursup/teachers"
+RENDER_TEACHER_EXPORT_URL = (
+    "https://ressourceo-backend-latest.onrender.com/api-cursup/teachers"
+)
 
 
 def _nexus_headers() -> Dict[str, str]:
@@ -359,14 +361,16 @@ def _extract_teacher_api_records(
                             "code_skill": skill_code,
                             "name_groupe": group_name,
                             "name_student": _as_text(
-                                student.get("nameStudent") or student.get("name_student")
+                                student.get("nameStudent")
+                                or student.get("name_student")
                             ),
                             "surname_student": _as_text(
                                 student.get("surnameStudent")
                                 or student.get("surname_student")
                             ),
                             "mail_student": _as_text(
-                                student.get("mailStudent") or student.get("mail_student")
+                                student.get("mailStudent")
+                                or student.get("mail_student")
                             ),
                         }
                     )
@@ -425,12 +429,10 @@ def _sync_teacher_api_data(
     if teacher_mails:
         for teacher_mail in teacher_mails:
             db.execute(
-                text(
-                    """
+                text("""
                     DELETE FROM Teacher
                     WHERE school_year = :school_year AND mail_teacher = :mail_teacher
-                    """
-                ),
+                    """),
                 {
                     "school_year": school_year,
                     "mail_teacher": teacher_mail,
@@ -439,12 +441,10 @@ def _sync_teacher_api_data(
         db.commit()
     elif mail_teacher:
         db.execute(
-            text(
-                """
+            text("""
                 DELETE FROM Teacher
                 WHERE school_year = :school_year AND mail_teacher = :mail_teacher
-                """
-            ),
+                """),
             {
                 "school_year": school_year,
                 "mail_teacher": mail_teacher,
@@ -746,7 +746,7 @@ async def list_teacher_api_resources(
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-    
+
 
 @router.post("/project/import")
 async def import_project_data_to_db(
