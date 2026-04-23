@@ -12,13 +12,36 @@ const isOpen = ref(false);
 const route = useRoute();
 
 const STORAGE_KEY = 'students_data_storage';
+
+interface Annotation {
+  type: string;
+  label: string;
+}
+
+interface Student {
+  lastName: string;
+  firstName: string;
+  studentId: string;
+  birthDate: string;
+  photo: string | null;
+  internship: {
+    type: string;
+    status: string;
+    company: string;
+    academicTutor: string;
+    companyTutor: string;
+    dates: string;
+  };
+  annotations: Annotation[];
+}
+
 onMounted(() => {
   if (route.query.q) {
     searchQuery.value = route.query.q as string;
   }
 });
 
-const students = ref([
+const students = ref<Student[]>([
   {
     lastName: "Durandal",
     firstName: "Hervé",
@@ -83,17 +106,21 @@ const selectedStudent = computed(() => {
 
 const isModalOpen = ref(false)
 
-interface Annotation {
-  type: string;
-  label: string;
-}
-
 function handleSaveAnnotation(newNote: Annotation) {
   if (selectedStudent.value) {
     selectedStudent.value.annotations.push(newNote);
     isModalOpen.value = false;
   }
 }
+
+defineExpose({
+  isOpen,
+  searchQuery,
+  handleSaveAnnotation,
+  selectedStudent,
+  students,
+  isModalOpen,
+})
 
 </script>
 

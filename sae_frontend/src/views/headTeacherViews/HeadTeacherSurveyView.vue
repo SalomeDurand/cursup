@@ -64,6 +64,15 @@ const completedSurveysCount = computed(() =>
 )
 
 const totalAnswersCount = computed(() => answers.value.length)
+
+defineExpose({
+  surveys,
+  answers,
+  answersBySurveyId,
+  ongoingSurveysCount,
+  completedSurveysCount,
+  totalAnswersCount,
+})
 </script>
 
 <template>
