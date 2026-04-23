@@ -7,9 +7,26 @@ import AnnotationModal from '@/components/secretariat/AnnotationModal.vue'
 import { useRoute } from "vue-router";
 import apiService from '@/services/apiService.ts'
 
+type StudentFollowData = {
+  lastName: string
+  firstName: string
+  studentId: string
+  birthDate: string
+  photo: string | null
+  internship: {
+    type: string
+    status: string
+    company: string
+    academicTutor: string
+    companyTutor: string
+    dates: string
+  } | null
+  annotations: Annotation[]
+}
+
 const searchQuery = ref("");
 const isOpen = ref(false);
-const students = ref([]);
+const students = ref<StudentFollowData[]>([]);
 const route = useRoute();
 
 onMounted(async () => {

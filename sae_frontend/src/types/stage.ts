@@ -1,6 +1,6 @@
 export interface Stage {
   tuteur: string
   entreprise: string
-  note: number
+  note?: number
   date: string
 }
