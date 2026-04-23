@@ -101,8 +101,8 @@ deploy:
     - sae-host
   script:
     - echo '>>> Copie du .env...'
-    - cp /home/gitlab-runner/builds/fUMm5Hs2t/0/p2301778/sae_anne_3/.env .env
-    - cp /home/gitlab-runner/builds/fUMm5Hs2t/0/p2301778/sae_anne_3/sae_backend/app/core/database/.env .env
+    - cp /var/www/cursup.clem0213.com/sae_anne_3/.env .env
+    - cp /var/www/cursup.clem0213.com/sae_anne_3/sae_backend/app/core/database/.env .env
 
     - echo '>>> Rebuild avec les Dockerfile.prod...'
     - docker compose -p sae_anne_3 -f docker-compose.prod.yml build --no-cache  
