@@ -644,15 +644,15 @@ export const router = createRouter({
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
 
-  console.log('Navigation vers:', to.path, 'Rôle actuel:', userStore.role)
-
-  const requiredRoles = to.matched.flatMap((record) => record.meta.requiresRole || [])
+  const requiredRoles = to.matched
+  .flatMap((record) => record.meta.requiresRole || [])
+  .filter((role): role is string => typeof role === 'string')
 
   if (requiredRoles.length > 0) {
-    if (!userStore.role) {
+    if (userStore.roles.length === 0) {
       return next({ name: 'Login' })
     }
-    if (!requiredRoles.includes(userStore.role)) {
+    if (!userStore.hasAnyRole(requiredRoles)) {
       return next({ name: 'Forbidden', replace: true })
     }
   }

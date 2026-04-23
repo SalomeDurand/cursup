@@ -6,10 +6,28 @@ import AnnotationComponent from "@/components/student/AnnotationComponent.vue";
 import AnnotationModal from '@/components/secretariat/AnnotationModal.vue'
 import { useRoute } from "vue-router";
 import apiService from '@/services/apiService.ts'
+import type { Annotation } from '@/types/annotation'
+
+type StudentFollowData = {
+  lastName: string
+  firstName: string
+  studentId: string
+  birthDate: string
+  photo: string | null
+  internship: {
+    type: string
+    status: string
+    company: string
+    academicTutor: string
+    companyTutor: string
+    dates: string
+  } | null
+  annotations: Annotation[]
+}
 
 const searchQuery = ref("");
 const isOpen = ref(false);
-const students = ref([]);
+const students = ref<StudentFollowData[]>([]);
 const route = useRoute();
 
 onMounted(async () => {
@@ -67,17 +85,21 @@ const selectedStudent = computed(() => {
 
 const isModalOpen = ref(false)
 
-interface Annotation {
-  type: string;
-  label: string;
-}
-
 function handleSaveAnnotation(newNote: Annotation) {
   if (selectedStudent.value) {
     selectedStudent.value.annotations.push(newNote);
     isModalOpen.value = false;
   }
 }
+
+defineExpose({
+  isOpen,
+  searchQuery,
+  handleSaveAnnotation,
+  selectedStudent,
+  students,
+  isModalOpen,
+})
 
 </script>
 
@@ -180,7 +202,7 @@ function handleSaveAnnotation(newNote: Annotation) {
 
         <div class="space-y-3">
           <AnnotationComponent v-for="(note, index) in selectedStudent.annotations" :key="index" :type="note.type"
-            :label="note.label" />
+            :label="note.content" />
           <p v-if="selectedStudent.annotations.length === 0" class="text-center py-4 text-gray-primary-text">
             Aucune annotation pour le moment.
           </p>

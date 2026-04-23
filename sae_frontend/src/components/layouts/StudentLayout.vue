@@ -47,6 +47,8 @@ watch(
     }
   },
 )
+
+defineExpose({ sidebarOpen, navItems, activeIndex, setActive, header })
 </script>
 
 <template>

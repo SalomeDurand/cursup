@@ -146,8 +146,8 @@ export const apiService = {
   },
 
   async getCompanyResources(): Promise<CompanyResource[]> {
-  return fetchApi<CompanyResource[]>('/api/data/company/resources')
-}
+    return fetchApi<CompanyResource[]>('/api/data/company/resources')
+  }
 }
 
 export default apiService

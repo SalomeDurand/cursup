@@ -69,6 +69,18 @@ const getAnnotationBgColor = (type: string): string => {
   if (type === 'negative') return 'bg-red-secondary'
   return 'bg-blue-secondary'
 }
+
+defineExpose({
+  ueStatusData,
+  recentAnnotations,
+  recentCampaigns,
+  recentGrades,
+  getStatusIcon,
+  getStatusColor,
+  getNoteColor,
+  getAnnotationBorderColor,
+  getAnnotationBgColor,
+})
 </script>
 
 <template>

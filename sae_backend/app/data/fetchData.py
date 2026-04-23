@@ -87,11 +87,12 @@ def parse_excel_to_objects(
     if valid_columns:
         df = df[valid_columns]
     else:
-        print("Aucune colonne ne correspond au mode selectionner!")
+        df = df[[]]
 
     df = df.where(pd.notnull(df), None)
 
     records = df.to_dict(orient="records")
+
     return records
 
 
