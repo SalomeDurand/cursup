@@ -82,7 +82,7 @@ const subjectsStats = computed(() => {
       student.subjects?.forEach((subject) => {
         subject.evaluations.forEach((evalItem) => {
           if (!groupStats[subject.label]) groupStats[subject.label] = []
-          groupStats[subject.label].push(evalItem.note)
+          if (evalItem.note !== null) groupStats[subject.label].push(evalItem.note)
         })
       })
     })
@@ -105,7 +105,7 @@ const studentsInDifficulty = computed(() => {
   groupsData.value.forEach((group) => {
     group.students.forEach((student) => {
       const notes = student.subjects?.flatMap((s) => s.evaluations.map((e) => e.note)) ?? []
-      const avg = notes.length ? notes.reduce((a, b) => a + b, 0) / notes.length : null
+      const avg = notes.length ? notes.filter((n): n is number => n !== null).reduce((a, b) => a + b, 0) / notes.length : null
       if (avg !== null && avg < 10) count++
     })
   })
@@ -118,7 +118,7 @@ const successRate = computed(() => {
   groupsData.value.forEach((group) => {
     group.students.forEach((student) => {
       const notes = student.subjects?.flatMap((s) => s.evaluations.map((e) => e.note)) ?? []
-      const avg = notes.length ? notes.reduce((a, b) => a + b, 0) / notes.length : null
+      const avg = notes.length ? notes.filter((n): n is number => n !== null).reduce((a, b) => a + b, 0) / notes.length : null
       if (avg !== null) {
         total++
         if (avg >= 10) success++
@@ -305,7 +305,7 @@ const pieChartOptions = ref({
                       (s) => !selectedSubjectLabel || s.label === selectedSubjectLabel,
                     )" :key="subject.label">
                       <GradeCardComponent v-for="evaluation in subject.evaluations" :key="evaluation.label"
-                        :label="evaluation.label" :note="evaluation.note" class="mr-2" />
+                        :label="evaluation.label" :note="evaluation.note ?? 0" class="mr-2" />
                     </div>
                     <button class="block px-3 py-1 rounded-md bg-blue-primary text-white text-sm self-start">
                       Ajouter une note

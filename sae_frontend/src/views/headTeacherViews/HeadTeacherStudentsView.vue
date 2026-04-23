@@ -557,7 +557,7 @@ const projectsByLevel = computed(() => {
                   v-for="(evaluation, evalIndex) in subject.evaluations"
                   :key="evalIndex"
                   :label="evaluation.label"
-                  :note="evaluation.note ?? undefined"
+                  :note="evaluation.note ?? 0"
                 />
               </ResultDropDown>
             </div>
