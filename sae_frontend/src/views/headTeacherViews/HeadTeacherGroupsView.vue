@@ -10,6 +10,7 @@ import Edit from '~icons/material-symbols/edit-document-outline'
 import { difficultyFilter } from '@/util.ts'
 import type { Group } from '@/types/group'
 
+const typedDifficultyFilter = computed(() => difficultyFilter.value)
 const activeCard = ref(0)
 const setActiveCard = (index: number) => {
   activeCard.value = index
@@ -102,7 +103,7 @@ const selectedGroup = computed(
 const filteredStudents = computed(() => {
   if (!selectedGroup.value) return []
 
-  switch (difficultyFilter.value) {
+  switch (typedDifficultyFilter.value) {
     case 'enDifficulte':
       return selectedGroup.value.students.filter((s) => s.enDifficulte)
     case 'normal':
@@ -110,6 +111,15 @@ const filteredStudents = computed(() => {
     default:
       return selectedGroup.value.students
   }
+})
+
+defineExpose({
+  activeCard,
+  setActiveCard,
+  selectedCard,
+  studentPanelOpen,
+  selectedGroup,
+  filteredStudents,
 })
 </script>
 
@@ -201,10 +211,10 @@ const filteredStudents = computed(() => {
             <button
               class="px-3 py-1 rounded-lg"
               :class="{
-                'bg-blue-primary text-white': difficultyFilter === 'all',
-                'bg-gray-200': difficultyFilter !== 'all',
+                'bg-blue-primary text-white': typedDifficultyFilter === 'all',
+                'bg-gray-200': typedDifficultyFilter !== 'all',
               }"
-              @click="difficultyFilter = 'all'"
+              @click="typedDifficultyFilter = 'all'"
             >
               Tous
             </button>
@@ -212,10 +222,10 @@ const filteredStudents = computed(() => {
             <button
               class="px-3 py-1 rounded-lg"
               :class="{
-                'bg-red-primary text-white': difficultyFilter === 'enDifficulte',
-                'bg-gray-200': difficultyFilter !== 'enDifficulte',
+                'bg-red-primary text-white': typedDifficultyFilter === 'enDifficulte',
+                'bg-gray-200': typedDifficultyFilter !== 'enDifficulte',
               }"
-              @click="difficultyFilter = 'enDifficulte'"
+              @click="typedDifficultyFilter = 'enDifficulte'"
             >
               En difficulté
             </button>
@@ -223,10 +233,10 @@ const filteredStudents = computed(() => {
             <button
               class="px-3 py-1 rounded-lg"
               :class="{
-                'bg-green-primary text-white': difficultyFilter === 'normal',
-                'bg-gray-200': difficultyFilter !== 'normal',
+                'bg-green-primary text-white': typedDifficultyFilter === 'normal',
+                'bg-gray-200': typedDifficultyFilter !== 'normal',
               }"
-              @click="difficultyFilter = 'normal'"
+              @click="typedDifficultyFilter = 'normal'"
             >
               Normaux
             </button>

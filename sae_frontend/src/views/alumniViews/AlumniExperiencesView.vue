@@ -19,22 +19,24 @@ const experience = ref<Experience>({
 })
 
 const submitForm = async () => {
-  await addExperience(experience.value)
-
-  toast.success(
-    `Expérience ajoutée : ${experience.value.poste} (${experience.value.entreprise}).
+  try {
+    await addExperience(experience.value)
+    toast.success(
+      `Expérience ajoutée : ${experience.value.poste} (${experience.value.entreprise}).
 Retrouvez-la dans votre Tableau de bord.`
-  )
-
-  experience.value = {
-    poste: '',
-    entreprise: '',
-    dateDebut: '',
-    description: '',
-    skills: 'yes',
-    skillsDetails: '',
-    improvement: '',
-    dateFin: ''
+    )
+    experience.value = {
+      poste: '',
+      entreprise: '',
+      dateDebut: '',
+      description: '',
+      skills: 'yes',
+      skillsDetails: '',
+      improvement: '',
+      dateFin: ''
+    }
+  } catch {
+    toast.error('Une erreur est survenue lors de l\'ajout de l\'expérience.')
   }
 }
 </script>
