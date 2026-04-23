@@ -202,7 +202,7 @@ defineExpose({
 
         <div class="space-y-3">
           <AnnotationComponent v-for="(note, index) in selectedStudent.annotations" :key="index" :type="note.type"
-            :label="note.label" />
+            :label="note.content" />
           <p v-if="selectedStudent.annotations.length === 0" class="text-center py-4 text-gray-primary-text">
             Aucune annotation pour le moment.
           </p>

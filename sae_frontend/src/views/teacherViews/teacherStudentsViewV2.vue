@@ -71,6 +71,10 @@ onMounted(async () => {
           subjects: ue.subjects.map(s => ({
             ...s,
             note: s.note ?? undefined,
+            evaluations: s.evaluations.map(e => ({
+              ...e,
+              note: e.note ?? 0,
+            })),
           })),
         })) ?? [],
         internship: company ? {
@@ -226,9 +230,9 @@ defineExpose({ handleSelectStudent, activeCard, setActive, activeIndex, projects
               </h3>
 
               <ResultDropDown v-for="(subject, index) in ue.subjects" :key="index" :label="subject.label"
-                :note="subject.note">
+                :note="subject.note ?? undefined">
                 <gradeCardComponent v-for="(evaluation, evalIndex) in subject.evaluations" :key="evalIndex"
-                  :label="evaluation.label" :note="evaluation.note" />
+                  :label="evaluation.label" :note="evaluation.note ?? undefined" />
               </ResultDropDown>
             </div>
           </template>

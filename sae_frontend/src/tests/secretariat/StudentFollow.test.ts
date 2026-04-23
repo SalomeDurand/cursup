@@ -307,8 +307,8 @@ describe('StudentFollow', () => {
     it('should display existing annotations', async () => {
       const wrapper = await mountComponent()
       wrapper.vm.students[0].annotations = [
-        { type: 'positive', label: 'Très bon étudiant' },
-        { type: 'warning', label: 'Peut mieux faire' },
+        { type: 'positive', content: 'Très bon étudiant', author: '', date: '' },
+        { type: 'warning', content: 'Peut mieux faire', author: '', date: ''  },
       ]
       wrapper.vm.searchQuery = 'Durandal'
       await nextTick()
@@ -346,7 +346,7 @@ describe('StudentFollow', () => {
       await nextTick()
 
       const initialCount = wrapper.vm.selectedStudent?.annotations.length ?? 0
-      wrapper.vm.handleSaveAnnotation({ type: 'positive', label: 'Nouveau commentaire' })
+      wrapper.vm.handleSaveAnnotation({ type: 'positive', content: 'Nouveau commentaire', author: '', date: ''  })
       await nextTick()
 
       expect(wrapper.vm.selectedStudent?.annotations.length).toBe(initialCount + 1)
@@ -358,14 +358,14 @@ describe('StudentFollow', () => {
       wrapper.vm.isModalOpen = true
       await nextTick()
 
-      wrapper.vm.handleSaveAnnotation({ type: 'positive', label: 'Test' })
+      wrapper.vm.handleSaveAnnotation({ type: 'positive', content: 'Test', author: '', date: ''  })
       await nextTick()
       expect(wrapper.vm.isModalOpen).toBe(false)
     })
 
     it('should not add annotation if no student is selected', async () => {
       const wrapper = await mountComponent()
-      const result = wrapper.vm.handleSaveAnnotation({ type: 'positive', label: 'Test' })
+      const result = wrapper.vm.handleSaveAnnotation({ type: 'positive', content: 'Test', author: '', date: ''  })
       expect(result).toBeUndefined()
     })
   })
@@ -413,7 +413,7 @@ describe('StudentFollow', () => {
       expect(wrapper.vm.selectedStudent?.lastName).toBe('Durandal')
 
       const initialCount = wrapper.vm.selectedStudent?.annotations.length ?? 0
-      wrapper.vm.handleSaveAnnotation({ type: 'positive', label: 'Test workflow' })
+      wrapper.vm.handleSaveAnnotation({ type: 'positive', content: 'Test workflow', author: '', date: ''  })
       await nextTick()
       expect(wrapper.vm.selectedStudent?.annotations.length).toBe(initialCount + 1)
     })
@@ -438,8 +438,8 @@ describe('StudentFollow', () => {
       wrapper.vm.searchQuery = 'Durandal'
       await nextTick()
 
-      wrapper.vm.handleSaveAnnotation({ type: 'positive', label: 'First note' })
-      wrapper.vm.handleSaveAnnotation({ type: 'warning', label: 'Second note' })
+      wrapper.vm.handleSaveAnnotation({ type: 'positive', content: 'First note', author: '', date: ''  })
+      wrapper.vm.handleSaveAnnotation({ type: 'warning', content: 'Second note', author: '', date: ''  })
       await nextTick()
 
       expect(wrapper.vm.selectedStudent?.annotations.length).toBe(2)
