@@ -37,7 +37,18 @@ const handleLogin = async () => {
   formData.append("username", email.value)
   formData.append("password", password.value)
 
-  const response = await axios.post("https://localhost:8000/api/auth/login", formData, { withCredentials: true })
+  try {
+    const response = await axios.post("https://localhost:8000/api/auth/login", formData, { withCredentials: true })
+  } catch() {
+
+  }
+
+  try {
+    const response = await axios.post("https://api.clem0213.com/api/auth/login", formData, { withCredentials: true })
+  } catch() {
+
+  }
+  
   userStore.login(response.data.access_token)
 
   const roles = userStore.roles
