@@ -40,19 +40,19 @@ const handleLogin = async () => {
   const response = await axios.post('https://localhost:8000/api/auth/login', formData)
   userStore.login(response.data.access_token)
 
-  if (userStore.role == "admin") {
+  if (userStore.roles.includes('admin')){
     router.push('/admin/dashboard')
-  } else if (userStore.role == "student"){
+  } else if (userStore.roles.includes == "student"){
     router.push('/student/dashboard')
-  } else if (userStore.role == "director"){
+  } else if (userStore.roles.includes == "director"){
     router.push('/director/dashboard')
-  } else if (userStore.role == "secretariat"){
+  } else if (userStore.roles.includes == "secretariat"){
     router.push('/secretariat/dashboard')
-  } else if (userStore.role == "teacher"){
+  } else if (userStore.roles.includes == "teacher"){
     router.push('/teacher/students')
-  } else if(userStore.role == "alumni"){
+  } else if(userStore.roles.includes == "alumni"){
     router.push('/alumni/dashboard')
-  } else if(userStore.role == "headteacher"){
+  } else if(userStore.roles.includes == "headteacher"){
     router.push('/headteacher/dashboard')
   } else {
     router.push('/404')
