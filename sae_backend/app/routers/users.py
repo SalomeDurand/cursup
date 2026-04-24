@@ -11,13 +11,11 @@ router = APIRouter(prefix="/users")
 
 
 @router.get("/me")
-async def read_users_me(current_user_email: str = Depends(get_current_user)):
-    db = next(get_db())
-    try:
-        user = get_user_by_email(db, current_user_email)
-    finally:
-        db.close()
-
+async def read_users_me(
+    current_user_email: str = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = get_user_by_email(db, current_user_email)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur non trouvé"
@@ -31,7 +29,7 @@ async def read_users_me(current_user_email: str = Depends(get_current_user)):
     }
 
 
-@router.get("/all", response_model=List[dict])
+@router.get("/", response_model=List[dict])
 async def read_all_users(
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user_with_roles(required_roles=["admin"])),
@@ -43,11 +41,3 @@ async def read_all_users(
 @router.get("/get_all_users")
 def read_users(db: Session = Depends(get_db)):
     return get_all_users(db)
-
-
-def get_user_by_number(email: str):
-    db = next(get_db())
-    try:
-        return get_user_by_email(db, email)
-    finally:
-        db.close()
