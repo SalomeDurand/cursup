@@ -11,7 +11,7 @@ services:
       MARIADB_PASSWORD: ${MARIADB_PASSWORD}
     volumes:
       - sae_db_data:/var/lib/mysql
-      - "./sae_backend/dump database/sae_dump.sql:/docker-entrypoint-initdb.d/dump.sql:ro"
+      - "./sae_backend/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro"
 
   backend:
     build: ./sae_backend
@@ -26,7 +26,7 @@ services:
     env_file: .env
     environment:
       - DATABASE_URL=mysql+pymysql://${MARIADB_USER}:${MARIADB_PASSWORD}@db:3306/${MARIADB_DATABASE}
-      - PYTHONPATH=/app/app
+      - PYTHONPATH=/app/app:/app
       - MARIADB_USER=${MARIADB_USER}
       - MARIADB_PASSWORD=${MARIADB_PASSWORD}
       - MARIADB_DATABASE=${MARIADB_DATABASE}
