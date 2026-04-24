@@ -38,6 +38,7 @@
     "vue-toastification": "^2.0.0-rc.5"
   },
   "devDependencies": {
+    "@iconify-json/material-icon-theme": "^1.2.56",
     "@iconify-json/material-symbols": "^1.2.48",
     "@testing-library/jest-dom": "^6.9.1",
     "@tsconfig/node22": "^22.0.2",

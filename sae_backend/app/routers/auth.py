@@ -26,15 +26,9 @@ def authenticate_user(user_number: str, password: str) -> Optional[User]:
         print("Utilisateur non trouvé")
         return None
 
-    # On change l'accès ici : user["hashed_password"] au lieu de user.hashed_password
-    # car get_user_by_number renvoie un dictionnaire
     try:
         hashed_pw = user["hashed_password"]
     except KeyError:
-        # Au cas où la clé s'appelle différemment dans ta DB (ex: 'password')
-        print(
-            "Erreur : La clé 'hashed_password' n'existe pas dans le dictionnaire user"
-        )
         return None
 
     if not verify_password(password, hashed_pw):
@@ -45,7 +39,6 @@ def authenticate_user(user_number: str, password: str) -> Optional[User]:
 
 
 async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
-    """Dépendance pour protéger les routes et récupérer l'utilisateur courant."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -69,7 +62,6 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
 async def login_for_access_token(
     form_data: OAuth2PasswordRequestForm = Depends(),
 ) -> Any:
-    """Route de connexion standard (OAuth2)."""
     user = authenticate_user(form_data.username, form_data.password)
     if not user:
         raise HTTPException(
@@ -93,7 +85,6 @@ async def login_for_access_token(
 
 @router.post("/refresh")
 async def refresh_access_token(refresh_token: str = Body(..., embed=True)) -> Any:
-    """Génère un nouvel access_token à partir d'un refresh_token valide."""
     try:
         payload = decode_token(refresh_token)
         if payload.get("token_type") != "refresh":
