@@ -1,23 +1,23 @@
 from typing import List
 
 from auth.jwt_bearer import get_current_user, get_current_user_with_roles
-from core.constant import fake_users_db
 from core.database.database import get_db
 from fastapi import APIRouter, Depends, HTTPException
-from models.user import User
-from repository.user_repository import get_all_users
+from repository.user_repository import get_all_users, get_user_by_email
 from sqlalchemy.orm import Session
 from starlette import status
 
 router = APIRouter(prefix="/users")
 
 
-@router.get("/me")  # J'ai simplifié le chemin pour éviter les doublons
+@router.get("/me")
 async def read_users_me(current_user_email: str = Depends(get_current_user)):
-    """
-    Récupère l'utilisateur courant à partir de l'email contenu dans le token.
-    """
-    user = fake_users_db.get(current_user_email)
+    db = next(get_db())
+    try:
+        user = get_user_by_email(db, current_user_email)
+    finally:
+        db.close()
+
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur non trouvé"
@@ -31,26 +31,13 @@ async def read_users_me(current_user_email: str = Depends(get_current_user)):
     }
 
 
-@router.get("/", response_model=List[dict])
+@router.get("/all", response_model=List[dict])
 async def read_all_users(
+    db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user_with_roles(required_roles=["admin"])),
 ):
-    """
-    Get all users - seulement pour les admins
-    """
-    return list(fake_users_db.values())
-
-
-@router.get("/", response_model=List[User])
-async def read_users_admin(
-    current_user: str = Depends(get_current_user_with_roles(required_roles=["admin"])),
-):
-    """
-    Get all users - only for admins
-    """
-    # Convert dict to list for response
-    users = list(fake_users_db.values())
-    return users
+    """Get all users - seulement pour les admins"""
+    return get_all_users(db)
 
 
 @router.get("/get_all_users")
@@ -58,6 +45,9 @@ def read_users(db: Session = Depends(get_db)):
     return get_all_users(db)
 
 
-def get_user_by_number(user_number: str):
-    """Simule la récupération d'un utilisateur depuis la base de données."""
-    return fake_users_db.get(user_number)
+def get_user_by_number(email: str):
+    db = next(get_db())
+    try:
+        return get_user_by_email(db, email)
+    finally:
+        db.close()

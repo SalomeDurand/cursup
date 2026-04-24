@@ -1,3 +1,5 @@
+import json
+
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -14,6 +16,23 @@ def create_user(db: Session, data: dict):
     )
     db.execute(query, data)
     db.commit()
+
+
+def get_user_by_email(db: Session, email: str):
+    result = db.execute(
+        text("SELECT * FROM User WHERE email = :email"), {"email": email}
+    )
+    row = result.fetchone()
+    if not row:
+        return None
+    return {
+        "id": row.id,
+        "email": row.email,
+        "hashed_password": row.password,
+        "full_name": f"{row.first_name} {row.last_name}",
+        "roles": json.loads(row.roles),
+        "is_active": True,
+    }
 
 
 def update_user(db: Session, id: int, data: dict):

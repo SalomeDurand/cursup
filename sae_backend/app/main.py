@@ -1,8 +1,8 @@
 import os
 import time
-import uvicorn
 from contextlib import asynccontextmanager
 
+import uvicorn
 from api.data.data_routes import router as data_router
 from core.config import settings
 from core.database.database import get_db
@@ -22,7 +22,7 @@ async def lifespan(app: FastAPI):
                 run_seed()
                 print("Seed OK")
                 break
-            except Exception as e:
+            except Exception:
                 print(f"DB not ready, retry {i+1}/10...")
                 time.sleep(2)
     yield
