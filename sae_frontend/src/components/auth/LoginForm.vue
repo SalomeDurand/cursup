@@ -33,29 +33,34 @@ const toggleConfirmPasswordVisibility = () => {
 }
 
 const handleLogin = async () => {
-  const formData = new FormData()
-  formData.append("username", email.value)
-  formData.append("password", password.value)
+  try {
+    const formData = new FormData()
+    formData.append("username", email.value)
+    formData.append("password", password.value)
 
-  const response = await axios.post('https://localhost:8000/api/auth/login', formData)
-  userStore.login(response.data.access_token)
+    const response = await axios.post('https://localhost:8000/api/auth/login', formData)
+    userStore.login(response.data.access_token)
 
-  if (userStore.roles.includes('admin')){
-    router.push('/admin/dashboard')
-  } else if (userStore.roles.includes == "student"){
-    router.push('/student/dashboard')
-  } else if (userStore.roles.includes == "director"){
-    router.push('/director/dashboard')
-  } else if (userStore.roles.includes == "secretariat"){
-    router.push('/secretariat/dashboard')
-  } else if (userStore.roles.includes == "teacher"){
-    router.push('/teacher/students')
-  } else if(userStore.roles.includes == "alumni"){
-    router.push('/alumni/dashboard')
-  } else if(userStore.roles.includes == "headteacher"){
-    router.push('/headteacher/dashboard')
-  } else {
-    router.push('/404')
+    if (userStore.roles.includes('admin')) {
+      router.push('/admin/dashboard')
+    } else if (userStore.roles.includes("student")) {
+      router.push('/student/dashboard')
+    } else if (userStore.roles.includes("director")) {
+      router.push('/director/dashboard')
+    } else if (userStore.roles.includes("secretariat")) {
+      router.push('/secretariat/dashboard')
+    } else if (userStore.roles.includes("teacher")) {
+      router.push('/teacher/students')
+    } else if (userStore.roles.includes("alumni")) {
+      router.push('/alumni/dashboard')
+    } else if (userStore.roles.includes("headteacher")) {
+      router.push('/headteacher/dashboard')
+    } else {
+      router.push('/404')
+    }
+  } catch (error) {
+    errorMessage.value = "Identifiants invalides ou erreur serveur."
+    console.error(error)
   }
 }
 
