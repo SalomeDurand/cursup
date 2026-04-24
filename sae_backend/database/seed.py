@@ -6,7 +6,9 @@ from repository.student_grade_repository import ensure_student_grade_table, bulk
 from repository.company_repository import ensure_company_resource_table, replace_company_records
 from repository.project_repository import ensure_project_table, bulk_insert_projects
 from repository.teacher_repository import ensure_teacher_table, bulk_insert_teacher_resources
+from passlib.context import CryptContext
 
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 STUDENTS = {
     "alice": {
@@ -29,6 +31,19 @@ STUDENTS = {
     },
 }
 
+def seed_users(db):
+    from sqlalchemy import text
+    
+    admin_pwd = pwd_context.hash("admin1234")
+    prof_pwd = pwd_context.hash("prof1234")
+    
+    db.execute(text("""
+        INSERT IGNORE INTO User (last_name, first_name, email, password, roles)
+        VALUES 
+            ('Admin', 'Test', 'admin@test.fr', :admin_pwd, '["ROLE_ADMIN"]'),
+            ('Prof', 'Test', 'prof@test.fr', :prof_pwd, '["ROLE_TEACHER"]')
+    """), {"admin_pwd": admin_pwd, "prof_pwd": prof_pwd})
+    print("Users seeded")
 
 def seed_grades(db):
     ensure_student_grade_table(db)
@@ -216,6 +231,7 @@ def run_seed():
         seed_grades(db)
         seed_company(db)
         seed_projects(db)
+        seed_users(db)
         seed_teachers(db)
         db.commit()
         print("Seed terminé avec succès")

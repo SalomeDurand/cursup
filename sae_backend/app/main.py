@@ -1,19 +1,37 @@
 import os
-import uvicorn
 import time
+import uvicorn
+from contextlib import asynccontextmanager
+
 from api.data.data_routes import router as data_router
 from core.config import settings
 from core.database.database import get_db
+from database.seed import run_seed
 from fastapi import Depends, FastAPI
 from routers import auth, experiences, tickets, users
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.middleware.cors import CORSMiddleware
-from database.seed import run_seed
-from contextlib import asynccontextmanager
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if os.getenv("RUN_SEED", "false").lower() == "true":
+        for i in range(10):
+            try:
+                run_seed()
+                print("Seed OK")
+                break
+            except Exception as e:
+                print(f"DB not ready, retry {i+1}/10...")
+                time.sleep(2)
+    yield
+
 
 router = FastAPI(
-    title=settings.PROJECT_NAME, openapi_url=f"{settings.API_STR}/openapi.json"
+    title=settings.PROJECT_NAME,
+    openapi_url=f"{settings.API_STR}/openapi.json",
+    lifespan=lifespan,
 )
 
 router.add_middleware(
@@ -33,24 +51,6 @@ router.include_router(data_router, prefix="/api", tags=["Data"])
 router.include_router(experiences.router, tags=["Experiences"])
 router.include_router(tickets.router, tags=["Tickets"])
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    if os.getenv("RUN_SEED", "false").lower() == "true":
-        for i in range(10):
-            try:
-                run_seed()
-                print("Seed OK")
-                break
-            except Exception as e:
-                print(f"DB not ready, retry {i+1}/10...")
-                time.sleep(2)
-    yield 
-
-router = FastAPI(
-    title=settings.PROJECT_NAME,
-    openapi_url=f"{settings.API_STR}/openapi.json",
-    lifespan=lifespan, 
-)
 
 @router.get("/")
 async def root():
