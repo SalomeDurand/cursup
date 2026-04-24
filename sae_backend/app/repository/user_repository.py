@@ -6,7 +6,9 @@ from sqlalchemy.orm import Session
 
 def get_all_users(db: Session):
     result = db.execute(text("SELECT * FROM User"))
-    return result.fetchall()
+    columns = result.keys()
+    rows = result.fetchall()
+    return [dict(zip(columns, row)) for row in rows]
 
 
 def create_user(db: Session, data: dict):
