@@ -25,6 +25,18 @@ def setup_db():
     with engine.connect() as conn:
         conn.execute(
             text(
+                "CREATE TABLE IF NOT EXISTS User ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                "last_name VARCHAR(255) NOT NULL, "
+                "first_name VARCHAR(255) NOT NULL, "
+                "email VARCHAR(255) NOT NULL UNIQUE, "
+                "password VARCHAR(255) NOT NULL, "
+                "roles TEXT NOT NULL"
+                ")"
+            )
+        )
+        conn.execute(
+            text(
                 "CREATE TABLE IF NOT EXISTS Tickets ("
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 "objet VARCHAR(255) NOT NULL, "
@@ -51,9 +63,19 @@ def setup_db():
                 ")"
             )
         )
+        conn.execute(
+            text(
+                "INSERT OR IGNORE INTO User (last_name,"
+                "first_name, email, password, roles) "
+                "VALUES ('User', 'Admin', 'admin@example.com', "
+                "'$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', "
+                '\'["user", "admin"]\')'
+            )
+        )
         conn.commit()
     yield
     with engine.connect() as conn:
+        conn.execute(text("DROP TABLE IF EXISTS User"))
         conn.execute(text("DROP TABLE IF EXISTS Tickets"))
         conn.execute(text("DROP TABLE IF EXISTS ProfessionalExperience"))
         conn.commit()
