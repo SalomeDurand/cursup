@@ -11,9 +11,12 @@ def _column_exists(db: Session, table_name: str, column_name: str) -> bool:
 
 
 def ensure_project_table(db: Session):
-    db.execute(text("""
+    db.execute(
+        text(
+            """
             CREATE TABLE IF NOT EXISTS Project (
                 id INT AUTO_INCREMENT PRIMARY KEY,
+                student_email VARCHAR(255),
                 student_last_name VARCHAR(255) NOT NULL,
                 student_first_name VARCHAR(255) NOT NULL,
                 description TEXT,
@@ -21,13 +24,16 @@ def ensure_project_table(db: Session):
                 note FLOAT,
                 tutor VARCHAR(255),
                 deliverables TEXT,
-                school_year VARCHAR(20)
+                school_year VARCHAR(20),
+                KEY idx_student_email (student_email),
+                FOREIGN KEY (student_email) REFERENCES StudentProfile(email)
             )
-            """))
+            """
+        )
+    )
 
-    # Migration douce: si la table Project existe deja avec un ancien schema,
-    # on ajoute les nouvelles colonnes necessaires pour les imports XLS actuels.
     required_columns = {
+        "student_email": "VARCHAR(255)",
         "student_last_name": "VARCHAR(255)",
         "student_first_name": "VARCHAR(255)",
         "description": "TEXT",
@@ -56,7 +62,6 @@ def bulk_insert_projects(db: Session, records: list[dict]):
     for record in records:
         row = dict(record)
         if has_project_name:
-            # Compatibilite ancien schema: project_name etait obligatoire.
             desc = (row.get("description") or "").strip()
             row["project_name"] = desc[:255] if desc else "Projet"
         if has_project_description:
@@ -64,6 +69,7 @@ def bulk_insert_projects(db: Session, records: list[dict]):
         prepared_records.append(row)
 
     insert_columns = [
+        "student_email",
         "student_last_name",
         "student_first_name",
         "description",
@@ -82,10 +88,12 @@ def bulk_insert_projects(db: Session, records: list[dict]):
     values_sql = ", ".join([f":{col}" for col in insert_columns])
 
     db.execute(
-        text(f"""
+        text(
+            f"""
             INSERT INTO Project ({columns_sql})
             VALUES ({values_sql})
-            """),
+            """
+        ),
         prepared_records,
     )
     db.commit()
@@ -133,3 +141,15 @@ def get_projects_by_student(
     query += " ORDER BY id"
     result = db.execute(text(query), params)
     return [dict(row._mapping) for row in result.fetchall()]
+
+
+def get_projects_by_email(db: Session, student_email: str, school_year: str = None):
+    """Récupère les projets d'un étudiant via son email."""
+    query = "SELECT * FROM Project " "WHERE student_email = :email"
+    params = {"email": student_email}
+    if school_year:
+        query += " AND school_year = :school_year"
+        params["school_year"] = school_year
+    query += " ORDER BY id"
+    result = db.execute(text(query), params)
+    return result.mappings().fetchall()

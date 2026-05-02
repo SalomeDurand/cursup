@@ -28,12 +28,14 @@ def get_experiences(db: Session):
 
 
 def add_experience(data: ProfessionalExperience, db: Session):
-    query = text("""
+    query = text(
+        """
         INSERT INTO ProfessionalExperience (company_name, job_title,
         start_date, end_date, description, skills_details, improvement)
         VALUES (:company_name, :job_title, :start_date, :end_date, :description,
         :skills_details, :improvement)
-    """)
+    """
+    )
     db.execute(
         query,
         {

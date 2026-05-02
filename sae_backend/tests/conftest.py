@@ -2,7 +2,7 @@ import pytest
 from auth.jwt_handler import create_access_token
 from core.database.database import get_db
 from fastapi.testclient import TestClient
-from main import router as app
+from main import app
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 

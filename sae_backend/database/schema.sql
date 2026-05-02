@@ -196,10 +196,19 @@ DROP TABLE IF EXISTS `Project`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `Project`
 (
-    `id`                  int(11) NOT NULL AUTO_INCREMENT,
-    `project_name`        varchar(255) NOT NULL,
-    `project_description` varchar(255) NOT NULL,
-    PRIMARY KEY (`id`)
+    `id`                  INT(11) NOT NULL AUTO_INCREMENT,
+    `student_email`       VARCHAR(255),
+    `student_last_name`   VARCHAR(255),
+    `student_first_name`  VARCHAR(255),
+    `description`         TEXT,
+    `progression`         VARCHAR(255),
+    `note`                FLOAT,
+    `tutor`               VARCHAR(255),
+    `deliverables`        TEXT,
+    `school_year`         VARCHAR(20),
+    PRIMARY KEY (`id`),
+    KEY `idx_student_email` (`student_email`),
+    FOREIGN KEY (`student_email`) REFERENCES `StudentProfile`(`email`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -211,6 +220,44 @@ LOCK
 TABLES `Project` WRITE;
 /*!40000 ALTER TABLE `Project` DISABLE KEYS */;
 /*!40000 ALTER TABLE `Project` ENABLE KEYS */;
+UNLOCK
+TABLES;
+
+--
+-- Table structure for table `StudentInternship`
+--
+
+DROP TABLE IF EXISTS `StudentInternship`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `StudentInternship` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `student_email` VARCHAR(255),
+    `external_student_id` VARCHAR(255),
+    `student_last_name` VARCHAR(255),
+    `student_first_name` VARCHAR(255),
+    `status` VARCHAR(255),
+    `company_name` VARCHAR(255),
+    `tutors` TEXT,
+    `start_date` VARCHAR(50),
+    `end_date` VARCHAR(50),
+    `education_level_id` VARCHAR(50),
+    `raw_payload_json` LONGTEXT,
+    `fetched_at` DATETIME NOT NULL,
+    KEY `idx_student_email` (`student_email`),
+    KEY `idx_education_level` (`education_level_id`),
+    FOREIGN KEY (`student_email`) REFERENCES `StudentProfile`(`email`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `StudentInternship`
+--
+
+LOCK
+TABLES `StudentInternship` WRITE;
+/*!40000 ALTER TABLE `StudentInternship` DISABLE KEYS */;
+/*!40000 ALTER TABLE `StudentInternship` ENABLE KEYS */;
 UNLOCK
 TABLES;
 
@@ -399,9 +446,39 @@ TABLES;
 -- Table structure for table `StudentGrade`
 --
 
+--
+-- Table structure for table `StudentProfile`
+-- Central registry of all students with normalized names for fuzzy matching
+--
+
+DROP TABLE IF EXISTS `StudentProfile`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `StudentProfile` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `email` VARCHAR(255) NOT NULL UNIQUE,
+    `first_name` VARCHAR(255) NOT NULL,
+    `last_name` VARCHAR(255) NOT NULL,
+    `first_name_normalized` VARCHAR(255) NOT NULL,
+    `last_name_normalized` VARCHAR(255) NOT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `unique_email` (`email`),
+    KEY `idx_name_normalized` (`last_name_normalized`, `first_name_normalized`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `StudentGrade`
+--
+
 DROP TABLE IF EXISTS `StudentGrade`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `StudentGrade` (
     `id`                  INT(11) NOT NULL AUTO_INCREMENT,
+    `student_email`       VARCHAR(255),
     `student_last_name`   VARCHAR(255) NOT NULL,
     `student_first_name`  VARCHAR(255) NOT NULL,
     `code`                VARCHAR(100) NOT NULL,
@@ -412,5 +489,8 @@ CREATE TABLE `StudentGrade` (
     `value`               DOUBLE       DEFAULT NULL,
     `school_year`         VARCHAR(20)  DEFAULT '2025-2026',
     PRIMARY KEY (`id`),
-    UNIQUE KEY `unique_grade` (`student_last_name`, `student_first_name`, `code`, `school_year`)
+    UNIQUE KEY `unique_grade` (`student_email`, `code`, `school_year`),
+    KEY `idx_student_email` (`student_email`),
+    FOREIGN KEY (`student_email`) REFERENCES `StudentProfile`(`email`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;

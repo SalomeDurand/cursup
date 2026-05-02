@@ -29,9 +29,12 @@ def delete_company(db: Session, id: int):
 
 
 def ensure_company_resource_table(db: Session):
-    db.execute(text("""
+    db.execute(
+        text(
+            """
             CREATE TABLE IF NOT EXISTS StudentInternship (
                 id INT AUTO_INCREMENT PRIMARY KEY,
+                student_email VARCHAR(255),
                 external_student_id VARCHAR(255),
                 student_last_name VARCHAR(255),
                 student_first_name VARCHAR(255),
@@ -42,9 +45,14 @@ def ensure_company_resource_table(db: Session):
                 end_date VARCHAR(50),
                 education_level_id VARCHAR(50),
                 raw_payload_json LONGTEXT,
-                fetched_at DATETIME NOT NULL
+                fetched_at DATETIME NOT NULL,
+                KEY idx_student_email (student_email),
+                KEY idx_education_level (education_level_id),
+                FOREIGN KEY (student_email) REFERENCES StudentProfile(email)
             )
-            """))
+            """
+        )
+    )
     db.commit()
 
 
@@ -69,16 +77,20 @@ def replace_company_records(
         return
 
     db.execute(
-        text("""
+        text(
+            """
             INSERT INTO StudentInternship
-                (external_student_id, student_last_name, student_first_name,
-                 status, company_name, tutors, start_date, end_date,
-                 education_level_id, raw_payload_json, fetched_at)
+                (student_email, external_student_id, student_last_name,
+                 student_first_name, status, company_name, tutors,
+                 start_date, end_date, education_level_id, raw_payload_json,
+                 fetched_at)
             VALUES
-                (:external_student_id, :student_last_name, :student_first_name,
-                 :status, :company_name, :tutors, :start_date, :end_date,
-                 :education_level_id, :raw_payload_json, :fetched_at)
-            """),
+                (:student_email, :external_student_id, :student_last_name,
+                 :student_first_name, :status, :company_name, :tutors,
+                 :start_date, :end_date, :education_level_id, :raw_payload_json,
+                 :fetched_at)
+            """
+        ),
         records,
     )
     db.commit()
@@ -101,3 +113,16 @@ def get_company_records(db: Session, education_level_id: str | None = None):
 
     result = db.execute(text(data_query), data_params)
     return [dict(row._mapping) for row in result.fetchall()]
+
+
+def get_internships_by_email(
+    db: Session, student_email: str, education_level_id: str = None
+):
+    """Récupère les stages d'un étudiant via son email."""
+    query = "SELECT * FROM StudentInternship " "WHERE student_email = :email"
+    params = {"email": student_email}
+    if education_level_id:
+        query += " AND education_level_id = :education_level_id"
+        params["education_level_id"] = education_level_id
+    result = db.execute(text(query), params)
+    return result.mappings().fetchall()

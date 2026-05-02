@@ -429,10 +429,12 @@ def _sync_teacher_api_data(
     if teacher_mails:
         for teacher_mail in teacher_mails:
             db.execute(
-                text("""
+                text(
+                    """
                     DELETE FROM Teacher
                     WHERE school_year = :school_year AND mail_teacher = :mail_teacher
-                    """),
+                    """
+                ),
                 {
                     "school_year": school_year,
                     "mail_teacher": teacher_mail,
@@ -441,10 +443,12 @@ def _sync_teacher_api_data(
         db.commit()
     elif mail_teacher:
         db.execute(
-            text("""
+            text(
+                """
                 DELETE FROM Teacher
                 WHERE school_year = :school_year AND mail_teacher = :mail_teacher
-                """),
+                """
+            ),
             {
                 "school_year": school_year,
                 "mail_teacher": mail_teacher,

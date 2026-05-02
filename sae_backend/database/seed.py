@@ -1,5 +1,4 @@
 import json
-import uuid
 from datetime import datetime
 
 from core.database.database import get_db
@@ -18,24 +17,25 @@ from repository.teacher_repository import (
     ensure_teacher_table,
 )
 from sqlalchemy import text
+from utils.student_matcher import (
+    create_student_profile_index,
+    upsert_student_profile,
+)
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 STUDENTS = {
     "alice": {
-        "id": str(uuid.uuid4()),
         "first_name": "Alice",
         "last_name": "Dupont",
         "email": "alice.dupont@etu.iut.fr",
     },
     "bob": {
-        "id": str(uuid.uuid4()),
         "first_name": "Bob",
         "last_name": "Martin",
         "email": "bob.martin@etu.iut.fr",
     },
     "clara": {
-        "id": str(uuid.uuid4()),
         "first_name": "Clara",
         "last_name": "Bernard",
         "email": "clara.bernard@etu.iut.fr",
@@ -52,6 +52,9 @@ def seed_users(db):
         ("Director", "User", "director@example.com", ["director"]),
         ("Secretariat", "User", "secretariat@example.com", ["secretariat"]),
         ("Alumni", "User", "alumni@example.com", ["alumni"]),
+        ("Dupont", "Alice", "alice.dupont@etu.iut.fr", ["student"]),
+        ("Martin", "Bob", "bob.martin@etu.iut.fr", ["student"]),
+        ("Bernard", "Clara", "clara.bernard@etu.iut.fr", ["student"]),
         (
             "Teacher",
             "Headteacher",
@@ -81,10 +84,12 @@ def seed_users(db):
     for last, first, email, roles in users:
         hashed = pwd_context.hash("secret")
         db.execute(
-            text("""
+            text(
+                """
             INSERT IGNORE INTO User (last_name, first_name, email, password, roles)
             VALUES (:last, :first, :email, :pwd, :roles)
-        """),
+        """
+            ),
             {
                 "last": last,
                 "first": first,
@@ -102,7 +107,7 @@ def seed_grades(db):
         db,
         [
             {
-                "student_id": STUDENTS["alice"]["id"],
+                "student_email": STUDENTS["alice"]["email"],
                 "last_name": "Dupont",
                 "first_name": "Alice",
                 "code": "A6BRS101",
@@ -114,7 +119,7 @@ def seed_grades(db):
                 "year": "2024-2025",
             },
             {
-                "student_id": STUDENTS["alice"]["id"],
+                "student_email": STUDENTS["alice"]["email"],
                 "last_name": "Dupont",
                 "first_name": "Alice",
                 "code": "A6BR1011",
@@ -126,7 +131,7 @@ def seed_grades(db):
                 "year": "2024-2025",
             },
             {
-                "student_id": STUDENTS["alice"]["id"],
+                "student_email": STUDENTS["alice"]["email"],
                 "last_name": "Dupont",
                 "first_name": "Alice",
                 "code": "A6BRS102",
@@ -138,7 +143,7 @@ def seed_grades(db):
                 "year": "2024-2025",
             },
             {
-                "student_id": STUDENTS["bob"]["id"],
+                "student_email": STUDENTS["bob"]["email"],
                 "last_name": "Martin",
                 "first_name": "Bob",
                 "code": "A6BRS101",
@@ -150,7 +155,7 @@ def seed_grades(db):
                 "year": "2024-2025",
             },
             {
-                "student_id": STUDENTS["bob"]["id"],
+                "student_email": STUDENTS["bob"]["email"],
                 "last_name": "Martin",
                 "first_name": "Bob",
                 "code": "A6BRS102",
@@ -162,7 +167,7 @@ def seed_grades(db):
                 "year": "2024-2025",
             },
             {
-                "student_id": STUDENTS["clara"]["id"],
+                "student_email": STUDENTS["clara"]["email"],
                 "last_name": "Bernard",
                 "first_name": "Clara",
                 "code": "A6BRS101",
@@ -184,7 +189,7 @@ def seed_company(db):
         db,
         [
             {
-                "student_id": STUDENTS["alice"]["id"],
+                "student_email": STUDENTS["alice"]["email"],
                 "external_student_id": "1",
                 "student_last_name": "Dupont",
                 "student_first_name": "Alice",
@@ -198,7 +203,7 @@ def seed_company(db):
                 "fetched_at": datetime.utcnow(),
             },
             {
-                "student_id": STUDENTS["bob"]["id"],
+                "student_email": STUDENTS["bob"]["email"],
                 "external_student_id": "2",
                 "student_last_name": "Martin",
                 "student_first_name": "Bob",
@@ -222,7 +227,7 @@ def seed_projects(db):
         db,
         [
             {
-                "student_id": STUDENTS["alice"]["id"],
+                "student_email": STUDENTS["alice"]["email"],
                 "student_last_name": "Dupont",
                 "student_first_name": "Alice",
                 "description": "Application web de gestion de stock",
@@ -233,7 +238,7 @@ def seed_projects(db):
                 "school_year": "2024-2025",
             },
             {
-                "student_id": STUDENTS["bob"]["id"],
+                "student_email": STUDENTS["bob"]["email"],
                 "student_last_name": "Martin",
                 "student_first_name": "Bob",
                 "description": "API REST avec FastAPI",
@@ -254,7 +259,7 @@ def seed_teachers(db):
         db,
         [
             {
-                "student_id": STUDENTS["alice"]["id"],
+                "student_email": STUDENTS["alice"]["email"],
                 "firstname_teacher": "Jean",
                 "name_teacher": "Leclerc",
                 "mail_teacher": "j.leclerc@iut.fr",
@@ -269,7 +274,7 @@ def seed_teachers(db):
                 "school_year": "2024-2025",
             },
             {
-                "student_id": STUDENTS["bob"]["id"],
+                "student_email": STUDENTS["bob"]["email"],
                 "firstname_teacher": "Sophie",
                 "name_teacher": "Rousseau",
                 "mail_teacher": "s.rousseau@iut.fr",
@@ -288,9 +293,25 @@ def seed_teachers(db):
     print("Teachers seeded")
 
 
+def seed_student_profiles(db):
+    """Crée les profils centralisés des étudiants pour le matching."""
+    create_student_profile_index(db)
+
+    for student_key, student_data in STUDENTS.items():
+        upsert_student_profile(
+            db,
+            email=student_data["email"],
+            first_name=student_data["first_name"],
+            last_name=student_data["last_name"],
+        )
+    print("StudentProfiles seeded")
+
+
 def run_seed():
     db = next(get_db())
     try:
+        seed_student_profiles(db)
+
         seed_grades(db)
         seed_company(db)
         seed_projects(db)
