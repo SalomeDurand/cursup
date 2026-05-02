@@ -41,9 +41,7 @@ def create_student_profile_index(db: Session):
     À appeler une fois au démarrage.
     """
     try:
-        db.execute(
-            text(
-                """
+        db.execute(text("""
             CREATE TABLE IF NOT EXISTS StudentProfile (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 email VARCHAR(255) NOT NULL UNIQUE,
@@ -54,9 +52,7 @@ def create_student_profile_index(db: Session):
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 INDEX idx_name_search (last_name_normalized, first_name_normalized)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-        """
-            )
-        )
+        """))
         db.commit()
     except Exception as e:
         print(f"Table StudentProfile existe déjà: {e}")
@@ -75,27 +71,23 @@ def upsert_student_profile(
     normalized_last = normalize_name(last_name)
 
     result = db.execute(
-        text(
-            """
+        text("""
         SELECT id FROM StudentProfile WHERE email = :email
-        """
-        ),
+        """),
         {"email": email},
     )
     existing = result.fetchone()
 
     if existing:
         db.execute(
-            text(
-                """
+            text("""
             UPDATE StudentProfile
             SET first_name = :first_name,
                 last_name = :last_name,
                 first_name_normalized = :first_name_normalized,
                 last_name_normalized = :last_name_normalized
             WHERE email = :email
-            """
-            ),
+            """),
             {
                 "email": email,
                 "first_name": first_name,
@@ -108,14 +100,12 @@ def upsert_student_profile(
         return existing[0]
     else:
         db.execute(
-            text(
-                """
+            text("""
             INSERT INTO StudentProfile
             (email, first_name, last_name, first_name_normalized, last_name_normalized)
             VALUES (:email, :first_name, :last_name,
             :first_name_normalized, :last_name_normalized)
-            """
-            ),
+            """),
             {
                 "email": email,
                 "first_name": first_name,
@@ -145,14 +135,12 @@ def find_student_by_name(
     normalized_last = normalize_name(last_name)
 
     result = db.execute(
-        text(
-            """
+        text("""
         SELECT id, email FROM StudentProfile
         WHERE first_name_normalized = :first_name_normalized
         AND last_name_normalized = :last_name_normalized
         LIMIT 1
-        """
-        ),
+        """),
         {
             "first_name_normalized": normalized_first,
             "last_name_normalized": normalized_last,

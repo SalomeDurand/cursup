@@ -29,9 +29,7 @@ def delete_company(db: Session, id: int):
 
 
 def ensure_company_resource_table(db: Session):
-    db.execute(
-        text(
-            """
+    db.execute(text("""
             CREATE TABLE IF NOT EXISTS StudentInternship (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 student_email VARCHAR(255),
@@ -50,9 +48,7 @@ def ensure_company_resource_table(db: Session):
                 KEY idx_education_level (education_level_id),
                 FOREIGN KEY (student_email) REFERENCES StudentProfile(email)
             )
-            """
-        )
-    )
+            """))
     db.commit()
 
 
@@ -77,8 +73,7 @@ def replace_company_records(
         return
 
     db.execute(
-        text(
-            """
+        text("""
             INSERT INTO StudentInternship
                 (student_email, external_student_id, student_last_name,
                  student_first_name, status, company_name, tutors,
@@ -89,8 +84,7 @@ def replace_company_records(
                  :student_first_name, :status, :company_name, :tutors,
                  :start_date, :end_date, :education_level_id, :raw_payload_json,
                  :fetched_at)
-            """
-        ),
+            """),
         records,
     )
     db.commit()

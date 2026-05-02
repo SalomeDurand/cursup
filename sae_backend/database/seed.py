@@ -84,12 +84,10 @@ def seed_users(db):
     for last, first, email, roles in users:
         hashed = pwd_context.hash("secret")
         db.execute(
-            text(
-                """
+            text("""
             INSERT IGNORE INTO User (last_name, first_name, email, password, roles)
             VALUES (:last, :first, :email, :pwd, :roles)
-        """
-            ),
+        """),
             {
                 "last": last,
                 "first": first,

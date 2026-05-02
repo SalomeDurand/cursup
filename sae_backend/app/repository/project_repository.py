@@ -11,9 +11,7 @@ def _column_exists(db: Session, table_name: str, column_name: str) -> bool:
 
 
 def ensure_project_table(db: Session):
-    db.execute(
-        text(
-            """
+    db.execute(text("""
             CREATE TABLE IF NOT EXISTS Project (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 student_email VARCHAR(255),
@@ -28,9 +26,7 @@ def ensure_project_table(db: Session):
                 KEY idx_student_email (student_email),
                 FOREIGN KEY (student_email) REFERENCES StudentProfile(email)
             )
-            """
-        )
-    )
+            """))
 
     required_columns = {
         "student_email": "VARCHAR(255)",
@@ -88,12 +84,10 @@ def bulk_insert_projects(db: Session, records: list[dict]):
     values_sql = ", ".join([f":{col}" for col in insert_columns])
 
     db.execute(
-        text(
-            f"""
+        text(f"""
             INSERT INTO Project ({columns_sql})
             VALUES ({values_sql})
-            """
-        ),
+            """),
         prepared_records,
     )
     db.commit()
