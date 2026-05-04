@@ -12,6 +12,7 @@ export const useUserStore = defineStore('user', () => {
   const roles = ref<string[]>([])
   const id = ref<number | null>(null)
   const email = ref<string | null>(null)
+  const fullName = ref<string | null>(null)
 
   function login(token: string) {
     try {
@@ -20,11 +21,29 @@ export const useUserStore = defineStore('user', () => {
       email.value = decoded.sub ?? null
       roles.value = Array.isArray(decoded.roles) ? decoded.roles : []
       id.value = decoded.id ?? null
+      fetchUserInfo()
     } catch (error) {
       console.error("Erreur de décodage du token", error)
       logout()
     }
   }
+
+  async function fetchUserInfo() {
+  try {
+    const token = localStorage.getItem('token')
+    const response = await fetch('/api/users/me', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    if (!response.ok) {
+      console.error('Erreur API :', response.status)
+      return
+    }
+    const data = await response.json()
+    fullName.value = data.full_name ?? null
+  } catch (e) {
+    console.error(e)
+  }
+}
 
   function hasAnyRole(required: string[]): boolean {
     return required.some(r => roles.value.includes(r))
@@ -40,5 +59,5 @@ export const useUserStore = defineStore('user', () => {
     localStorage.removeItem('token')
   }
 
-  return { roles, id, email, logout, login, hasAnyRole }
+  return { roles, id, email, fullName, logout, login, hasAnyRole }
 })
