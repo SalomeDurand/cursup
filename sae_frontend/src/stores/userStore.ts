@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { jwtDecode } from 'jwt-decode'
 
 interface TokenPayload {
-  email?: string;
+  sub?: string
   id?: number;
   roles?: string[];
 }
@@ -17,7 +17,7 @@ export const useUserStore = defineStore('user', () => {
     try {
       localStorage.setItem('token', token)
       const decoded = jwtDecode<TokenPayload>(token)
-      email.value = decoded.email ?? null
+      email.value = decoded.sub ?? null
       roles.value = Array.isArray(decoded.roles) ? decoded.roles : []
       id.value = decoded.id ?? null
     } catch (error) {

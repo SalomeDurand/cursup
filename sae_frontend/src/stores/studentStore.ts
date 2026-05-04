@@ -37,29 +37,30 @@ export const useStudentStore = defineStore('student', () => {
   }
 
   async function fetchGrades(
-    lastName?: string,
-    firstName?: string,
-    schoolYear?: string,
-  ) {
-    loading.value = true
-    error.value = null
-    try {
-      const userStore = useUserStore()
+  lastName?: string,
+  firstName?: string,
+  schoolYear?: string,
+) {
+  loading.value = true
+  error.value = null
+  try {
+    const userStore = useUserStore()
 
-      if (userStore.email) {
-        const result = await apiService.getMyGrades(userStore.email, schoolYear)
-        grades.value = result ? [result] : []
-      } else {
-        const allGrades = await apiService.getStudentGrades(lastName, firstName, schoolYear)
-        grades.value = allGrades ?? []
-      }
-    } catch (e) {
-      error.value = 'Erreur lors du chargement des notes'
-      console.error(e)
-    } finally {
-      loading.value = false
+    if (userStore.email) {
+      const result = await apiService.getMyGrades(userStore.email, schoolYear)
+      grades.value = result ? [result] : []
+    } else if (lastName && firstName) {
+      grades.value = await apiService.getStudentGrades(lastName, firstName, schoolYear)
+    } else {
+      grades.value = await apiService.getStudentGrades(undefined, undefined, schoolYear)
     }
+  } catch (e) {
+    error.value = 'Erreur lors du chargement des notes'
+    console.error(e)
+  } finally {
+    loading.value = false
   }
+}
 
   async function fetchYears() {
     try {
