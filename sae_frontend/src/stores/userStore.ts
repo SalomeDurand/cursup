@@ -31,13 +31,16 @@ export const useUserStore = defineStore('user', () => {
   async function fetchUserInfo() {
   try {
     const token = localStorage.getItem('token')
-    const response = await fetch('/api/users/me', {
-      headers: { Authorization: `Bearer ${token}` }
+    if (!token) return
+
+    const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:8000'
+    const response = await fetch(`${API_BASE_URL}/api/users/me`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
     })
-    if (!response.ok) {
-      console.error('Erreur API :', response.status)
-      return
-    }
+    if (!response.ok) return
     const data = await response.json()
     fullName.value = data.full_name ?? null
   } catch (e) {
