@@ -1,5 +1,7 @@
 import json
+import os
 
+import pytest
 import requests
 from urllib3.exceptions import InsecureRequestWarning
 
@@ -7,6 +9,10 @@ requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
 BASE_URL = "https://localhost:8000"
 VERIFY_SSL = False
+
+pytestmark = pytest.mark.skipif(
+    os.getenv("CI") == "true", reason="E2E tests require a running server"
+)
 
 
 def test_import_grades():

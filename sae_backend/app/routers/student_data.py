@@ -10,6 +10,7 @@ All using the unified student_email identifier from StudentProfile.
 """
 
 from core.database.database import get_db
+from data.fetchData import build_student_grade_hierarchy
 from fastapi import APIRouter, Depends, HTTPException
 from repository.company_repository import get_internships_by_email
 from repository.project_repository import get_projects_by_email
@@ -28,12 +29,12 @@ async def get_my_grades(
     db: Session = Depends(get_db),
 ):
     """
-    Retrieve grades for the connected student.
+    Retrieve grades for the connected student in UE hierarchy format.
 
     In a real app, student_email would come from JWT token.
     For testing, it can be passed as query parameter.
 
-    Returns: List of grades with UE/subject information
+    Returns: Single student object with hierarchical UE > Subject > Evaluation structure
     """
     if not student_email:
         raise HTTPException(
@@ -45,17 +46,23 @@ async def get_my_grades(
         grades = get_grades_by_email(db, student_email, school_year)
         if not grades:
             return {
-                "student_email": student_email,
-                "school_year": school_year,
-                "grades": [],
+                "studentName": "",
+                "studentFirstName": "",
+                "ues": [],
                 "message": "No grades found",
             }
 
+        grades_list = [dict(g) for g in grades]
+
+        hierarchy = build_student_grade_hierarchy(grades_list)
+
+        if hierarchy:
+            return hierarchy[0]
+
         return {
-            "student_email": student_email,
-            "school_year": school_year,
-            "grades": [dict(g) for g in grades],
-            "count": len(grades),
+            "studentName": "",
+            "studentFirstName": "",
+            "ues": [],
         }
     except Exception as e:
         raise HTTPException(

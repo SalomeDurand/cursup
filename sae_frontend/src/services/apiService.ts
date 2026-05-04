@@ -134,6 +134,17 @@ export const apiService = {
     return fetchApi<StudentGradeResult[]>(`/api/data/students/grades${query}`)
   },
 
+  async getMyGrades(
+    studentEmail: string,
+    schoolYear?: string,
+  ): Promise<StudentGradeResult> {
+    const params = new URLSearchParams()
+    if (studentEmail) params.append('student_email', studentEmail)
+    if (schoolYear) params.append('school_year', schoolYear)
+    const query = params.toString() ? `?${params.toString()}` : ''
+    return fetchApi<StudentGradeResult>(`/api/student/me/grades${query}`)
+  },
+
   async getStudentList(schoolYear?: string): Promise<StudentListItem[]> {
     const params = new URLSearchParams()
     if (schoolYear) params.append('school_year', schoolYear)

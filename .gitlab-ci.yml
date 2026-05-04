@@ -41,6 +41,7 @@ backend_test:
   script:
     - echo "Waiting for MariaDB..."
     - for i in {1..30}; do mysqladmin ping -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --protocol=tcp --skip-ssl && break || sleep 2; done
+    - mysql -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" < sae_backend/database/schema.sql
     - pytest sae_backend/tests --cov=sae_backend/app --cov-report=xml:coverage.xml
   artifacts:
     paths:

@@ -1,11 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import apiService from '@/services/apiService'
+import { useUserStore } from './userStore'
 import type { StudentGradeResult, StudentListItem } from '@/types/studentGrade'
 
 export const useStudentStore = defineStore('student', () => {
   const students = ref<StudentListItem[]>([])
-  const grades = ref<StudentGradeResult[]>([])
+  const grades = ref<StudentGradeResult | null>(null)
   const availableYears = ref<string[]>([])
   const selectedStudent = ref<StudentListItem | null>(null)
   const selectedYear = ref<string>('2025-2026')
@@ -13,18 +14,7 @@ export const useStudentStore = defineStore('student', () => {
   const error = ref<string | null>(null)
 
   const currentStudentGrades = computed<StudentGradeResult | null>(() => {
-    if (!grades.value.length) return null
-    if (selectedStudent.value) {
-      return (
-        grades.value.find(
-          (g) =>
-            g.studentName === selectedStudent.value!.lastName &&
-            g.studentFirstName === selectedStudent.value!.firstName,
-        ) || null
-      )
-    }
-    return grades.value[2]
-    //temp no user now so i use the 3rd student to show the data
+    return grades.value
   })
 
 
@@ -45,11 +35,19 @@ export const useStudentStore = defineStore('student', () => {
     loading.value = true
     error.value = null
     try {
-      grades.value = await apiService.getStudentGrades(
-        lastName,
-        firstName,
-        schoolYear,
-      )
+      const userStore = useUserStore()
+
+      if (userStore.email) {
+        grades.value = await apiService.getMyGrades(userStore.email, schoolYear)
+      }
+      else if (lastName && firstName) {
+        const allGrades = await apiService.getStudentGrades(lastName, firstName, schoolYear)
+        grades.value = allGrades[0] || null
+      }
+      else {
+        const allGrades = await apiService.getStudentGrades(undefined, undefined, schoolYear)
+        grades.value = allGrades[0] || null
+      }
     } catch (e) {
       error.value = 'Erreur lors du chargement des notes'
       console.error(e)
