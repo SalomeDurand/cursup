@@ -6,7 +6,7 @@ import type { StudentGradeResult, StudentListItem } from '@/types/studentGrade'
 
 export const useStudentStore = defineStore('student', () => {
   const students = ref<StudentListItem[]>([])
-  const grades = ref<StudentGradeResult | null>(null)
+  const grades = ref<StudentGradeResult[]>([])
   const availableYears = ref<string[]>([])
   const selectedStudent = ref<StudentListItem | null>(null)
   const selectedYear = ref<string>('2025-2026')
@@ -14,9 +14,18 @@ export const useStudentStore = defineStore('student', () => {
   const error = ref<string | null>(null)
 
   const currentStudentGrades = computed<StudentGradeResult | null>(() => {
-    return grades.value
-  })
+    if (!grades.value || grades.value.length === 0) return null
 
+    if (selectedStudent.value) {
+      return grades.value.find(
+        (g) =>
+          g.studentName === selectedStudent.value?.lastName &&
+          g.studentFirstName === selectedStudent.value?.firstName,
+      ) ?? null
+    }
+
+    return grades.value[grades.value.length - 1] ?? null
+  })
 
   async function fetchStudents(schoolYear?: string) {
     try {
@@ -38,15 +47,11 @@ export const useStudentStore = defineStore('student', () => {
       const userStore = useUserStore()
 
       if (userStore.email) {
-        grades.value = await apiService.getMyGrades(userStore.email, schoolYear)
-      }
-      else if (lastName && firstName) {
+        const result = await apiService.getMyGrades(userStore.email, schoolYear)
+        grades.value = result ? [result] : []
+      } else {
         const allGrades = await apiService.getStudentGrades(lastName, firstName, schoolYear)
-        grades.value = allGrades[0] || null
-      }
-      else {
-        const allGrades = await apiService.getStudentGrades(undefined, undefined, schoolYear)
-        grades.value = allGrades[0] || null
+        grades.value = allGrades ?? []
       }
     } catch (e) {
       error.value = 'Erreur lors du chargement des notes'
