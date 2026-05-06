@@ -25,6 +25,7 @@ from utils.student_matcher import (
     create_student_profile_index,
     upsert_student_profile,
 )
+
 from .seed_fetchers import fetch_students, fetch_teachers, print_api_config
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -207,7 +208,7 @@ TEACHERS_DATA = [
 ]
 
 
-def seed_users(db, students_data):
+def seed_users(db, students_data, teachers_data):
     """Crée les utilisateurs de base + étudiants."""
     users = [
         ("Student", "Doe", "student@example.com", ["student"]),
@@ -245,36 +246,38 @@ def seed_users(db, students_data):
 
     for last, first, email, roles in users:
         hashed = pwd_context.hash("secret")
-        db.execute(
-            text("""
+        db.execute(text("""
             INSERT IGNORE INTO User (last_name, first_name, email, password, roles)
             VALUES (:last, :first, :email, :pwd, :roles)
-        """),
-            {
-                "last": last,
-                "first": first,
-                "email": email,
-                "pwd": hashed,
-                "roles": json.dumps(roles),
-            },
-        )
+        """), {"last": last, "first": first, "email": email,
+               "pwd": hashed, "roles": json.dumps(roles)})
 
     for student in students_data:
         hashed = pwd_context.hash("secret")
-        db.execute(
-            text("""
+        db.execute(text("""
             INSERT IGNORE INTO User (last_name, first_name, email, password, roles)
             VALUES (:last, :first, :email, :pwd, :roles)
-        """),
-            {
-                "last": student["lastName"],
-                "first": student["firstName"],
-                "email": student["email"],
-                "pwd": hashed,
-                "roles": json.dumps(["student"]),
-            },
-        )
-    print(f"Users seeded ({len(users) + len(students_data)} users)")
+        """), {"last": student["lastName"], "first": student["firstName"],
+               "email": student["email"], "pwd": hashed,
+               "roles": json.dumps(["student"])})
+
+    seen_mails = set()
+    for teacher in teachers_data:
+        mail = teacher.get("mail_teacher")
+        if not mail or mail in seen_mails:
+            continue
+        seen_mails.add(mail)
+        hashed = pwd_context.hash("secret")
+        db.execute(text("""
+            INSERT IGNORE INTO User (last_name, first_name, email, password, roles)
+            VALUES (:last, :first, :email, :pwd, :roles)
+        """), {"last": teacher.get("name_teacher", ""),
+               "first": teacher.get("firstname_teacher", ""),
+               "email": mail, "pwd": hashed,
+               "roles": json.dumps(["teacher"])})
+
+    total = len(users) + len(students_data) + len(seen_mails)
+    print(f"Users seeded ({total} users)")
 
 
 def seed_students_from_api(db, students_data):
@@ -412,43 +415,13 @@ def seed_projects(db, students_data):
         print(f"Projects seeded ({len(projects_with_email)} records)")
 
 
-def seed_teachers(db, students_data):
-    """
-    Importe les ressources pédagogiques (enseignants, modules, skills).
-    Utilise les noms normalisés pour matcher aux étudiants.
-    """
+def seed_teachers(db, teachers_data):
     ensure_teacher_table(db)
-
-    teachers_with_email = []
-    for teacher_record in TEACHERS_DATA:
-        student_last = teacher_record["student_last_name"]
-        student_first = teacher_record["student_first_name"]
-
-        student_email = None
-        for student_data in students_data:
-            if (
-                student_data["firstName"].lower() == student_first.lower()
-                and student_data["lastName"].lower() == student_last.lower()
-            ):
-                student_email = student_data["email"]
-                break
-
-        if student_email:
-            teachers_with_email.append(
-                {
-                    **teacher_record,
-                    "student_email": student_email,
-                    "name_student": student_last,
-                    "surname_student": student_first,
-                    "mail_student": student_email,
-                }
-            )
-        else:
-            print(f"Teacher: Étudiant {student_first} {student_last} non trouvé")
-
-    if teachers_with_email:
-        bulk_insert_teacher_resources(db, teachers_with_email)
-        print(f"Teachers seeded ({len(teachers_with_email)} records)")
+    if not teachers_data:
+        print("Aucune ressource d'enseignement à insérer")
+        return
+    bulk_insert_teacher_resources(db, teachers_data)
+    print(f"Teachers seeded ({len(teachers_data)} records)")
 
 
 def run_seed():
@@ -459,29 +432,26 @@ def run_seed():
     3. Importe les données relationnelles
     """
     print_api_config()
-    
+
     db = next(get_db())
     try:
         print("=== Seed en cours ===\n")
 
-        # Phase 1 : Récupère les données depuis les sources
         print("Phase 1 : Récupération des données sources...")
         students_data = fetch_students(STUDENTS_LIST_API_DATA)
         teachers_data = fetch_teachers(TEACHERS_DATA)
         print("Données sources récupérées\n")
 
-        # Phase 2 : Fondations (Users + StudentProfiles)
         print("Phase 2 : Création des utilisateurs et profils étudiants...")
-        seed_users(db, students_data)
+        seed_users(db, students_data, teachers_data)
         seed_students_from_api(db, students_data)
         print()
 
-        # Phase 3 : Données relationnelles
         print("Phase 3 : Import des données relationnelles...")
         seed_grades(db)
         seed_internships(db)
         seed_projects(db, students_data)
-        seed_teachers(db, students_data)
+        seed_teachers(db, teachers_data)
         print()
 
         db.commit()

@@ -51,11 +51,6 @@ def _fetch_from_url(url: str, headers: Optional[Dict] = None) -> List[Dict]:
 
 
 def fetch_students(mock_data: List[Dict]) -> List[Dict]:
-    """
-    Récupère la liste des étudiants.
-
-    Essaie d'abord une API réelle (Nexus), puis fallback sur mock_data.
-    """
     if not USE_REAL_APIS:
         print(f"[Mode Mock] Utilisation {len(mock_data)} étudiants locaux")
         return mock_data
@@ -75,31 +70,74 @@ def fetch_students(mock_data: List[Dict]) -> List[Dict]:
 
     students = _fetch_from_url(NEXUS_STUDENTS_EXPORT_URL, headers)
     if students:
-        print(f"{len(students)} étudiants chargés depuis Nexus")
-        return students
+        print(f"Format Nexus exemple: {students[0]}")
+        normalized = []
+        for s in students:
+            first = s.get("firstName", "")
+            last = s.get("lastName", "")
+            email = f"{first.lower()}.{last.lower()}@etu.univ-lyon1.fr"
+            normalized.append(
+                {
+                    "firstName": first,
+                    "lastName": last,
+                    "email": email,
+                }
+            )
+        print(f"{len(normalized)} étudiants normalisés depuis Nexus")
+        return normalized
 
     print(f"Fallback sur mode mock ({len(mock_data)} étudiants)")
     return mock_data
 
 
 def fetch_teachers(mock_data: List[Dict]) -> List[Dict]:
-    """
-    Récupère les ressources d'enseignement.
-
-    Essaie d'abord une API réelle (Renderfo), puis fallback sur mock_data.
-    """
     if not USE_REAL_APIS:
-        print(f"[Mode Mock] Utilisation {len(mock_data)} ressources d'enseignement locales")
+        print(
+            f"[Mode Mock] Utilisation {len(mock_data)} ressources d'enseignement locales"
+        )
         return mock_data
 
     print("Récupération des enseignants depuis Renderfo...")
     teachers = _fetch_from_url(RENDER_TEACHER_EXPORT_URL)
-    if teachers:
-        print(f"{len(teachers)} ressources d'enseignement chargées")
-        return teachers
+    if not teachers:
+        print(f"Fallback sur mode mock ({len(mock_data)} ressources)")
+        return mock_data
 
-    print(f"Fallback sur mode mock ({len(mock_data)} ressources)")
-    return mock_data
+    print(f"Format Renderfo exemple: {teachers[0]}")
+
+    normalized = []
+    for t in teachers:
+        last = t.get("nameProfessor", "")
+        first = t.get("surnameProfessor", "")
+        mail = t.get("mailProfessor", "")
+
+        for module in t.get("modules", []):
+            module_name = module.get("nameModule", "")
+            module_type = module.get("type", "")
+            skills = module.get("skills", [])
+            groupes = module.get("groupes", [])
+
+            for skill in skills:
+                for groupe in groupes:
+                    normalized.append(
+                        {
+                            "name_teacher": last,
+                            "firstname_teacher": first,
+                            "mail_teacher": mail,
+                            "name_module": module_name,
+                            "type": module_type,
+                            "name_skill": skill.get("nameSkill", ""),
+                            "code_skill": skill.get("codeSkill", ""),
+                            "name_groupe": groupe.get("nameGroupe", ""),
+                            "school_year": "2024-2025",
+                            "name_student": None,
+                            "surname_student": None,
+                            "mail_student": None,
+                        }
+                    )
+
+    print(f"{len(normalized)} ressources d'enseignement normalisées depuis Renderfo")
+    return normalized
 
 
 def print_api_config():
