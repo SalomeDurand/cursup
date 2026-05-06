@@ -5,7 +5,7 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import Icons from 'unplugin-icons/vite'
 import fs from 'fs'
 
-let httpsConfig
+let httpsConfig: { key: Buffer; cert: Buffer } | undefined;
 if (fs.existsSync('/certs/localhost.key') && fs.existsSync('/certs/localhost.crt')) {
   httpsConfig = {
     key: fs.readFileSync('/certs/localhost.key'),
