@@ -139,7 +139,6 @@ const updateStatus = (id: number | string, newStatus: Item['status']) => {
 const deleteItem = async (id: number | string) => {
   if (confirm('Supprimer ce ticket ?')) {
     try {
-      console.log('URL appelée:', `https://localhost:8000/tickets/${id}`)
       await axios.delete(`https://localhost:8000/tickets/${id}`, { withCredentials: true })
       localData.value = localData.value.filter((i) => i.id != id)
     } catch (error) {
