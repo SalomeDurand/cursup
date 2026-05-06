@@ -108,6 +108,24 @@ const sortedData = computed(() => {
   return result
 })
 
+const pageSize = 10;
+const currentPage = ref(1);
+
+const totalPages = computed(() =>
+  Math.max(1, Math.ceil(sortedData.value.length / pageSize))
+);
+
+const paginatedData = computed(() => {
+  const startIndex = (currentPage.value - 1) * pageSize;
+  return sortedData.value.slice(startIndex, startIndex + pageSize);
+});
+
+watch(totalPages, (value) => {
+  if (currentPage.value > value) {
+    currentPage.value = value;
+  }
+});
+
 const getStatusConfig = (status: Item['status']) => {
   switch (status) {
     case 'Résolu':
@@ -147,6 +165,18 @@ const deleteItem = async (id: number | string) => {
     }
   }
 }
+
+const goToPreviousPage = () => {
+  if (currentPage.value > 1) {
+    currentPage.value -= 1;
+  }
+};
+
+const goToNextPage = () => {
+  if (currentPage.value < totalPages.value) {
+    currentPage.value += 1;
+  }
+};
 
 defineExpose({
   localData,
@@ -193,16 +223,18 @@ defineExpose({
       </thead>
 
       <tbody class="divide-y divide-gray-border">
-        <template v-for="item in sortedData" :key="item.id">
-          <tr class="cursor-pointer">
-            <td class="pl-6 pr-10 py-4 font-medium text-sm whitespace-nowrap">#{{ item.id }}</td>
-            <td class="px-4 py-4 min-w-[170px] max-w-[250px]">
-              {{ item.objet }}
-            </td>
-            <td class="px-4 py-4 min-w-[150px] max-w-[250px]">
-              {{ item.demandeur }}
-            </td>
-            <td class="px-4 py-4 whitespace-nowrap">
+      <template v-for="item in paginatedData" :key="item.id">
+        <tr class="cursor-pointer">
+          <td class="pl-6 pr-10 py-4 font-medium text-sm whitespace-nowrap">
+            #{{ item.id }}
+          </td>
+          <td class="px-4 py-4 min-w-[170px] max-w-[250px]">
+            {{ item.objet }}
+          </td>
+          <td class="px-4 py-4 min-w-[150px] max-w-[250px]">
+            {{ item.demandeur }}
+          </td>
+          <td class="px-4 py-4 whitespace-nowrap">
               <span
                 :class="[
                   'inline-flex items-center gap-1.5 px-9 py-1 rounded-md text-sm font-medium',
@@ -294,5 +326,42 @@ defineExpose({
         </template>
       </tbody>
     </table>
+
+    <div
+      v-if="sortedData.length > pageSize"
+      class="flex items-center justify-center gap-3 py-4"
+    >
+      <button
+        type="button"
+        @click="goToPreviousPage"
+        :disabled="currentPage === 1"
+        :class="[
+          'px-3 py-2 rounded border text-sm transition-colors',
+          currentPage === 1
+            ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+            : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+        ]"
+      >
+        Precedent
+      </button>
+
+      <span class="text-sm text-gray-600">
+        Page {{ currentPage }} sur {{ totalPages }}
+      </span>
+
+      <button
+        type="button"
+        @click="goToNextPage"
+        :disabled="currentPage === totalPages"
+        :class="[
+          'px-3 py-2 rounded border text-sm transition-colors',
+          currentPage === totalPages
+            ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+            : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+        ]"
+      >
+        Suivant
+      </button>
+    </div>
   </div>
 </template>
