@@ -246,20 +246,35 @@ def seed_users(db, students_data, teachers_data):
 
     for last, first, email, roles in users:
         hashed = pwd_context.hash("secret")
-        db.execute(text("""
+        db.execute(
+            text("""
             INSERT IGNORE INTO User (last_name, first_name, email, password, roles)
             VALUES (:last, :first, :email, :pwd, :roles)
-        """), {"last": last, "first": first, "email": email,
-               "pwd": hashed, "roles": json.dumps(roles)})
+        """),
+            {
+                "last": last,
+                "first": first,
+                "email": email,
+                "pwd": hashed,
+                "roles": json.dumps(roles),
+            },
+        )
 
     for student in students_data:
         hashed = pwd_context.hash("secret")
-        db.execute(text("""
+        db.execute(
+            text("""
             INSERT IGNORE INTO User (last_name, first_name, email, password, roles)
             VALUES (:last, :first, :email, :pwd, :roles)
-        """), {"last": student["lastName"], "first": student["firstName"],
-               "email": student["email"], "pwd": hashed,
-               "roles": json.dumps(["student"])})
+        """),
+            {
+                "last": student["lastName"],
+                "first": student["firstName"],
+                "email": student["email"],
+                "pwd": hashed,
+                "roles": json.dumps(["student"]),
+            },
+        )
 
     seen_mails = set()
     for teacher in teachers_data:
@@ -268,13 +283,19 @@ def seed_users(db, students_data, teachers_data):
             continue
         seen_mails.add(mail)
         hashed = pwd_context.hash("secret")
-        db.execute(text("""
+        db.execute(
+            text("""
             INSERT IGNORE INTO User (last_name, first_name, email, password, roles)
             VALUES (:last, :first, :email, :pwd, :roles)
-        """), {"last": teacher.get("name_teacher", ""),
-               "first": teacher.get("firstname_teacher", ""),
-               "email": mail, "pwd": hashed,
-               "roles": json.dumps(["teacher"])})
+        """),
+            {
+                "last": teacher.get("name_teacher", ""),
+                "first": teacher.get("firstname_teacher", ""),
+                "email": mail,
+                "pwd": hashed,
+                "roles": json.dumps(["teacher"]),
+            },
+        )
 
     total = len(users) + len(students_data) + len(seen_mails)
     print(f"Users seeded ({total} users)")

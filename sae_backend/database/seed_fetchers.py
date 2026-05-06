@@ -11,9 +11,8 @@ Mode : peut basculer entre APIs réels et données mock.
 
 import json
 import os
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 NEXUS_STUDENTS_EXPORT_URL = "https://api.nexusportal.tech/external/export/students"
@@ -93,7 +92,8 @@ def fetch_students(mock_data: List[Dict]) -> List[Dict]:
 def fetch_teachers(mock_data: List[Dict]) -> List[Dict]:
     if not USE_REAL_APIS:
         print(
-            f"[Mode Mock] Utilisation {len(mock_data)} ressources d'enseignement locales"
+            f"[Mode Mock] Utilisation {len(mock_data)} ressources d'enseignement "
+            "locales"
         )
         return mock_data
 
