@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-api_url = os.getenv("API_URL", "https://localhost:8000")
+api_url = os.getenv("VITE_API_URL", os.getenv("API_URL", "https://localhost:8000"))
 
 GITLAB_CONFIG = {
     "base_url": os.getenv("GITLAB_BASE_URL", "https://forge.univ-lyon1.fr"),

@@ -157,7 +157,7 @@ const updateStatus = (id: number | string, newStatus: Item['status']) => {
 const deleteItem = async (id: number | string) => {
   if (confirm('Supprimer ce ticket ?')) {
     try {
-      await axios.delete(`https://localhost:8000/tickets/${id}`, { withCredentials: true })
+      await axios.delete(`${import.meta.env.VITE_API_URL}/tickets/${id}`, { withCredentials: true })
       localData.value = localData.value.filter((i) => i.id != id)
     } catch (error) {
       console.error('Erreur lors de la suppression du ticket :', error)

@@ -38,7 +38,7 @@ const handleLogin = async () => {
     formData.append("username", email.value)
     formData.append("password", password.value)
 
-    const response = await axios.post('https://localhost:8000/api/auth/login', formData)
+    const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/login`, formData)
     userStore.login(response.data.access_token)
 
     if (userStore.roles.includes('admin')) {
@@ -81,7 +81,7 @@ const handleSubmit = () => {
 }
 
 const gitlabCas = () => {
-  window.location.href = "https://localhost:8000/gitlab/";
+  window.location.href = `${import.meta.env.VITE_API_URL}/gitlab/`;
 }
 </script>
 

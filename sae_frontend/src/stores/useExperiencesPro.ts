@@ -28,7 +28,7 @@ const experiences = ref<Experience[]>([])
 export function useExperiences() {
 
   async function fetchExperiences() {
-    const res = await fetch('https://localhost:8000/experiences/get_experiences')
+    const res = await fetch(`${import.meta.env.VITE_API_URL}/experiences/get_experiences`)
     const data = await res.json()
 
     experiences.value = data.map((exp: ExperienceFromAPI) => ({
@@ -45,7 +45,7 @@ export function useExperiences() {
   }
 
   async function addExperience(exp: Experience) {
-    await fetch('https://localhost:8000/experiences/add_experience', {
+    await fetch(`${import.meta.env.VITE_API_URL}/experiences/add_experience`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -63,7 +63,7 @@ export function useExperiences() {
   }
 
   async function removeExperience(id: number) {
-    await fetch(`https://localhost:8000/experiences/${id}`, {
+    await fetch(`${import.meta.env.VITE_API_URL}/experiences/${id}`, {
       method: 'DELETE',
     })
 

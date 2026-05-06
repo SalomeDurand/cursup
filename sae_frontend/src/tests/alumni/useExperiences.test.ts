@@ -70,7 +70,7 @@ describe('useExperiences', () => {
     await removeExperience(1)
 
     expect(fetch).toHaveBeenCalledWith(
-      'https://localhost:8000/experiences/1',
+      `${import.meta.env.VITE_API_URL}/experiences/1`,
       { method: 'DELETE' }
     )
 
