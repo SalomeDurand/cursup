@@ -298,7 +298,23 @@ def seed_users(db, students_data, teachers_data):
         )
 
     total = len(users) + len(students_data) + len(seen_mails)
-    print(f"Users seeded ({total} users)")
+    print("\n=== Comptes créés ===")
+
+    print("\nÉtudiants :")
+    for student in students_data:
+        print(f" - {student['email']} / secret")
+
+    print("\nEnseignants :")
+    for teacher in teachers_data:
+        mail = teacher.get("mail_teacher")
+        if mail:
+            print(f" - {mail} / secret")
+
+    print("\nComptes système :")
+    for _, _, email, roles in users:
+        print(f" - {email} ({', '.join(roles)}) / secret")
+
+    print(f"\nUsers seeded ({total} users)")
 
 
 def seed_students_from_api(db, students_data):

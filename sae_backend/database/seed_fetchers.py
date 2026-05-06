@@ -69,7 +69,6 @@ def fetch_students(mock_data: List[Dict]) -> List[Dict]:
 
     students = _fetch_from_url(NEXUS_STUDENTS_EXPORT_URL, headers)
     if students:
-        print(f"Format Nexus exemple: {students[0]}")
         normalized = []
         for s in students:
             first = s.get("firstName", "")
@@ -85,25 +84,16 @@ def fetch_students(mock_data: List[Dict]) -> List[Dict]:
         print(f"{len(normalized)} étudiants normalisés depuis Nexus")
         return normalized
 
-    print(f"Fallback sur mode mock ({len(mock_data)} étudiants)")
     return mock_data
 
 
 def fetch_teachers(mock_data: List[Dict]) -> List[Dict]:
     if not USE_REAL_APIS:
-        print(
-            f"[Mode Mock] Utilisation {len(mock_data)} ressources d'enseignement "
-            "locales"
-        )
         return mock_data
 
-    print("Récupération des enseignants depuis Renderfo...")
     teachers = _fetch_from_url(RENDER_TEACHER_EXPORT_URL)
     if not teachers:
-        print(f"Fallback sur mode mock ({len(mock_data)} ressources)")
         return mock_data
-
-    print(f"Format Renderfo exemple: {teachers[0]}")
 
     normalized = []
     for t in teachers:
@@ -136,7 +126,6 @@ def fetch_teachers(mock_data: List[Dict]) -> List[Dict]:
                         }
                     )
 
-    print(f"{len(normalized)} ressources d'enseignement normalisées depuis Renderfo")
     return normalized
 
 
