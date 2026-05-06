@@ -7,7 +7,7 @@ from core.config import settings
 from core.database.database import get_db
 from database.seed import run_seed
 from fastapi import Depends, FastAPI
-from routers import auth, data_import, experiences, student_data, gitlab, tickets, users
+from routers import auth, data_import, experiences, gitlab, student_data, tickets, users
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.middleware.cors import CORSMiddleware
@@ -50,7 +50,7 @@ app.include_router(users.router, prefix=settings.API_STR, tags=["Users"])
 app.include_router(data_router, prefix="/api", tags=["Data"])
 app.include_router(experiences.router, tags=["Experiences"])
 app.include_router(tickets.router, tags=["Tickets"])
-router.include_router(gitlab.router, tags=["GitLab"])
+app.include_router(gitlab.router, tags=["GitLab"])
 app.include_router(data_import.router, tags=["DataImport"])
 app.include_router(student_data.router, tags=["StudentData"])
 
