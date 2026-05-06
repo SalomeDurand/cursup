@@ -156,6 +156,21 @@ watch(
   }
 )
 
+const annotationPageSize = ref(5)
+const annotationCurrentPage = ref(1)
+
+const paginatedAnnotations = computed(() => {
+  if (!selectedStudentData.value) return []
+  const start = (annotationCurrentPage.value - 1) * annotationPageSize.value
+  const end = start + annotationPageSize.value
+  return selectedStudentData.value.annotations.slice(start, end)
+})
+
+const annotationTotalPages = computed(() => {
+  if (!selectedStudentData.value) return 1
+  return Math.ceil(selectedStudentData.value.annotations.length / annotationPageSize.value)
+})
+
 const handleSelectStudent = (studentId: number) => {
   activeCard.value = studentId
   activeIndex.value = 0
@@ -193,6 +208,18 @@ const projectsByLevel = computed(() => {
     .map(([level, projets]) => ({ level, projets }))
     .sort((a, b) => a.level.localeCompare(b.level))
 })
+
+const goToPreviousAnnotationsPage = () => {
+  if (annotationCurrentPage.value > 1) {
+    annotationCurrentPage.value -= 1
+  }
+}
+
+const goToNextAnnotationsPage = () => {
+  if (annotationCurrentPage.value < annotationTotalPages.value) {
+    annotationCurrentPage.value += 1
+  }
+}
 
 defineExpose({ handleSelectStudent, activeCard, setActive, activeIndex, projectsByLevel, getStatusIcon })
 </script>
@@ -239,9 +266,49 @@ defineExpose({ handleSelectStudent, activeCard, setActive, activeIndex, projects
 
           <template #tab-annotations>
             <h2 class="text-lg font-semibold mb-4">Annotations</h2>
-            <div v-for="(annotation, index) in selectedStudentData.annotations" :key="index">
-              <AnnotationComponent :label="annotation.content" :type="annotation.type" :author="annotation.author"
-                :date="annotation.date" />
+            <div v-for="(annotation, index) in paginatedAnnotations" :key="index">
+              <AnnotationComponent
+                :label="annotation.content"
+                :type="annotation.type"
+                :author="annotation.author"
+                :date="annotation.date"
+              />
+            </div>
+            <div
+              v-if="selectedStudentData.annotations.length > annotationPageSize"
+              class="flex items-center justify-center gap-3 pt-2"
+            >
+              <button
+                type="button"
+                @click="goToPreviousAnnotationsPage"
+                :disabled="annotationCurrentPage === 1"
+                :class="[
+                  'px-3 py-2 rounded border text-sm transition-colors',
+                  annotationCurrentPage === 1
+                    ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                ]"
+              >
+                Precedent
+              </button>
+
+              <span class="text-sm text-gray-600">
+                Page {{ annotationCurrentPage }} sur {{ annotationTotalPages }}
+              </span>
+
+              <button
+                type="button"
+                @click="goToNextAnnotationsPage"
+                :disabled="annotationCurrentPage === annotationTotalPages"
+                :class="[
+                  'px-3 py-2 rounded border text-sm transition-colors',
+                  annotationCurrentPage === annotationTotalPages
+                    ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                ]"
+              >
+                Suivant
+              </button>
             </div>
           </template>
 

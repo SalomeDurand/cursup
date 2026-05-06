@@ -38,10 +38,6 @@ onMounted(async () => {
   await studentStore.fetchStudents(selectedYear.value)
 })
 
-watch(selectedYear, async (newYear) => {
-  studentStore.selectedYear = newYear
-  await studentStore.fetchGrades(undefined, undefined, newYear)
-})
 
 const filteredUeData = computed(() => {
   const student = studentStore.currentStudentGrades
@@ -77,6 +73,30 @@ const filteredAnnotationsData = computed(() => {
   return annotationsData.filter(a => a.year === selectedYear.value)
 })
 
+const annotationPageSize = 5
+const annotationCurrentPage = ref(1)
+
+const annotationTotalPages = computed(() =>
+  Math.max(1, Math.ceil(filteredAnnotationsData.value.length / annotationPageSize))
+)
+
+const paginatedAnnotations = computed(() => {
+  const startIndex = (annotationCurrentPage.value - 1) * annotationPageSize
+  return filteredAnnotationsData.value.slice(startIndex, startIndex + annotationPageSize)
+})
+
+watch(annotationTotalPages, (value) => {
+  if (annotationCurrentPage.value > value) {
+    annotationCurrentPage.value = value
+  }
+})
+
+watch(selectedYear, async (newYear) => {
+  studentStore.selectedYear = newYear
+  annotationCurrentPage.value = 1
+  await studentStore.fetchGrades(undefined, undefined, newYear)
+})
+
 const getStatusIcon = (status: string): Component => {
   if (status === 'valid') return CheckCircle
   if (status === 'invalid') return Cancel
@@ -94,6 +114,18 @@ const activeIndex = ref(Number(route.query.tab) || 0)
 
 const setActive = (index: number) => {
   activeIndex.value = index
+}
+
+const goToPreviousAnnotationsPage = () => {
+  if (annotationCurrentPage.value > 1) {
+    annotationCurrentPage.value -= 1
+  }
+}
+
+const goToNextAnnotationsPage = () => {
+  if (annotationCurrentPage.value < annotationTotalPages.value) {
+    annotationCurrentPage.value += 1
+  }
 }
 
 defineExpose({
@@ -157,13 +189,49 @@ defineExpose({
         <div v-show="activeIndex === 1" class="p-4 space-y-6 bg-white rounded-md mx-4 mb-4">
         <h2 class="text-lg font-semibold">Annotations</h2>
         <AnnotationComponent
-          v-for="(annotation, index) in filteredAnnotationsData"
+          v-for="(annotation, index) in paginatedAnnotations"
           :key="index"
           :type="annotation.type"
           :label="annotation.label"
           :author="annotation.author"
           :date="annotation.date"
         />
+        <div
+          v-if="filteredAnnotationsData.length > annotationPageSize"
+          class="flex items-center justify-center gap-3 pt-2"
+        >
+          <button
+            type="button"
+            @click="goToPreviousAnnotationsPage"
+            :disabled="annotationCurrentPage === 1"
+            :class="[
+              'px-3 py-2 rounded border text-sm transition-colors',
+              annotationCurrentPage === 1
+                ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+                : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+            ]"
+          >
+            Precedent
+          </button>
+
+          <span class="text-sm text-gray-600">
+            Page {{ annotationCurrentPage }} sur {{ annotationTotalPages }}
+          </span>
+
+          <button
+            type="button"
+            @click="goToNextAnnotationsPage"
+            :disabled="annotationCurrentPage === annotationTotalPages"
+            :class="[
+              'px-3 py-2 rounded border text-sm transition-colors',
+              annotationCurrentPage === annotationTotalPages
+                ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+                : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+            ]"
+          >
+            Suivant
+          </button>
+        </div>
         </div>
     </slot>
     </div>

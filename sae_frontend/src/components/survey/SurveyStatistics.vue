@@ -1,10 +1,27 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useSurveyStore, type Survey, type Question } from '@/stores/surveyStore'
 import type { Student } from '@/types/student'
 
 const surveyStore = useSurveyStore()
 const selectedSurveyId = ref<number | null>(null)
+const pageSize = 5
+const currentPage = ref(1)
+
+const totalPages = computed(() =>
+  Math.max(1, Math.ceil(surveyStore.surveys.length / pageSize))
+)
+
+const paginatedSurveys = computed(() => {
+  const startIndex = (currentPage.value - 1) * pageSize
+  return surveyStore.surveys.slice(startIndex, startIndex + pageSize)
+})
+
+watch(totalPages, value => {
+  if (currentPage.value > value) {
+    currentPage.value = value
+  }
+})
 
 const selectedSurvey = computed(() =>
   surveyStore.surveys.find((s) => s.id === selectedSurveyId.value),
@@ -165,6 +182,18 @@ function getGroupLabel(group?: string): string {
   return group
 }
 
+function goToPreviousPage() {
+  if (currentPage.value > 1) {
+    currentPage.value -= 1
+  }
+}
+
+function goToNextPage() {
+  if (currentPage.value < totalPages.value) {
+    currentPage.value += 1
+  }
+}
+
 defineExpose({ selectedSurveyId, viewDetails, backToList, getResponseRateColor, getGroupLabel, questionStats, stats })
 </script>
 
@@ -179,7 +208,7 @@ defineExpose({ selectedSurveyId, viewDetails, backToList, getResponseRateColor, 
 
       <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div
-          v-for="survey in surveyStore.surveys"
+          v-for="survey in paginatedSurveys"
           :key="survey.id"
           class="bg-white border border-gray-border rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer"
           @click="viewDetails(survey.id)"
@@ -196,6 +225,43 @@ defineExpose({ selectedSurveyId, viewDetails, backToList, getResponseRateColor, 
             <span class="text-sm text-gray-500">réponse(s)</span>
           </div>
         </div>
+      </div>
+
+      <div
+        v-if="surveyStore.surveys.length > pageSize"
+        class="flex items-center justify-center gap-3 mt-6"
+      >
+        <button
+          type="button"
+          @click="goToPreviousPage"
+          :disabled="currentPage === 1"
+          :class="[
+            'px-3 py-2 rounded border text-sm transition-colors',
+            currentPage === 1
+              ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+              : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+          ]"
+        >
+          Precedent
+        </button>
+
+        <span class="text-sm text-gray-600">
+          Page {{ currentPage }} sur {{ totalPages }}
+        </span>
+
+        <button
+          type="button"
+          @click="goToNextPage"
+          :disabled="currentPage === totalPages"
+          :class="[
+            'px-3 py-2 rounded border text-sm transition-colors',
+            currentPage === totalPages
+              ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+              : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+          ]"
+        >
+          Suivant
+        </button>
       </div>
     </div>
 

@@ -28,7 +28,12 @@ def authenticate_user(user_number: str, password: str, db: Session) -> Optional[
         print("Utilisateur non trouvé")
         return None
 
-    if not verify_password(password, user["hashed_password"]):
+    try:
+        hashed_pw = user["hashed_password"]
+    except KeyError:
+        return None
+
+    if not verify_password(password, hashed_pw):
         print("Mot de passe incorrect")
         return None
 
