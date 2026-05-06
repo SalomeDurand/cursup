@@ -6,12 +6,23 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import App from './App.vue'
 import Toast from 'vue-toastification'
 import 'vue-toastification/dist/index.css'
+import { useUserStore } from './stores/userStore.ts'
 
 const app = createApp(App)
 
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 app.use(pinia)
+
+const userStore = useUserStore()
+const urlParams = new URLSearchParams(window.location.search)
+const token = urlParams.get('token')
+
+if (token) {
+  userStore.login(token)
+  const cleanUrl = window.location.origin + window.location.pathname
+  window.history.replaceState({}, document.title, cleanUrl)
+}
 
 app.use(Toast, {
   position: 'top-right',

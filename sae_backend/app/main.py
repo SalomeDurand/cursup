@@ -5,7 +5,7 @@ from api.data.data_routes import router as data_router
 from core.config import settings
 from core.database.database import get_db
 from fastapi import Depends, FastAPI
-from routers import auth, experiences, tickets, users
+from routers import auth, experiences, gitlab, tickets, users
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.middleware.cors import CORSMiddleware
@@ -19,6 +19,7 @@ router.add_middleware(
     allow_origins=[
         "https://localhost:8080",
         "https://127.0.0.1:8080",
+        "https://cursup.clem0213.com",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -30,6 +31,7 @@ router.include_router(users.router, prefix=settings.API_STR, tags=["Users"])
 router.include_router(data_router, prefix="/api", tags=["Data"])
 router.include_router(experiences.router, tags=["Experiences"])
 router.include_router(tickets.router, tags=["Tickets"])
+router.include_router(gitlab.router, tags=["GitLab"])
 
 
 @router.get("/")

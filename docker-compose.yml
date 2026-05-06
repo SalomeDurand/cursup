@@ -44,6 +44,5 @@ services:
       - ./certs:/certs:ro
     depends_on:
       - backend
-
 volumes:
   sae_db_data:

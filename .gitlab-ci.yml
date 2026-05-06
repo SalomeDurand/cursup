@@ -3,6 +3,7 @@ stages:
   - test
   - build
   - quality
+  - deploy
 
 backend_lint:
   stage: lint
@@ -93,3 +94,30 @@ sonarqube:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*|fix\/.*)$/
+deploy:
+  stage: deploy
+  timeout: 20 minutes
+  tags:
+    - sae-host
+  script:
+    - echo '>>> Copie du .env...'
+    - cp /var/www/cursup.clem0213.com/sae_anne_3/.env .env
+    - cp /var/www/cursup.clem0213.com/sae_anne_3/sae_backend/app/core/database/.env .env
+
+    - echo '>>> Rebuild avec les Dockerfile.prod...'
+    - docker compose -p sae_anne_3 -f docker-compose.prod.yml build --no-cache  
+    - docker compose -p sae_anne_3 -f docker-compose.prod.yml up -d --force-recreate
+
+    - echo '>>> Nettoyage...'
+    - docker image prune -f
+
+    - echo '>>> Conteneurs actifs :'
+    - docker compose -p sae_anne_3 -f docker-compose.prod.yml ps
+  needs:
+    - sonarqube
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+      when: on_success
+  environment:
+    name: production
+    url: https://cursup.clem0213.com
