@@ -3,8 +3,7 @@ from sqlalchemy.orm import Session
 
 
 def ensure_teacher_table(db: Session):
-    db.execute(
-        text("""
+    db.execute(text("""
             CREATE TABLE IF NOT EXISTS Teacher (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 firstname_teacher VARCHAR(255),
@@ -22,8 +21,7 @@ def ensure_teacher_table(db: Session):
 
                 school_year VARCHAR(20)
             )
-        """)
-    )
+        """))
     db.commit()
 
 
@@ -44,11 +42,9 @@ def bulk_insert_teacher_resources(db: Session, records: list[dict]):
                 "name_skill": record.get("name_skill"),
                 "code_skill": record.get("code_skill"),
                 "name_groupe": record.get("name_groupe"),
-
                 "student_first_name": record.get("student_first_name"),
                 "student_last_name": record.get("student_last_name"),
                 "mail_student": record.get("mail_student"),
-
                 "school_year": record.get("school_year"),
             }
         )
@@ -113,10 +109,7 @@ def get_teacher_professors(db: Session, school_year: str | None = None):
 
     result = db.execute(text(query), params)
 
-    return [
-        row._mapping["mail_teacher"]
-        for row in result.fetchall()
-    ]
+    return [row._mapping["mail_teacher"] for row in result.fetchall()]
 
 
 def get_teacher_resources(
@@ -201,11 +194,7 @@ def get_teacher_resources(
                 "students": [],
             }
 
-        if (
-            r["student_first_name"]
-            or r["student_last_name"]
-            or r["mail_student"]
-        ):
+        if r["student_first_name"] or r["student_last_name"] or r["mail_student"]:
             module_groups[group_key]["students"].append(
                 {
                     "student_first_name": r["student_first_name"],
