@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch} from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
 import ElementSidebar from '@/components/common/ElementSidebar.vue'
@@ -36,9 +36,9 @@ const sections = [
     label: 'Administration',
     links: [
       { label: 'Tableau de bord', href: '/admin/dashboard', icon: Dashboard },
-      { label: 'Paramètres de l\'application', href: '/admin/parameters', icon: Setting },
+      { label: "Paramètres de l'application", href: '/admin/parameters', icon: Setting },
       { label: 'Accès Utilisateurs', href: '/admin/user-access', icon: Forbidden },
-      { label: 'Ticket', href: '/admin/Ticket', icon: Ticket },
+      { label: 'Ticket', href: '/admin/tickets', icon: Ticket },
       { label: 'Import Données', href: '/admin/import-data', icon: Storage },
       { label: 'Supervision Liens', href: '/admin/link-monitoring', icon: Link },
       { label: 'Paramètres', href: '/admin/settings', icon: Setting },
@@ -113,29 +113,27 @@ const sections = [
 ]
 
 const isAdmin = roles.includes('admin')
-const visibleSections = isAdmin
-  ? sections
-  : sections.filter(s => roles.includes(s.role))
+const visibleSections = isAdmin ? sections : sections.filter((s) => roles.includes(s.role))
 
 const openSections = ref<Record<string, boolean>>(
   Object.fromEntries(
-    visibleSections.map(s => {
+    visibleSections.map((s) => {
       const isActive = route.path.startsWith(`/${s.role}`)
       return [s.role, isActive]
-    })
-  )
+    }),
+  ),
 )
 watch(
   () => route.path,
   (newPath) => {
-    visibleSections.forEach(s => {
+    visibleSections.forEach((s) => {
       if (newPath.startsWith(`/${s.role}`)) {
         openSections.value[s.role] = true
       } else if (isAdmin) {
         openSections.value[s.role] = false
       }
     })
-  }
+  },
 )
 
 function toggleSection(role: string) {
@@ -147,20 +145,15 @@ function toggleSection(role: string) {
   <div v-if="props.open" class="fixed inset-0 bg-black/40 z-20 md:hidden" @click="emit('close')" />
 
   <nav
-    class="fixed z-30 flex flex-col bg-blue-dark text-white
-           transition-transform duration-300 ease-in-out
-           w-full top-0 left-0 right-0
-           md:inset-y-0 md:left-0 md:w-60 md:right-auto"
-    :class="props.open
-      ? 'translate-y-0 md:translate-x-0'
-      : '-translate-y-full md:-translate-x-full md:translate-y-0'"
+    class="fixed z-30 flex flex-col bg-blue-dark text-white transition-transform duration-300 ease-in-out w-full top-0 left-0 right-0 md:inset-y-0 md:left-0 md:w-60 md:right-auto"
+    :class="
+      props.open
+        ? 'translate-y-0 md:translate-x-0'
+        : '-translate-y-full md:-translate-x-full md:translate-y-0'
+    "
   >
     <div class="flex items-center justify-between px-4 my-4">
-      <img
-        src="../../assets/logo_wite.png"
-        alt="Logo"
-        class="w-24 h-24 object-contain mx-auto"
-      />
+      <img src="../../assets/logo_wite.png" alt="Logo" class="w-24 h-24 object-contain mx-auto" />
       <button
         class="md:hidden p-2 rounded-md text-white/70 hover:text-white hover:bg-white/10 transition-colors"
         @click="emit('close')"
@@ -173,14 +166,15 @@ function toggleSection(role: string) {
 
     <div class="space-y-1 overflow-y-auto">
       <template v-for="(section, index) in visibleSections" :key="section.role">
-
         <div v-if="index > 0" class="mx-4 my-2 border-t border-white/10" />
 
         <button
           class="w-full flex items-center justify-between px-4 pt-3 pb-1 text-left group"
           @click="toggleSection(section.role)"
         >
-          <span class="text-[10px] font-bold uppercase tracking-widest group-hover:text-white/60 transition-colors">
+          <span
+            class="text-[10px] font-bold uppercase tracking-widest group-hover:text-white/60 transition-colors"
+          >
             {{ section.label }}
           </span>
           <ChevronDown
@@ -201,7 +195,6 @@ function toggleSection(role: string) {
             :icon="link.icon"
           />
         </div>
-
       </template>
     </div>
   </nav>
