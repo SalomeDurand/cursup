@@ -17,14 +17,14 @@ export const useTicketStore = defineStore('ticket', () => {
   const tickets = ref<Item[]>([])
 
   async function fetchTickets() {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/tickets`)
+    const res = await fetch(`${import.meta.env.VITE_API_URL}/tickets/`)
     if (!res.ok) throw new Error("Error API tickets")
     const data: Item[] = await res.json()
     tickets.value = data
   }
 
   async function addTicket(ticket: Omit<Item, 'id'>) {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/tickets`, {
+    const res = await fetch(`${import.meta.env.VITE_API_URL}/tickets/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(ticket)

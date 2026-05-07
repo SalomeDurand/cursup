@@ -13,7 +13,6 @@ from starlette.middleware.cors import CORSMiddleware
 router = FastAPI(
     title=settings.PROJECT_NAME, openapi_url=f"{settings.API_STR}/openapi.json"
 )
-
 router.add_middleware(
     CORSMiddleware,
     allow_origins=[
