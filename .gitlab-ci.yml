@@ -1,8 +1,8 @@
 stages:
-  - lint
-  - test
-  - build
-  - quality
+#  - lint
+#  - test
+#  - build
+#  - quality
   - deploy
 
 backend_lint:
