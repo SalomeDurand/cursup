@@ -7,7 +7,16 @@ from core.config import settings
 from core.database.database import get_db
 from database.seed import run_seed
 from fastapi import Depends, FastAPI
-from routers import auth, admin, data_import, experiences, gitlab, student_data, tickets, users
+from routers import (
+    admin,
+    auth,
+    data_import,
+    experiences,
+    gitlab,
+    student_data,
+    tickets,
+    users,
+)
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.middleware.cors import CORSMiddleware

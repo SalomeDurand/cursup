@@ -1,8 +1,7 @@
 import pytest
-from unittest.mock import patch
-from fastapi import HTTPException
-from auth.role_checker import RoleChecker
 from auth.jwt_handler import create_access_token
+from auth.role_checker import RoleChecker
+from fastapi import HTTPException
 
 
 def make_token(roles: list) -> str:
