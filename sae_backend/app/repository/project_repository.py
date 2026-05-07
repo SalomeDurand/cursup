@@ -3,11 +3,17 @@ from sqlalchemy.orm import Session
 
 
 def _column_exists(db: Session, table_name: str, column_name: str) -> bool:
-    result = db.execute(
-        text(f"SHOW COLUMNS FROM {table_name} LIKE :column_name"),
-        {"column_name": column_name},
-    ).fetchone()
-    return result is not None
+    dialect = db.bind.dialect.name
+
+    if dialect == "sqlite":
+        result = db.execute(text(f"PRAGMA table_info({table_name})")).fetchall()
+        return any(row[1] == column_name for row in result)
+    else:
+        result = db.execute(
+            text(f"SHOW COLUMNS FROM {table_name} LIKE :column_name"),
+            {"column_name": column_name},
+        ).fetchone()
+        return result is not None
 
 
 def ensure_project_table(db: Session):
