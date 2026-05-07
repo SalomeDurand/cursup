@@ -1,135 +1,196 @@
-"""
-Test suite for student matching strategy (normalization + fuzzy matching)
-"""
+import pytest
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
+from utils.student_matcher import (
+    find_student_by_name,
+    get_student_email_by_name,
+    normalize_api_data,
+    normalize_name,
+    upsert_student_profile,
+)
 
-from utils.student_matcher import normalize_name
-
-
-def test_normalize_name_lowercase():
-    """Test that normalize_name converts to lowercase"""
-    assert normalize_name("Dupont") == "dupont"
-    assert normalize_name("ALICE") == "alice"
-    assert normalize_name("MaRtIn") == "martin"
-
-
-def test_normalize_name_accents():
-    """Test that normalize_name removes accents"""
-    assert normalize_name("François") == "francois"
-    assert normalize_name("José") == "jose"
-    assert normalize_name("Côté") == "cote"
-    assert normalize_name("Dupönt") == "dupont"
+engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
-def test_normalize_name_whitespace():
-    """Test that normalize_name trims whitespace"""
-    assert normalize_name("  Alice  ") == "alice"
-    assert normalize_name("\t Bob \n") == "bob"
-    assert normalize_name("Clara ") == "clara"
+@pytest.fixture
+def db():
+    session = TestingSessionLocal()
+    with engine.connect() as conn:
+        conn.execute(text("""
+            CREATE TABLE IF NOT EXISTS StudentProfile (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email VARCHAR(255) NOT NULL UNIQUE,
+                last_name VARCHAR(255) NOT NULL,
+                first_name VARCHAR(255) NOT NULL,
+                last_name_normalized VARCHAR(255) NOT NULL,
+                first_name_normalized VARCHAR(255) NOT NULL
+            )
+        """))
+        conn.commit()
+    try:
+        yield session
+    finally:
+        session.close()
+        with engine.connect() as conn:
+            conn.execute(text("DROP TABLE IF EXISTS StudentProfile"))
+            conn.commit()
 
 
-def test_normalize_name_combined():
-    """Test normalization with multiple transformations"""
-    assert normalize_name("  JOSÉ François  ") == "jose francois"
-    assert normalize_name("Côté-Dupönt") == "cote-dupont"
-    assert normalize_name("D'Árcy") == "d'arcy"
+# --- normalize_name ---
 
 
-def test_matching_scenario_1():
-    """Test matching scenario 1: Grades API format"""
-    api_last = normalize_name("Dupont")
-    api_first = normalize_name("Alice")
+class TestNormalizeName:
+    def test_lowercase(self):
+        assert normalize_name("DUPONT") == "dupont"
 
-    db_last = normalize_name("Dupont")
-    db_first = normalize_name("Alice")
+    def test_strips_whitespace(self):
+        assert normalize_name("  alice  ") == "alice"
 
-    assert api_last == db_last
-    assert api_first == db_first
-    print("Matching scenario 1 (Grades API) works!")
+    def test_removes_accents(self):
+        assert normalize_name("Éléonore") == "eleonore"
+        assert normalize_name("Ançois") == "ancois"
+        assert normalize_name("Héloïse") == "heloise"
 
+    def test_preserves_hyphen(self):
+        assert normalize_name("Jean-Pierre") == "jean-pierre"
 
-def test_matching_scenario_2():
-    """Test matching scenario 2: Internships API format"""
-    api_last = normalize_name("martin")
-    api_first = normalize_name("bob")
+    def test_empty_string(self):
+        assert normalize_name("") == ""
 
-    db_last = normalize_name("Martin")
-    db_first = normalize_name("Bob")
+    def test_none_returns_empty(self):
+        assert normalize_name(None) == ""
 
-    assert api_last == db_last
-    assert api_first == db_first
-    print("Matching scenario 2 (Internships API) works!")
+    def test_already_normalized(self):
+        assert normalize_name("dupont") == "dupont"
 
-
-def test_matching_scenario_3():
-    """Test matching scenario 3: Student list API format with accents"""
-    api_last = normalize_name("Bërnard")
-    api_first = normalize_name("CLARA")
-
-    db_last = normalize_name("Bernard")
-    db_first = normalize_name("Clara")
-
-    assert api_last == db_last
-    assert api_first == db_first
-    print("Matching scenario 3 (Student List API) works!")
+    def test_mixed_case_and_accents(self):
+        assert normalize_name("BÉATRICE") == "beatrice"
 
 
-def test_api_adapters_mapping():
-    """Test that API field mappings are correctly defined"""
-    from utils.api_adapters import (
-        GRADES_API_FIELD_MAPPING,
-        INTERNSHIPS_API_FIELD_MAPPING,
-        STUDENT_LIST_API_FIELD_MAPPING,
-    )
-
-    assert "first_name" in GRADES_API_FIELD_MAPPING
-    assert "last_name" in GRADES_API_FIELD_MAPPING
-
-    assert "first_name" in INTERNSHIPS_API_FIELD_MAPPING
-    assert "last_name" in INTERNSHIPS_API_FIELD_MAPPING
-
-    assert "first_name" in STUDENT_LIST_API_FIELD_MAPPING
-    assert "last_name" in STUDENT_LIST_API_FIELD_MAPPING
-
-    print("All API field mappings defined!")
+# --- upsert_student_profile ---
 
 
-def test_api_adapters_parse_logic():
-    """Test that parse functions can be imported and called"""
-    from utils.api_adapters import GRADES_API_FIELD_MAPPING, normalize_api_data
+class TestUpsertStudentProfile:
+    def test_insert_new_profile(self, db):
+        student_id = upsert_student_profile(db, "alice@test.fr", "Alice", "Dupont")
+        assert isinstance(student_id, int)
+        assert student_id > 0
 
-    mock_data = {
-        "studentName": "Dupont",
-        "studentFirstName": "Alice",
-        "ues": [],
-    }
+    def test_insert_stores_normalized_names(self, db):
+        upsert_student_profile(db, "alice@test.fr", "Éléonore", "Dupont")
+        with engine.connect() as conn:
+            row = conn.execute(
+                text(
+                    "SELECT first_name_normalized, last_name_normalized FROM "
+                    "StudentProfile WHERE email = 'alice@test.fr'"
+                )
+            ).fetchone()
+        assert row[0] == "eleonore"
+        assert row[1] == "dupont"
 
-    result = normalize_api_data(mock_data, GRADES_API_FIELD_MAPPING)
+    def test_update_existing_profile(self, db):
+        id1 = upsert_student_profile(db, "alice@test.fr", "Alice", "Dupont")
+        id2 = upsert_student_profile(db, "alice@test.fr", "Alice", "Martin")
+        assert id1 == id2
+        with engine.connect() as conn:
+            row = conn.execute(
+                text(
+                    "SELECT last_name FROM StudentProfile WHERE email = 'alice@test.fr'"
+                )
+            ).fetchone()
+        assert row[0] == "Martin"
 
-    assert result["first_name"] == "Alice"
-    assert result["last_name"] == "Dupont"
-    print("API data normalization works!")
+    def test_two_different_students(self, db):
+        id1 = upsert_student_profile(db, "alice@test.fr", "Alice", "Dupont")
+        id2 = upsert_student_profile(db, "bob@test.fr", "Bob", "Martin")
+        assert id1 != id2
 
 
-if __name__ == "__main__":
-    print("\n Running Student Matching Strategy Tests...\n")
+# --- find_student_by_name ---
 
-    test_normalize_name_lowercase()
-    print("✓ Lowercase normalization")
 
-    test_normalize_name_accents()
-    print("✓ Accent removal")
+class TestFindStudentByName:
+    def test_found(self, db):
+        upsert_student_profile(db, "alice@test.fr", "Alice", "Dupont")
+        result = find_student_by_name(db, "Alice", "Dupont")
+        assert result is not None
+        assert result[1] == "alice@test.fr"
 
-    test_normalize_name_whitespace()
-    print("✓ Whitespace trimming")
+    def test_not_found(self, db):
+        result = find_student_by_name(db, "Inconnu", "Personne")
+        assert result is None
 
-    test_normalize_name_combined()
-    print("✓ Combined transformations")
+    def test_case_insensitive(self, db):
+        upsert_student_profile(db, "alice@test.fr", "Alice", "Dupont")
+        result = find_student_by_name(db, "ALICE", "DUPONT")
+        assert result is not None
+        assert result[1] == "alice@test.fr"
 
-    test_matching_scenario_1()
-    test_matching_scenario_2()
-    test_matching_scenario_3()
+    def test_accent_insensitive(self, db):
+        upsert_student_profile(db, "eleo@test.fr", "Éléonore", "Dupont")
+        result = find_student_by_name(db, "Eleonore", "Dupont")
+        assert result is not None
+        assert result[1] == "eleo@test.fr"
 
-    test_api_adapters_mapping()
-    test_api_adapters_parse_logic()
+    def test_returns_tuple_with_id_and_email(self, db):
+        upsert_student_profile(db, "alice@test.fr", "Alice", "Dupont")
+        result = find_student_by_name(db, "Alice", "Dupont")
+        assert isinstance(result, tuple)
+        assert len(result) == 2
 
-    print("\n ALL TESTS PASSED! Matching strategy is working correctly!\n")
+
+# --- get_student_email_by_name ---
+
+
+class TestGetStudentEmailByName:
+    def test_found(self, db):
+        upsert_student_profile(db, "alice@test.fr", "Alice", "Dupont")
+        email = get_student_email_by_name(db, "Alice", "Dupont")
+        assert email == "alice@test.fr"
+
+    def test_not_found_returns_none(self, db):
+        email = get_student_email_by_name(db, "Inconnu", "Personne")
+        assert email is None
+
+    def test_accent_insensitive(self, db):
+        upsert_student_profile(db, "heloise@test.fr", "Héloïse", "Bernard")
+        email = get_student_email_by_name(db, "Heloise", "Bernard")
+        assert email == "heloise@test.fr"
+
+
+# --- normalize_api_data ---
+
+
+class TestNormalizeApiData:
+    def test_basic_mapping(self):
+        data = {"studentFirstName": "Alice", "studentName": "Dupont"}
+        mapping = {"first_name": "studentFirstName", "last_name": "studentName"}
+        result = normalize_api_data(data, mapping)
+        assert result["first_name"] == "Alice"
+        assert result["last_name"] == "Dupont"
+
+    def test_default_keys_when_no_mapping(self):
+        data = {"first_name": "Alice", "last_name": "Dupont"}
+        result = normalize_api_data(data, {})
+        assert result["first_name"] == "Alice"
+        assert result["last_name"] == "Dupont"
+
+    def test_missing_field_returns_empty_string(self):
+        data = {"studentFirstName": "Alice"}
+        mapping = {"first_name": "studentFirstName", "last_name": "studentName"}
+        result = normalize_api_data(data, mapping)
+        assert result["first_name"] == "Alice"
+        assert result["last_name"] == ""
+
+    def test_empty_data(self):
+        result = normalize_api_data({}, {})
+        assert result["first_name"] == ""
+        assert result["last_name"] == ""
+
+    def test_partial_mapping(self):
+        data = {"nom": "Dupont", "first_name": "Alice"}
+        mapping = {"last_name": "nom"}
+        result = normalize_api_data(data, mapping)
+        assert result["last_name"] == "Dupont"
+        assert result["first_name"] == "Alice"
