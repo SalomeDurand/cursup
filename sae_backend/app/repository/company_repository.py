@@ -60,7 +60,7 @@ def replace_company_records(
     if education_level_id:
         db.execute(
             text(
-                "DELETE FROM StudentInternship"
+                "DELETE FROM StudentInternship "
                 "WHERE education_level_id = :education_level_id"
             ),
             {"education_level_id": education_level_id},
