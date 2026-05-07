@@ -23,8 +23,6 @@ deploy:
 
     - echo '>>> Conteneurs actifs :'
     - docker compose -p sae_anne_3 -f docker-compose.prod.yml ps
-  needs:
-    - sonarqube
   rules:
     - if: $CI_COMMIT_BRANCH == "fix/envlocalhost"
       when: on_success
