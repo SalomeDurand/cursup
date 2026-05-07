@@ -30,6 +30,9 @@ def get_user_by_email(db: Session, email: str):
     return {
         "id": row.id,
         "email": row.email,
+        "first_name": row.first_name,
+        "last_name": row.last_name,
+        "birth_date": getattr(row, "birth_date", None),
         "hashed_password": row.password,
         "full_name": f"{row.first_name} {row.last_name}",
         "roles": json.loads(row.roles),

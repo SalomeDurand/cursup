@@ -32,6 +32,10 @@ def bulk_insert_teacher_resources(db: Session, records: list[dict]):
     normalized_records = []
 
     for record in records:
+        # Skip records with NULL name_teacher since it's NOT NULL in the table
+        if not record.get("name_teacher"):
+            continue
+
         normalized_records.append(
             {
                 "firstname_teacher": record.get("firstname_teacher"),
@@ -49,8 +53,28 @@ def bulk_insert_teacher_resources(db: Session, records: list[dict]):
             }
         )
 
-    db.execute(
-        text("""
+    # Insert records using executemany approach
+    if normalized_records:
+        # Use raw SQL with proper parameter binding
+        values_placeholders = ", ".join(["(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"] * len(normalized_records))
+        flattened_values = []
+        for record in normalized_records:
+            flattened_values.extend([
+                record["firstname_teacher"],
+                record["name_teacher"],
+                record["mail_teacher"],
+                record["name_module"],
+                record["type"],
+                record["name_skill"],
+                record["code_skill"],
+                record["name_groupe"],
+                record["student_first_name"],
+                record["student_last_name"],
+                record["mail_student"],
+                record["school_year"],
+            ])
+
+        sql = f"""
             INSERT INTO Teacher
             (
                 firstname_teacher,
@@ -66,26 +90,11 @@ def bulk_insert_teacher_resources(db: Session, records: list[dict]):
                 mail_student,
                 school_year
             )
-            VALUES
-            (
-                :firstname_teacher,
-                :name_teacher,
-                :mail_teacher,
-                :name_module,
-                :type,
-                :name_skill,
-                :code_skill,
-                :name_groupe,
-                :student_first_name,
-                :student_last_name,
-                :mail_student,
-                :school_year
-            )
-        """),
-        normalized_records,
-    )
+            VALUES {values_placeholders}
+        """
 
-    db.commit()
+        db.execute(text(sql), flattened_values)
+        db.commit()
 
 
 def get_all_teacher(db: Session):

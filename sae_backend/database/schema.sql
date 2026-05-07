@@ -203,12 +203,23 @@ CREATE TABLE `Project`
     `description`         TEXT,
     `progression`         VARCHAR(255),
     `note`                FLOAT,
-    `tutor`               VARCHAR(255),
+    `tutor_id`            INT(11),
     `deliverables`        TEXT,
     `school_year`         VARCHAR(20),
+
     PRIMARY KEY (`id`),
+
     KEY `idx_student_email` (`student_email`),
-    FOREIGN KEY (`student_email`) REFERENCES `StudentProfile`(`email`) ON DELETE SET NULL
+
+    CONSTRAINT `fk_project_student`
+        FOREIGN KEY (`student_email`)
+        REFERENCES `StudentProfile`(`email`)
+        ON DELETE SET NULL,
+
+    CONSTRAINT `fk_project_teacher`
+        FOREIGN KEY (`tutor_id`)
+        REFERENCES `TeacherProfile`(`id`)
+        ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -347,6 +358,68 @@ UNLOCK
 TABLES;
 
 --
+-- Table structure for table `User`
+--
+
+DROP TABLE IF EXISTS `TeacherProfile`;
+
+CREATE TABLE `TeacherProfile` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+
+    `user_id` INT(11) NOT NULL,
+
+    `firstname` VARCHAR(255),
+    `lastname` VARCHAR(255),
+    `email` VARCHAR(255),
+
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (`id`),
+
+    UNIQUE KEY `unique_user_teacher` (`user_id`),
+
+    CONSTRAINT `fk_teacher_user`
+        FOREIGN KEY (`user_id`) REFERENCES `User`(`id`)
+        ON DELETE CASCADE
+);
+
+--
+-- Table structure for table `Teacher`
+--
+
+DROP TABLE IF EXISTS `Teacher`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `Teacher` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `firstname_teacher` VARCHAR(255),
+    `name_teacher` VARCHAR(255) NOT NULL,
+    `mail_teacher` VARCHAR(255),
+    `name_module` VARCHAR(255),
+    `type` VARCHAR(255),
+    `name_skill` VARCHAR(255),
+    `code_skill` VARCHAR(255),
+    `name_groupe` VARCHAR(50),
+    `student_first_name` VARCHAR(255),
+    `student_last_name` VARCHAR(255),
+    `mail_student` VARCHAR(255),
+    `school_year` VARCHAR(20),
+    UNIQUE KEY `unique_teacher_email` (`mail_teacher`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Teacher`
+--
+
+LOCK
+TABLES `Teacher` WRITE;
+/*!40000 ALTER TABLE `Teacher` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Teacher` ENABLE KEYS */;
+UNLOCK
+TABLES;
+
+--
 -- Table structure for table `UE`
 --
 
@@ -414,6 +487,7 @@ CREATE TABLE `User`
     `first_name` varchar(255) NOT NULL,
     `email`      varchar(255) NOT NULL,
     `password`   varchar(255) NOT NULL,
+    `birth_date` DATE,
     `roles`      longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`roles`)),
     PRIMARY KEY (`id`),
     UNIQUE KEY `email` (`email`)
@@ -430,21 +504,6 @@ TABLES `User` WRITE;
 /*!40000 ALTER TABLE `User` ENABLE KEYS */;
 UNLOCK
 TABLES;
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
-
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
-
--- Dump completed on 2025-12-12  8:35:09
-
---
--- Table structure for table `StudentGrade`
---
 
 --
 -- Table structure for table `StudentProfile`
@@ -494,3 +553,12 @@ CREATE TABLE `StudentGrade` (
     FOREIGN KEY (`student_email`) REFERENCES `StudentProfile`(`email`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;

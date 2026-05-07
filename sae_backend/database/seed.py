@@ -335,6 +335,47 @@ def seed_students_from_api(db, students_data):
     print(f"StudentProfiles seeded ({len(students_data)} students)")
 
 
+def seed_teacher_profiles_from_users(db, teachers_data):
+    """
+    Crée les profils d'enseignants à partir des données teachers.
+    Lie chaque teacher au User correspondant.
+    """
+    seen_mails = set()
+    teacher_count = 0
+
+    for teacher in teachers_data:
+        mail = teacher.get("mail_teacher")
+        if not mail or mail in seen_mails:
+            continue
+        seen_mails.add(mail)
+
+        firstname = teacher.get("firstname_teacher", "")
+        lastname = teacher.get("name_teacher", "")
+
+        user_result = db.execute(
+            text("SELECT id FROM User WHERE email = :email"), {"email": mail}
+        ).fetchone()
+
+        if user_result:
+            user_id = user_result[0]
+            db.execute(
+                text("""
+                    INSERT IGNORE INTO TeacherProfile (user_id, firstname,
+                    lastname, email)
+                    VALUES (:user_id, :firstname, :lastname, :email)
+                """),
+                {
+                    "user_id": user_id,
+                    "firstname": firstname,
+                    "lastname": lastname,
+                    "email": mail,
+                },
+            )
+            teacher_count += 1
+
+    print(f"TeacherProfiles seeded ({teacher_count} teachers)")
+
+
 def seed_grades(db):
     """
     Importe les grades en utilisant l'adaptateur API.
@@ -475,13 +516,12 @@ def run_seed():
         print("=== Seed en cours ===\n")
 
         print("Phase 1 : Récupération des données sources...")
-        students_data = fetch_students(STUDENTS_LIST_API_DATA)
-        teachers_data = fetch_teachers(TEACHERS_DATA)
         print("Données sources récupérées\n")
 
         print("Phase 2 : Création des utilisateurs et profils étudiants...")
         seed_users(db, students_data, teachers_data)
         seed_students_from_api(db, students_data)
+        seed_teacher_profiles_from_users(db, teachers_data)
         print()
 
         print("Phase 3 : Import des données relationnelles...")

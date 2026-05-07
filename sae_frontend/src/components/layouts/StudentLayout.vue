@@ -98,7 +98,7 @@ defineExpose({ sidebarOpen, navItems, activeIndex, setActive, header })
 
         <template #title>{{ header.title }}</template>
         <template #description>{{ header.description }}</template>
-        <template #user_name>{{ userStore.fullName ?? userStore.email }}</template>
+        <template #user_name>{{ userStore.firstName }} {{ userStore.lastName ?? userStore.email }}</template>
       </AppHeader>
       <div class="flex-1 overflow-auto bg-gray-100">
         <router-view />
