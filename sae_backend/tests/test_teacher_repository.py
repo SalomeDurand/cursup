@@ -1,13 +1,12 @@
 import pytest
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
-
 from repository.teacher_repository import (
     bulk_insert_teacher_resources,
     get_all_teacher,
     get_teacher_professors,
     get_teacher_resources,
 )
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
 
 engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -74,7 +73,11 @@ def test_bulk_insert_single_record(db):
 
 
 def test_bulk_insert_multiple_records(db):
-    second = {**SAMPLE_RECORD, "name_teacher": "Leclerc", "mail_teacher": "leclerc@univ.fr"}
+    second = {
+        **SAMPLE_RECORD,
+        "name_teacher": "Leclerc",
+        "mail_teacher": "leclerc@univ.fr",
+    }
     bulk_insert_teacher_resources(db, [SAMPLE_RECORD, second])
     result = get_all_teacher(db)
     assert len(result) == 2
@@ -140,7 +143,11 @@ def test_get_teacher_professors_wrong_year(db):
 
 
 def test_get_teacher_professors_multiple_teachers(db):
-    second = {**SAMPLE_RECORD, "name_teacher": "Leclerc", "mail_teacher": "leclerc@univ.fr"}
+    second = {
+        **SAMPLE_RECORD,
+        "name_teacher": "Leclerc",
+        "mail_teacher": "leclerc@univ.fr",
+    }
     bulk_insert_teacher_resources(db, [SAMPLE_RECORD, second])
     result = get_teacher_professors(db)
     assert len(result) == 2
@@ -171,7 +178,11 @@ def test_get_teacher_resources_returns_structure(db):
 
 
 def test_get_teacher_resources_filter_by_mail(db):
-    second = {**SAMPLE_RECORD, "name_teacher": "Leclerc", "mail_teacher": "leclerc@univ.fr"}
+    second = {
+        **SAMPLE_RECORD,
+        "name_teacher": "Leclerc",
+        "mail_teacher": "leclerc@univ.fr",
+    }
     bulk_insert_teacher_resources(db, [SAMPLE_RECORD, second])
     result = get_teacher_resources(db, mail_professor="leclerc@univ.fr")
     assert len(result) == 1
@@ -230,4 +241,4 @@ def test_get_teacher_resources_null_mail_teacher_excluded(db):
     bulk_insert_teacher_resources(db, [no_mail])
     result = get_teacher_resources(db)
     mails = [t["mail_professor"] for t in result]
-    assert None in mails 
+    assert None in mails
