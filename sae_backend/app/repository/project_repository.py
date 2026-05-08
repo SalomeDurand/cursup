@@ -17,7 +17,33 @@ def _column_exists(db: Session, table_name: str, column_name: str) -> bool:
 
 
 def ensure_project_table(db: Session):
-    db.execute(text("""
+    dialect = getattr(getattr(db, "bind", None), "dialect", None)
+    dialect_name = getattr(dialect, "name", None)
+
+    if dialect_name == "sqlite":
+        sqlite_sql = """
+            CREATE TABLE IF NOT EXISTS Project (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_email VARCHAR(255),
+                student_last_name VARCHAR(255) NOT NULL,
+                student_first_name VARCHAR(255) NOT NULL,
+                description TEXT,
+                progression VARCHAR(255),
+                note FLOAT,
+                tutor VARCHAR(255),
+                deliverables TEXT,
+                school_year VARCHAR(20)
+            )
+            """
+        db.execute(text(sqlite_sql))
+        db.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS idx_student_email "
+                "ON Project(student_email)"
+            )
+        )
+    else:
+        db.execute(text("""
             CREATE TABLE IF NOT EXISTS Project (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 student_email VARCHAR(255),

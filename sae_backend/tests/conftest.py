@@ -1,10 +1,16 @@
+import os
+
 import pytest
 from auth.jwt_handler import create_access_token
-from core.database.database import get_db
 from fastapi.testclient import TestClient
 from main import app
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
+
+# Use an isolated SQLite test database for tests.
+os.environ["TEST_DATABASE_URL"] = "sqlite:///./test.db"
+
+from core.database.database import get_db  # noqa: E402
 
 # test DB
 TEST_DATABASE_URL = "sqlite:///./test.db"
@@ -61,6 +67,29 @@ def setup_db():
                 "skills_details TEXT, "
                 "improvement TEXT"
                 ")"
+            )
+        )
+        conn.execute(
+            text(
+                "CREATE TABLE IF NOT EXISTS StudentProfile ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                "email VARCHAR(255) NOT NULL UNIQUE, "
+                "last_name VARCHAR(255) NOT NULL, "
+                "first_name VARCHAR(255) NOT NULL, "
+                "last_name_normalized VARCHAR(255) NOT NULL, "
+                "first_name_normalized VARCHAR(255) NOT NULL"
+                ")"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT OR IGNORE INTO StudentProfile "
+                "(email, first_name, last_name, first_name_normalized, "
+                "last_name_normalized) "
+                "VALUES "
+                "('alice.dupont@etu.iut.fr', 'Alice', 'Dupont', 'alice', 'dupont'), "
+                "('bob.martin@etu.iut.fr', 'Bob', 'Martin', 'bob', 'martin'), "
+                "('clara.bernard@etu.iut.fr', 'Clara', 'Bernard', 'clara', 'bernard')"
             )
         )
         conn.execute(

@@ -25,6 +25,9 @@ async def read_users_me(
         "email": user.get("email"),
         "first_name": user.get("first_name"),
         "last_name": user.get("last_name"),
+        "full_name": (
+            f"{user.get('first_name', '')} {user.get('last_name', '')}".strip()
+        ),
         "birth_date": user.get("birth_date"),
         "roles": user.get("roles"),
         "message": "Ceci est une route protégée par JWT!",

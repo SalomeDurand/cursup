@@ -223,15 +223,15 @@ def _extract_teacher_api_record(
     school_year: str,
     fallback_mail_teacher: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    first_name = _as_text(
-        item.get("nameProfessor")
-        or item.get("firstname_teacher")
-        or item.get("teacherFirstName")
-    )
     last_name = _as_text(
-        item.get("surnameProfessor")
+        item.get("nameProfessor")
         or item.get("name_teacher")
         or item.get("teacherLastName")
+    )
+    first_name = _as_text(
+        item.get("surnameProfessor")
+        or item.get("firstname_teacher")
+        or item.get("teacherFirstName")
     )
 
     if not first_name or not last_name:

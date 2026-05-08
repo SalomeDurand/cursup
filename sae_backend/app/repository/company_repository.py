@@ -29,7 +29,42 @@ def delete_company(db: Session, id: int):
 
 
 def ensure_company_resource_table(db: Session):
-    db.execute(text("""
+    dialect = getattr(getattr(db, "bind", None), "dialect", None)
+    dialect_name = getattr(dialect, "name", None)
+
+    if dialect_name == "sqlite":
+        sqlite_sql = """
+            CREATE TABLE IF NOT EXISTS StudentInternship (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_email VARCHAR(255),
+                external_student_id VARCHAR(255),
+                student_last_name VARCHAR(255),
+                student_first_name VARCHAR(255),
+                status VARCHAR(255),
+                company_name VARCHAR(255),
+                tutors TEXT,
+                start_date VARCHAR(50),
+                end_date VARCHAR(50),
+                education_level_id VARCHAR(50),
+                raw_payload_json TEXT,
+                fetched_at DATETIME NOT NULL
+            )
+        """
+        db.execute(text(sqlite_sql))
+        db.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS idx_student_email "
+                "ON StudentInternship(student_email)"
+            )
+        )
+        db.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS idx_education_level "
+                "ON StudentInternship(education_level_id)"
+            )
+        )
+    else:
+        db.execute(text("""
             CREATE TABLE IF NOT EXISTS StudentInternship (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 student_email VARCHAR(255),

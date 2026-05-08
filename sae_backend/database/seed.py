@@ -26,7 +26,7 @@ from utils.student_matcher import (
     upsert_student_profile,
 )
 
-from .seed_fetchers import fetch_students, fetch_teachers, print_api_config
+from .seed_fetchers import print_api_config
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -519,16 +519,16 @@ def run_seed():
         print("Données sources récupérées\n")
 
         print("Phase 2 : Création des utilisateurs et profils étudiants...")
-        seed_users(db, students_data, teachers_data)
-        seed_students_from_api(db, students_data)
-        seed_teacher_profiles_from_users(db, teachers_data)
+        seed_users(db, STUDENTS_LIST_API_DATA, TEACHERS_DATA)
+        seed_students_from_api(db, STUDENTS_LIST_API_DATA)
+        seed_teacher_profiles_from_users(db, TEACHERS_DATA)
         print()
 
         print("Phase 3 : Import des données relationnelles...")
         seed_grades(db)
         seed_internships(db)
-        seed_projects(db, students_data)
-        seed_teachers(db, teachers_data)
+        seed_projects(db, STUDENTS_LIST_API_DATA)
+        seed_teachers(db, TEACHERS_DATA)
         print()
 
         db.commit()

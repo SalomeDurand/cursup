@@ -11,9 +11,12 @@ project_root = os.path.abspath(
 env_file = os.path.join(project_root, ".env")
 load_dotenv(env_file)
 
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-if DATABASE_URL:
+if TEST_DATABASE_URL:
+    SQLALCHEMY_DATABASE_URL = TEST_DATABASE_URL
+elif DATABASE_URL:
     SQLALCHEMY_DATABASE_URL = DATABASE_URL
 else:
     DB_USER = os.getenv("MARIADB_USER")

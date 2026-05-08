@@ -23,7 +23,35 @@ CREATE TABLE IF NOT EXISTS StudentGrade (
 
 def ensure_student_grade_table(db: Session):
     """Crée la table StudentGrade si elle n'existe pas."""
-    db.execute(text(ENSURE_TABLE_SQL))
+    dialect = getattr(getattr(db, "bind", None), "dialect", None)
+    dialect_name = getattr(dialect, "name", None)
+
+    if dialect_name == "sqlite":
+        sqlite_sql = """
+            CREATE TABLE IF NOT EXISTS StudentGrade (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_email VARCHAR(255),
+                student_last_name VARCHAR(255) NOT NULL,
+                student_first_name VARCHAR(255) NOT NULL,
+                code VARCHAR(100) NOT NULL,
+                label VARCHAR(255) NOT NULL,
+                ue_code VARCHAR(50),
+                ue_label VARCHAR(255),
+                parent_subject_code VARCHAR(100),
+                value DOUBLE,
+                school_year VARCHAR(20) DEFAULT '2025-2026',
+                UNIQUE (student_email, code, school_year)
+            )
+        """
+        db.execute(text(sqlite_sql))
+        db.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS idx_student_email "
+                "ON StudentGrade(student_email)"
+            )
+        )
+    else:
+        db.execute(text(ENSURE_TABLE_SQL))
     db.commit()
 
 
