@@ -7,7 +7,9 @@ from sqlalchemy.orm import sessionmaker
 
 
 def create_temp_db():
-    engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+    engine = create_engine(
+        "sqlite:///:memory:", connect_args={"check_same_thread": False}
+    )
     SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     with engine.connect() as conn:
         conn.execute(
@@ -45,8 +47,10 @@ def test_login_student_success():
     db = SessionLocal()
     db.execute(
         text(
-            "INSERT INTO Student (email, student_number, first_name, last_name, password, roles) "
-            "VALUES (:email, :student_number, :first_name, :last_name, :password, :roles)"
+            "INSERT INTO Student (email, student_number, first_name, last_name, "
+            "password, roles) "
+            "VALUES (:email, :student_number, :first_name, :last_name, :password, "
+            ":roles)"
         ),
         {
             "email": "student@example.com",

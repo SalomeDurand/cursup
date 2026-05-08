@@ -19,13 +19,17 @@ def test_get_current_user_expired_token():
 
 
 def test_get_current_user_with_roles_allows_admin_and_role():
-    token = create_access_token("user1", ["teacher"], expires_delta=timedelta(minutes=5))
+    token = create_access_token(
+        "user1", ["teacher"], expires_delta=timedelta(minutes=5)
+    )
     inner = get_current_user_with_roles(["teacher"])
     assert inner(token) == "user1"
 
 
 def test_get_current_user_with_roles_rejects_insufficient_permissions():
-    token = create_access_token("user1", ["student"], expires_delta=timedelta(minutes=5))
+    token = create_access_token(
+        "user1", ["student"], expires_delta=timedelta(minutes=5)
+    )
     inner = get_current_user_with_roles(["teacher"])
     with pytest.raises(HTTPException) as exc:
         inner(token)

@@ -1,7 +1,5 @@
 import json
-import os
 from datetime import datetime
-from typing import Any, Dict, List, Optional
 from urllib.error import HTTPError, URLError
 
 import pytest

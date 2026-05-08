@@ -4,8 +4,8 @@ from unittest.mock import Mock
 import pytest
 from fastapi import HTTPException
 from routers.student_data import (
-    get_my_grades,
     get_my_all_data,
+    get_my_grades,
     get_my_internships,
     get_my_projects,
     get_student_grades_by_email,
@@ -49,7 +49,9 @@ def test_get_my_all_data_counts_items(monkeypatch):
     )
     monkeypatch.setattr(
         "routers.student_data.get_internships_by_email",
-        lambda db, student_email, education_level_id=None: [{"company_name": "Capgemini"}],
+        lambda db, student_email, education_level_id=None: [
+            {"company_name": "Capgemini"}
+        ],
     )
     monkeypatch.setattr(
         "routers.student_data.get_projects_by_email",
