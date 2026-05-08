@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import StudentLayout from '@/components/layouts/StudentLayout.vue'
 
 vi.mock('vue-router', () => ({
@@ -45,6 +46,7 @@ describe('StudentLayout', () => {
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: innerWidth })
     return mount(StudentLayout, {
       global: {
+        plugins: [createPinia()],
         stubs: { AppSidebar: true, ElementSidebar: true, AppHeader: true, RouterView: true },
       },
     })

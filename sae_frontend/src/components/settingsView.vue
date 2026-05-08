@@ -16,14 +16,19 @@ const isEmailVisible = ref(false)
 
 const maskedEmail = computed(() => {
   const email = userStore.email ?? ''
-  const [local, domain] = email.split('@')
-  const maskedLocal = local[0] + '*'.repeat(local.length - 1)
-  const maskedDomain = domain[0] + '*'.repeat(domain.length - 1)
+  const [local = '', domain = ''] = email.split('@')
+
+  if (!local || !domain) {
+    return ''
+  }
+
+  const maskedLocal = local[0] + '*'.repeat(Math.max(0, local.length - 1))
+  const maskedDomain = domain[0] + '*'.repeat(Math.max(0, domain.length - 1))
   return `${maskedLocal}@${maskedDomain}`
 })
 
 const displayedEmail = computed(() => {
-  return isEmailVisible.value ? userStore.email : maskedEmail.value
+  return isEmailVisible.value ? userStore.email ?? '' : maskedEmail.value
 })
 
 const toggleEmailVisibility = () => {
