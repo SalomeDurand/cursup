@@ -1,16 +1,15 @@
 import os
 
-import pytest
-from auth.jwt_handler import create_access_token
-from fastapi.testclient import TestClient
-from main import app
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
-
 # Use an isolated SQLite test database for tests.
 os.environ["TEST_DATABASE_URL"] = "sqlite:///./test.db"
 
+import pytest  # noqa: E402
+from auth.jwt_handler import create_access_token  # noqa: E402
 from core.database.database import get_db  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+from main import app  # noqa: E402
+from sqlalchemy import create_engine, text  # noqa: E402
+from sqlalchemy.orm import sessionmaker  # noqa: E402
 
 # test DB
 TEST_DATABASE_URL = "sqlite:///./test.db"
