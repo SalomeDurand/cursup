@@ -3,6 +3,7 @@ Adaptateurs pour différents formats d'API.
 Chaque adaptateur normalise les données et les mappe pour le matching.
 """
 
+from datetime import datetime
 from typing import Dict, List
 
 from utils.student_matcher import get_student_email_by_name, normalize_api_data
@@ -67,6 +68,8 @@ def parse_internships_api(api_response: List[Dict], db=None) -> List[Dict]:
         adapted = {
             **internship_data,
             "student_email": student_email,
+            "fetched_at": datetime.utcnow(),
+            "raw_payload_json": "{}",
         }
 
         results.append(adapted)

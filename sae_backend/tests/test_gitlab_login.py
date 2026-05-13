@@ -47,10 +47,10 @@ def test_login_student_success():
     db = SessionLocal()
     db.execute(
         text(
-            "INSERT INTO Student (email, student_number, first_name, last_name, "
-            "password, roles) "
-            "VALUES (:email, :student_number, :first_name, :last_name, :password, "
-            ":roles)"
+            "INSERT INTO Student (email, student_number, "
+            "first_name, last_name, password, roles) "
+            "VALUES (:email, :student_number, :first_name, :last_name, "
+            ":password, :roles)"
         ),
         {
             "email": "student@example.com",
@@ -74,7 +74,8 @@ def test_login_user_without_password_raises():
     db = SessionLocal()
     db.execute(
         text(
-            "INSERT INTO User (email, first_name, last_name, password, roles) "
+            "INSERT INTO User (email, first_name, "
+            "last_name, password, roles) "
             "VALUES (:email, :first_name, :last_name, :password, :roles)"
         ),
         {
@@ -99,7 +100,8 @@ def test_login_wrong_password_raises():
     db = SessionLocal()
     db.execute(
         text(
-            "INSERT INTO User (email, first_name, last_name, password, roles) "
+            "INSERT INTO User (email, first_name, "
+            "last_name, password, roles) "
             "VALUES (:email, :first_name, :last_name, :password, :roles)"
         ),
         {

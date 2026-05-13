@@ -1,7 +1,23 @@
+import asyncio
+
+from app.routers.data_import import (
+    import_grades_data,
+    import_internships_data,
+    import_projects_data,
+)
 from core.database.database import get_db
-from repository.company_repository import get_internships_by_email
-from repository.project_repository import get_projects_by_email
-from repository.student_grade_repository import get_grades_by_email
+from repository.company_repository import (
+    ensure_company_resource_table,
+    get_internships_by_email,
+)
+from repository.project_repository import (
+    ensure_project_table,
+    get_projects_by_email,
+)
+from repository.student_grade_repository import (
+    ensure_student_grade_table,
+    get_grades_by_email,
+)
 from utils.api_adapters import (
     parse_grades_api,
     parse_internships_api,
@@ -88,6 +104,92 @@ def test_import_student_list_api_format_3():
     db.close()
 
 
+def test_import_grades_adds_placeholders_for_missing_students():
+    db = next(get_db())
+
+    payload = [
+        {
+            "studentName": "Dupont",
+            "studentFirstName": "Alice",
+            "ues": [
+                {
+                    "ueCode": "A6BUE01",
+                    "ueLabel": "UE1 - Fondamentaux",
+                    "subjects": [
+                        {
+                            "code": "A6BRS101",
+                            "label": "Mathématiques",
+                            "evaluations": [{"value": 14.5}],
+                        }
+                    ],
+                }
+            ],
+        }
+    ]
+
+    result = asyncio.run(import_grades_data(payload, db))
+    assert result["status"] == "success"
+    assert result["placeholders_added"] >= 1
+
+    bob_grades = get_grades_by_email(db, "bob.martin@etu.iut.fr")
+    assert any(grade["code"] == "NO_GRADE" for grade in bob_grades)
+
+    db.close()
+
+
+def test_import_internships_adds_placeholders_for_missing_students():
+    db = next(get_db())
+
+    payload = [
+        {
+            "external_student_id": "2",
+            "student_last_name": "Martin",
+            "student_first_name": "Bob",
+            "status": "Validé",
+            "company_name": "Capgemini",
+            "tutors": "Jean Dupont",
+            "start_date": "2024-01-01",
+            "end_date": "2024-06-30",
+        }
+    ]
+
+    result = asyncio.run(import_internships_data(payload, None, db))
+    assert result["status"] == "success"
+    assert result["placeholders_added"] >= 1
+
+    clara_internships = get_internships_by_email(db, "clara.bernard@etu.iut.fr")
+    assert len(clara_internships) == 1
+    assert clara_internships[0]["company_name"] == "Aucun stage"
+
+    db.close()
+
+
+def test_import_projects_adds_placeholders_for_missing_students():
+    db = next(get_db())
+
+    payload = [
+        {
+            "student_last_name": "Dupont",
+            "student_first_name": "Alice",
+            "description": "Système de recommandation de films",
+            "progression": "En cours",
+            "note": 18.5,
+            "tutor": "Dr. Smith",
+            "deliverables": "Code + Rapport",
+            "school_year": "2024-2025",
+        }
+    ]
+
+    result = asyncio.run(import_projects_data(payload, db))
+    assert result["status"] == "success"
+    assert result["placeholders_added"] >= 1
+
+    bob_projects = get_projects_by_email(db, "bob.martin@etu.iut.fr")
+    assert any(p["description"] == "Aucun projet disponible" for p in bob_projects)
+
+    db.close()
+
+
 def test_fuzzy_matching_with_accents():
     """Test that fuzzy matching handles accents correctly"""
     db = next(get_db())
@@ -118,6 +220,11 @@ def test_case_insensitive_matching():
 def test_data_retrieval_by_email():
     """Test retrieving all student data by email"""
     db = next(get_db())
+
+    # Ensure tables exist
+    ensure_student_grade_table(db)
+    ensure_company_resource_table(db)
+    ensure_project_table(db)
 
     alice_email = "alice.dupont@etu.iut.fr"
 

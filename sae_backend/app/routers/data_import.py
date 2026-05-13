@@ -11,6 +11,7 @@ Each endpoint:
 4. Stores data with student_email FK
 """
 
+from datetime import datetime
 from typing import List
 
 from core.database.database import get_db
@@ -19,11 +20,16 @@ from repository.company_repository import (
     ensure_company_resource_table,
     replace_company_records,
 )
-from repository.project_repository import bulk_insert_projects, ensure_project_table
+from repository.project_repository import (
+    bulk_insert_projects,
+    ensure_project_table,
+    get_projects_by_email,
+)
 from repository.student_grade_repository import (
     bulk_insert_grades,
     ensure_student_grade_table,
 )
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from utils.api_adapters import (
     parse_grades_api,
@@ -32,6 +38,92 @@ from utils.api_adapters import (
 )
 
 router = APIRouter(prefix="/api/data-import", tags=["Data Import"])
+
+
+def _get_all_student_profiles(db: Session) -> list[dict]:
+    result = db.execute(text("SELECT email, first_name, last_name FROM StudentProfile"))
+    return [dict(row._mapping) for row in result.fetchall()]
+
+
+def _build_grade_placeholders(
+    db: Session,
+    imported_emails: set[str],
+    school_year: str = "2024-2025",
+) -> list[dict]:
+    placeholders = []
+    for student in _get_all_student_profiles(db):
+        if student["email"] in imported_emails:
+            continue
+        placeholders.append(
+            {
+                "student_email": student["email"],
+                "last_name": student["last_name"],
+                "first_name": student["first_name"],
+                "code": "NO_GRADE",
+                "label": "Aucune note disponible",
+                "ue_code": None,
+                "ue_label": None,
+                "parent_code": None,
+                "value": 0.0,
+                "year": school_year,
+            }
+        )
+    return placeholders
+
+
+def _build_internship_placeholders(
+    db: Session,
+    imported_emails: set[str],
+    education_level_id: str | None = None,
+) -> list[dict]:
+    placeholders = []
+    for student in _get_all_student_profiles(db):
+        if student["email"] in imported_emails:
+            continue
+        placeholders.append(
+            {
+                "student_email": student["email"],
+                "external_student_id": f"placeholder-{student['email']}",
+                "student_last_name": student["last_name"],
+                "student_first_name": student["first_name"],
+                "status": "Non renseigné",
+                "company_name": "Aucun stage",
+                "tutors": "",
+                "start_date": None,
+                "end_date": None,
+                "education_level_id": education_level_id,
+                "raw_payload_json": "{}",
+                "fetched_at": datetime.utcnow(),
+            }
+        )
+    return placeholders
+
+
+def _build_project_placeholders(
+    db: Session,
+    imported_emails: set[str],
+    school_year: str = "2024-2025",
+) -> list[dict]:
+    placeholders = []
+    for student in _get_all_student_profiles(db):
+        if student["email"] in imported_emails:
+            continue
+        if get_projects_by_email(db, student["email"], school_year):
+            continue
+        placeholders.append(
+            {
+                "student_email": student["email"],
+                "student_last_name": student["last_name"],
+                "student_first_name": student["first_name"],
+                "description": "Aucun projet disponible",
+                "progression": "0%",
+                "note": 0.0,
+                "tutor": "N/A",
+                "deliverables": "Aucun",
+                "school_year": school_year,
+            }
+        )
+    return placeholders
 
 
 @router.post("/grades/import")
@@ -69,10 +161,10 @@ async def import_grades_data(
     try:
         ensure_student_grade_table(db)
 
-        adapted_data = parse_grades_api(payload, db)
+        raw_data = parse_grades_api(payload, db)
 
-        matched = sum(1 for d in adapted_data if d.get("student_email"))
-        unmatched = len(adapted_data) - matched
+        matched = sum(1 for d in raw_data if d.get("student_email"))
+        unmatched = len(raw_data) - matched
 
         if unmatched > 0:
             raise HTTPException(
@@ -81,12 +173,67 @@ async def import_grades_data(
                 f"Please ensure StudentProfiles exist for all students.",
             )
 
-        bulk_insert_grades(db, adapted_data)
+        flattened = []
+        for student_record in raw_data:
+            student_email = student_record["student_email"]
+            first_name = student_record["first_name"]
+            last_name = student_record["last_name"]
+            raw_payload = student_record.get("raw_data", {})
+            school_year = raw_payload.get("school_year", "2024-2025")
+
+            for ue in raw_payload.get("ues", []):
+                for subject in ue.get("subjects", []):
+                    flattened.append(
+                        {
+                            "student_email": student_email,
+                            "last_name": last_name,
+                            "first_name": first_name,
+                            "code": subject["code"],
+                            "label": subject["label"],
+                            "ue_code": ue.get("ueCode"),
+                            "ue_label": ue.get("ueLabel"),
+                            "parent_code": None,
+                            "value": subject.get("value"),
+                            "year": school_year,
+                        }
+                    )
+                    for evaluation in subject.get("evaluations", []):
+                        if "code" in evaluation:
+                            flattened.append(
+                                {
+                                    "student_email": student_email,
+                                    "last_name": last_name,
+                                    "first_name": first_name,
+                                    "code": evaluation.get("code"),
+                                    "label": evaluation.get("label"),
+                                    "ue_code": ue.get("ueCode"),
+                                    "ue_label": ue.get("ueLabel"),
+                                    "parent_code": subject["code"],
+                                    "value": evaluation.get("value"),
+                                    "year": school_year,
+                                }
+                            )
+
+        imported_emails = {
+            student_record["student_email"]
+            for student_record in raw_data
+            if student_record.get("student_email")
+        }
+        year = (
+            raw_data[0].get("raw_data", {}).get("school_year")
+            if raw_data
+            else "2024-2025"
+        )
+        placeholders = _build_grade_placeholders(db, imported_emails, year)
+        flattened.extend(placeholders)
+
+        bulk_insert_grades(db, flattened)
 
         return {
             "status": "success",
-            "imported": len(adapted_data),
-            "message": f"Successfully imported {len(adapted_data)} grades",
+            "imported": len(flattened),
+            "placeholders_added": len(placeholders),
+            "message": f"Successfully imported {len(flattened)} grades",
         }
 
     except HTTPException:
@@ -131,6 +278,9 @@ async def import_internships_data(
 
         adapted_data = parse_internships_api(payload, db)
 
+        for record in adapted_data:
+            record["education_level_id"] = education_level_id
+
         matched = sum(1 for d in adapted_data if d.get("student_email"))
         unmatched = len(adapted_data) - matched
 
@@ -139,11 +289,22 @@ async def import_internships_data(
                 status_code=400, detail=f"Could not match {unmatched} students."
             )
 
+        imported_emails = {
+            record["student_email"]
+            for record in adapted_data
+            if record.get("student_email")
+        }
+        placeholders = _build_internship_placeholders(
+            db, imported_emails, education_level_id
+        )
+        adapted_data.extend(placeholders)
+
         replace_company_records(db, adapted_data, education_level_id)
 
         return {
             "status": "success",
             "imported": len(adapted_data),
+            "placeholders_added": len(placeholders),
             "education_level_id": education_level_id,
             "message": f"Successfully imported {len(adapted_data)} internships",
         }
@@ -260,11 +421,25 @@ async def import_projects_data(
                 f"{unmatched_students}",
             )
 
+        imported_emails = {
+            record["student_email"]
+            for record in adapted_data
+            if record.get("student_email")
+        }
+        payload_year = payload[0].get("school_year") if payload else None
+        placeholders = _build_project_placeholders(
+            db,
+            imported_emails,
+            payload_year or "2024-2025",
+        )
+        adapted_data.extend(placeholders)
+
         bulk_insert_projects(db, adapted_data)
 
         return {
             "status": "success",
             "imported": len(adapted_data),
+            "placeholders_added": len(placeholders),
             "message": f"Successfully imported {len(adapted_data)} projects",
         }
 

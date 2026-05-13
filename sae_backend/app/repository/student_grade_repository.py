@@ -57,24 +57,41 @@ def ensure_student_grade_table(db: Session):
 
 def bulk_insert_grades(db: Session, grades: list):
     """Insert ou met à jour les notes en base."""
-    for g in grades:
-        db.execute(
-            text("""
-                INSERT INTO StudentGrade
-                    (student_email, student_last_name, student_first_name, code, label,
-                     ue_code, ue_label, parent_subject_code, value, school_year)
-                VALUES
-                    (:student_email, :last_name, :first_name, :code, :label,
-                     :ue_code, :ue_label, :parent_code, :value, :year)
-                ON DUPLICATE KEY UPDATE
-                    value = VALUES(value),
-                    label = VALUES(label),
-                    ue_code = VALUES(ue_code),
-                    ue_label = VALUES(ue_label),
-                    parent_subject_code = VALUES(parent_subject_code)
-            """),
-            g,
-        )
+    dialect = getattr(getattr(db, "bind", None), "dialect", None)
+    dialect_name = getattr(dialect, "name", None)
+
+    if dialect_name == "sqlite":
+        for g in grades:
+            db.execute(
+                text("""
+                    INSERT OR REPLACE INTO StudentGrade
+                        (student_email, student_last_name, student_first_name, code,
+                     label, ue_code, ue_label, parent_subject_code, value, school_year)
+                    VALUES
+                        (:student_email, :last_name, :first_name, :code, :label,
+                         :ue_code, :ue_label, :parent_code, :value, :year)
+                """),
+                g,
+            )
+    else:
+        for g in grades:
+            db.execute(
+                text("""
+                    INSERT INTO StudentGrade
+                        (student_email, student_last_name, student_first_name, code,
+                     label, ue_code, ue_label, parent_subject_code, value, school_year)
+                    VALUES
+                        (:student_email, :last_name, :first_name, :code, :label,
+                         :ue_code, :ue_label, :parent_code, :value, :year)
+                    ON DUPLICATE KEY UPDATE
+                        value = VALUES(value),
+                        label = VALUES(label),
+                        ue_code = VALUES(ue_code),
+                        ue_label = VALUES(ue_label),
+                        parent_subject_code = VALUES(parent_subject_code)
+                """),
+                g,
+            )
     db.commit()
 
 

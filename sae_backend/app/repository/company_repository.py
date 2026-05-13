@@ -107,21 +107,21 @@ def replace_company_records(
         db.commit()
         return
 
-    db.execute(
-        text("""
-            INSERT INTO StudentInternship
-                (student_email, external_student_id, student_last_name,
-                 student_first_name, status, company_name, tutors,
-                 start_date, end_date, education_level_id, raw_payload_json,
-                 fetched_at)
-            VALUES
-                (:student_email, :external_student_id, :student_last_name,
-                 :student_first_name, :status, :company_name, :tutors,
-                 :start_date, :end_date, :education_level_id, :raw_payload_json,
-                 :fetched_at)
-            """),
-        records,
-    )
+    sql = """
+        INSERT INTO StudentInternship
+            (student_email, external_student_id, student_last_name,
+             student_first_name, status, company_name, tutors,
+             start_date, end_date, education_level_id, raw_payload_json,
+             fetched_at)
+        VALUES
+            (:student_email, :external_student_id, :student_last_name,
+             :student_first_name, :status, :company_name, :tutors,
+             :start_date, :end_date, :education_level_id, :raw_payload_json,
+             :fetched_at)
+        """
+
+    for record in records:
+        db.execute(text(sql), record)
     db.commit()
 
 

@@ -106,6 +106,10 @@ def setup_db():
         conn.execute(text("DROP TABLE IF EXISTS User"))
         conn.execute(text("DROP TABLE IF EXISTS Tickets"))
         conn.execute(text("DROP TABLE IF EXISTS ProfessionalExperience"))
+        conn.execute(text("DROP TABLE IF EXISTS StudentProfile"))
+        conn.execute(text("DROP TABLE IF EXISTS StudentGrade"))
+        conn.execute(text("DROP TABLE IF EXISTS StudentInternship"))
+        conn.execute(text("DROP TABLE IF EXISTS Project"))
         conn.commit()
 
 

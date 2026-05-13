@@ -115,13 +115,14 @@ def bulk_insert_projects(db: Session, records: list[dict]):
     columns_sql = ", ".join(insert_columns)
     values_sql = ", ".join([f":{col}" for col in insert_columns])
 
-    db.execute(
-        text(f"""
-            INSERT INTO Project ({columns_sql})
-            VALUES ({values_sql})
-            """),
-        prepared_records,
-    )
+    for record in prepared_records:
+        db.execute(
+            text(f"""
+                INSERT INTO Project ({columns_sql})
+                VALUES ({values_sql})
+                """),
+            record,
+        )
     db.commit()
 
 
