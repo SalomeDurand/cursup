@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { jwtDecode } from 'jwt-decode'
+import { API_BASE_URL } from '@/services/apiService'
 
 interface TokenPayload {
   sub?: string
@@ -44,9 +45,6 @@ export const useUserStore = defineStore('user', () => {
       const token = localStorage.getItem('token')
 
       if (!token) return
-
-      const API_BASE_URL =
-        import.meta.env.VITE_API_URL || 'https://localhost:8000'
 
       const response = await fetch(
         `${API_BASE_URL}/api/users/me`,

@@ -9,7 +9,8 @@ import Alerts from '~icons/material-symbols/warning-rounded'
 import { computed, onMounted, ref, watch } from 'vue'
 import AppSidebar from '@/components/common/AppSidebar.vue'
 import ElementSidebar from '@/components/common/ElementSidebar.vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useUserStore } from '@/stores/userStore'
 import AppHeader from '@/components/common/AppHeader.vue'
 
 const sidebarOpen = ref(window.innerWidth >= 1024)
@@ -38,6 +39,15 @@ const setActive = (index: number) => {
 }
 
 const route = useRoute()
+const router = useRouter()
+const userStore = useUserStore()
+
+const handleLogout = () => {
+  userStore.logout()
+  localStorage.removeItem('token')
+  router.push('/')
+}
+
 const header = computed(() => {
   const matched = route.matched
   return matched[matched.length - 1]?.meta?.header
@@ -77,7 +87,7 @@ defineExpose({ sidebarOpen, navItems, activeIndex, setActive, header })
     />
 
     <div class="flex-1 flex flex-col overflow-hidden">
-      <AppHeader v-if="header">
+      <AppHeader v-if="header" @logout="handleLogout">
         <!-- Mobile -->
         <template #prepend>
           <button
@@ -93,7 +103,7 @@ defineExpose({ sidebarOpen, navItems, activeIndex, setActive, header })
 
         <template #title>{{ header.title }}</template>
         <template #description>{{ header.description }}</template>
-        <template #user_name>John Doe</template>
+        <template #user_name>{{ userStore.firstName }} {{ userStore.lastName ?? userStore.email }}</template>
       </AppHeader>
       <div class="flex-1 overflow-auto bg-gray-100">
         <router-view />

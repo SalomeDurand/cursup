@@ -46,7 +46,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://localhost:8080",
+        "http://localhost:8080",
         "https://127.0.0.1:8080",
+        "http://127.0.0.1:8080",
         "https://cursup.clem0213.com",
     ],
     allow_credentials=True,

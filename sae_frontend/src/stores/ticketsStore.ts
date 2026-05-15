@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { API_BASE_URL } from '@/services/apiService'
 
 export interface Item {
   id: number | string;
@@ -17,14 +18,14 @@ export const useTicketStore = defineStore('ticket', () => {
   const tickets = ref<Item[]>([])
 
   async function fetchTickets() {
-    const res = await fetch(`https://localhost:8000/tickets`)
+    const res = await fetch(`${API_BASE_URL}/tickets`)
     if (!res.ok) throw new Error("Error API tickets")
     const data: Item[] = await res.json()
     tickets.value = data
   }
 
   async function addTicket(ticket: Omit<Item, 'id'>) {
-    const res = await fetch(`https://localhost:8000/tickets`, {
+    const res = await fetch(`${API_BASE_URL}/tickets`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(ticket)
@@ -35,7 +36,7 @@ export const useTicketStore = defineStore('ticket', () => {
   }
 
   async function deleteTicket(id: number) {
-    const res = await fetch(`https://localhost:8000/tickets/${id}`, {
+    const res = await fetch(`${API_BASE_URL}/tickets/${id}`, {
       method: 'DELETE'
     })
     if (!res.ok) throw new Error("Error deleting ticket")
