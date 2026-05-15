@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { createPinia } from 'pinia'
+import { createPinia, setActivePinia } from 'pinia'
 import StudentLayout from '@/components/layouts/StudentLayout.vue'
 
 vi.mock('vue-router', () => ({
@@ -28,6 +28,8 @@ vi.mock('~icons/material-symbols/how-to-vote-sharp', () => ({ default: { name: '
 
 describe('StudentLayout', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
+    
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       value: vi.fn().mockImplementation((query) => ({

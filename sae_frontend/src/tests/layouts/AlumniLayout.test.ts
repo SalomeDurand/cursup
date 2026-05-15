@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises, VueWrapper } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import AlumniLayout from '@/components/layouts/AlumniLayout.vue'
 
 vi.mock('vue-router', () => ({
@@ -16,6 +17,8 @@ vi.mock('vue-router', () => ({
       },
     ],
   }),
+  useRouter: vi.fn(() => ({ push: vi.fn() })), 
+  RouterView: { name: 'RouterView', template: '<div />' },
 }))
 
 vi.mock('~icons/material-symbols/dashboard-2', () => ({
@@ -34,6 +37,8 @@ describe('AlumniLayout', () => {
   let wrapper: VueWrapper<InstanceType<typeof AlumniLayout>>
 
   beforeEach(() => {
+    setActivePinia(createPinia())
+
     const mockMatchMedia = vi.fn()
     mockMatchMedia.mockReturnValue({
       matches: true,
@@ -50,6 +55,7 @@ describe('AlumniLayout', () => {
 
     wrapper = mount(AlumniLayout, {
       global: {
+        plugins: [createPinia()],
         stubs: {
           AppSidebar: {
             name: 'AppSidebar',

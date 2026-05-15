@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import SecretariatLayout from '@/components/layouts/SecretariatLayout.vue'
 
 vi.mock('vue-router', () => ({
@@ -29,6 +30,8 @@ vi.mock('~icons/material-symbols/settings', () => ({ default: { name: 'MockIcon'
 
 describe('SecretariatLayout', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
+
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       value: vi.fn().mockImplementation((query) => ({
@@ -47,6 +50,7 @@ describe('SecretariatLayout', () => {
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: innerWidth })
     return mount(SecretariatLayout, {
       global: {
+        plugins: [createPinia()], 
         stubs: { AppSidebar: true, ElementSidebar: true, AppHeader: true, RouterView: true },
       },
     })
