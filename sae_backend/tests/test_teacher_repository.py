@@ -39,7 +39,7 @@ def db():
     finally:
         session.close()
         with engine.connect() as conn:
-            conn.execute(text("DELETE FROM Teacher"))  
+            conn.execute(text("DELETE FROM Teacher"))
             conn.execute(text("DROP TABLE IF EXISTS Teacher"))
             conn.commit()
 
