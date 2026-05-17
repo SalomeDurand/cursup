@@ -54,7 +54,7 @@ def bulk_insert_teacher_resources(db: Session, records: list[dict]):
     if normalized_records:
         db.execute(
             text("""
-                INSERT IGNORE INTO Teacher
+                INSERT INTO Teacher
                 (
                     firstname_teacher,
                     name_teacher,

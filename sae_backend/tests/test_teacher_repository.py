@@ -39,6 +39,7 @@ def db():
     finally:
         session.close()
         with engine.connect() as conn:
+            conn.execute(text("DELETE FROM Teacher"))  
             conn.execute(text("DROP TABLE IF EXISTS Teacher"))
             conn.commit()
 
@@ -111,7 +112,8 @@ def test_get_teacher_professors_empty(db):
 
 
 def test_get_teacher_professors_returns_distinct_emails(db):
-    bulk_insert_teacher_resources(db, [SAMPLE_RECORD, SAMPLE_RECORD])
+    second = {**SAMPLE_RECORD, "student_last_name": "Bernard"}
+    bulk_insert_teacher_resources(db, [SAMPLE_RECORD, second])
     result = get_teacher_professors(db)
     assert result.count("jean.dupont@univ.fr") == 1
 
