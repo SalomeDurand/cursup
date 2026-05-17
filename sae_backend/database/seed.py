@@ -498,6 +498,8 @@ def seed_teachers(db, teachers_data):
     if not teachers_data:
         print("Aucune ressource d'enseignement à insérer")
         return
+    db.execute(text("TRUNCATE TABLE Teacher"))
+    db.commit()
     bulk_insert_teacher_resources(db, teachers_data)
     print(f"Teachers seeded ({len(teachers_data)} records)")
 

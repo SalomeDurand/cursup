@@ -14,11 +14,9 @@ def ensure_teacher_table(db: Session):
                 name_skill VARCHAR(255),
                 code_skill VARCHAR(255),
                 name_groupe VARCHAR(50),
-
                 student_first_name VARCHAR(255),
                 student_last_name VARCHAR(255),
                 mail_student VARCHAR(255),
-
                 school_year VARCHAR(20)
             )
         """))
@@ -56,7 +54,7 @@ def bulk_insert_teacher_resources(db: Session, records: list[dict]):
     if normalized_records:
         db.execute(
             text("""
-                INSERT INTO Teacher
+                INSERT IGNORE INTO Teacher
                 (
                     firstname_teacher,
                     name_teacher,
