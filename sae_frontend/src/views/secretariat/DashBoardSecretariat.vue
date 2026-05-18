@@ -75,6 +75,11 @@ function goToStudentFolder() {
     });
   }
 }
+
+defineExpose({
+  isModalOpen,
+  selectedItem,
+})
 </script>
 
 <template>
