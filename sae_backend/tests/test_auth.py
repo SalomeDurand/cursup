@@ -2,7 +2,6 @@ import pytest
 from auth.jwt_handler import create_refresh_token
 from fastapi.testclient import TestClient
 
-
 # ─── Login ────────────────────────────────────────────────────────────────────
 
 
@@ -91,7 +90,8 @@ def test_refresh_missing_body(client: TestClient):
 
 
 def test_refresh_with_valid_refresh_token(client: TestClient):
-    """Un refresh token valide pour un user existant en DB doit retourner un nouveau token."""
+    """Un refresh token valide pour un user existant en DB doit retourner un nouveau
+    token."""
     refresh_token = create_refresh_token(subject="admin@example.com")
     response = client.post("/api/auth/refresh", json={"refresh_token": refresh_token})
     assert response.status_code == 200
@@ -174,7 +174,9 @@ def test_authenticate_user_not_found(client: TestClient):
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
 
-    engine = create_engine("sqlite:///./test.db", connect_args={"check_same_thread": False})
+    engine = create_engine(
+        "sqlite:///./test.db", connect_args={"check_same_thread": False}
+    )
     Session = sessionmaker(bind=engine)
     db = Session()
     try:
@@ -190,7 +192,9 @@ def test_authenticate_user_wrong_password(client: TestClient):
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
 
-    engine = create_engine("sqlite:///./test.db", connect_args={"check_same_thread": False})
+    engine = create_engine(
+        "sqlite:///./test.db", connect_args={"check_same_thread": False}
+    )
     Session = sessionmaker(bind=engine)
     db = Session()
     try:
@@ -206,7 +210,9 @@ def test_authenticate_user_success(client: TestClient):
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
 
-    engine = create_engine("sqlite:///./test.db", connect_args={"check_same_thread": False})
+    engine = create_engine(
+        "sqlite:///./test.db", connect_args={"check_same_thread": False}
+    )
     Session = sessionmaker(bind=engine)
     db = Session()
     try:
@@ -223,8 +229,9 @@ def test_authenticate_user_success(client: TestClient):
 def test_get_current_user_invalid_token(client: TestClient):
     """get_current_user lève 401 avec un token invalide."""
     import asyncio
-    from routers.auth import get_current_user
+
     from fastapi import HTTPException
+    from routers.auth import get_current_user
 
     with pytest.raises(HTTPException) as exc:
         asyncio.get_event_loop().run_until_complete(
@@ -236,16 +243,16 @@ def test_get_current_user_invalid_token(client: TestClient):
 def test_get_current_user_token_without_sub(client: TestClient):
     """get_current_user lève 401 si le token n'a pas de sub."""
     import asyncio
-    from routers.auth import get_current_user
-    from fastapi import HTTPException
-    from unittest.mock import patch
-    from core.config import settings
-    from jose import jwt
 
-    token = jwt.encode({"data": "no_sub"}, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    from core.config import settings
+    from fastapi import HTTPException
+    from jose import jwt
+    from routers.auth import get_current_user
+
+    token = jwt.encode(
+        {"data": "no_sub"}, settings.SECRET_KEY, algorithm=settings.ALGORITHM
+    )
 
     with pytest.raises(HTTPException) as exc:
-        asyncio.get_event_loop().run_until_complete(
-            get_current_user(token=token)
-        )
+        asyncio.get_event_loop().run_until_complete(get_current_user(token=token))
     assert exc.value.status_code == 401
