@@ -509,17 +509,18 @@ def seed_alumni_experiences(db):
     """Crée des expériences professionnelles pour l'alumni de démo."""
     db.execute(text("""
         INSERT IGNORE INTO ProfessionalExperience
-            (company_name, job_title, start_date, end_date, description, skills_details,
-                    improvement)
-        VALUES
-            ('Capgemini', 'Développeur Backend', '2024-09-01', NULL,
-             'Développement d\'APIs REST avec FastAPI et Python',
-             'Python, FastAPI, SQL, Docker',
-             'Améliorer mes compétences en architecture microservices'),
-            ('Thales', 'Stagiaire Développeur', '2024-01-15', '2024-06-30',
-             'Stage de fin d\'études sur un projet de cybersécurité',
-             'Python, Java, Linux',
-             'Approfondir les connaissances en sécurité réseau')
+    (company_name, job_title, start_date, end_date, description, skills_details,
+            improvement)
+VALUES
+    ('Capgemini', 'Développeur Backend', '2024-09-01', NULL,
+     'Développement d''APIs REST avec FastAPI et Python',
+     'Python, FastAPI, SQL, Docker',
+     'Améliorer mes compétences en architecture microservices'),
+
+    ('Thales', 'Stagiaire Développeur', '2024-01-15', '2024-06-30',
+     'Stage de fin d''études sur un projet de cybersécurité',
+     'Python, Java, Linux',
+     'Approfondir les connaissances en sécurité réseau')
     """))
     print("Alumni experiences seeded")
 
