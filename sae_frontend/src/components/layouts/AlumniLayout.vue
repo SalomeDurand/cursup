@@ -6,7 +6,8 @@ import Experiences from '~icons/material-symbols/route-outline'
 import Setting from '~icons/material-symbols/settings'
 import { computed, onMounted, ref, watch } from 'vue'
 import AppHeader from '@/components/common/AppHeader.vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useUserStore } from '@/stores/userStore'
 
 const sidebarOpen = ref(window.innerWidth >= 1024)
 
@@ -30,6 +31,15 @@ const setActive = (index: number) => {
 }
 
 const route = useRoute()
+const router = useRouter()
+const userStore = useUserStore()
+
+const handleLogout = () => {
+  userStore.logout()
+  localStorage.removeItem('token')
+  router.push('/')
+}
+
 const header = computed(() => {
   const matched = route.matched
   return matched[matched.length - 1]?.meta?.header
@@ -75,7 +85,7 @@ defineExpose({
     />
 
     <div class="flex-1 flex flex-col overflow-hidden">
-      <AppHeader v-if="header">
+      <AppHeader v-if="header" @logout="handleLogout">
         <!-- Mobile -->
         <template #prepend>
           <button
@@ -91,7 +101,7 @@ defineExpose({
 
         <template #title>{{ header.title }}</template>
         <template #description>{{ header.description }}</template>
-        <template #user_name>John Doe</template>
+        <template #user_name>{{ userStore.firstName }} {{ userStore.lastName ?? userStore.email }}</template>
       </AppHeader>
       <div class="flex-1 overflow-auto bg-gray-100">
         <router-view />

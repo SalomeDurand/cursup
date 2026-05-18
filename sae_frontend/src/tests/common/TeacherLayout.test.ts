@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import TeacherLayout from '@/components/layouts/TeacherLayout.vue'
 
 vi.mock('vue-router', () => {
@@ -45,6 +46,8 @@ vi.mock('~icons/material-symbols/settings', () => ({
 
 describe('TeacherLayout', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
+
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       value: vi.fn().mockImplementation((query) => ({
@@ -73,6 +76,7 @@ describe('TeacherLayout', () => {
 
     return mount(TeacherLayout, {
       global: {
+        plugins: [createPinia()],
         stubs: {
           AppSidebar: true,
           ElementSidebar: true,
@@ -482,7 +486,7 @@ describe('TeacherLayout', () => {
 
     it('should apply overflow-auto correctly', () => {
       const wrapper = createWrapper()
-      expect(wrapper.find('.overflow-auto').exists()).toBe(false) 
+      expect(wrapper.find('.overflow-auto').exists()).toBe(false)
       expect(wrapper.find('.overflow-hidden').exists()).toBe(true)
     })
   })

@@ -3,15 +3,24 @@ import AppSidebar from '@/components/common/AppSidebar.vue'
 import ElementSidebar from '@/components/common/ElementSidebar.vue'
 import AppHeader from '@/components/common/AppHeader.vue'
 import { computed, onMounted, ref, watch } from 'vue'
+import { useUserStore } from '@/stores/userStore'
 import DashboardIcon from '~icons/material-symbols/finance'
 import PeopleIcon from '~icons/material-symbols/group'
 import DescriptionIcon from '~icons/material-symbols/description'
 import EventBusyIcon from '~icons/material-symbols/event-busy'
 import UploadIcon from '~icons/material-symbols/upload-file'
 import Setting from '~icons/material-symbols/settings'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
+const userStore = useUserStore()
+const router = useRouter()
 const sidebarOpen = ref(window.innerWidth >= 1024)
+
+const handleLogout = () => {
+  userStore.logout()
+  localStorage.removeItem('token')
+  router.push('/')
+}
 
 onMounted(() => {
   const mq = window.matchMedia('(min-width: 1024px)')
@@ -76,7 +85,7 @@ defineExpose({ sidebarOpen, navItems, activeIndex, setActive, header })
 
 
     <div class="flex-1 flex flex-col overflow-hidden">
-      <AppHeader v-if="header">
+      <AppHeader v-if="header" @logout="handleLogout">
         <!-- Mobile -->
         <template #prepend>
           <button
@@ -92,7 +101,7 @@ defineExpose({ sidebarOpen, navItems, activeIndex, setActive, header })
 
         <template #title>{{ header.title }}</template>
         <template #description>{{ header.description }}</template>
-        <template #user_name>John Doe</template>
+        <template #user_name>{{ userStore.firstName }} {{ userStore.lastName ?? userStore.email }}</template>
       </AppHeader>
       <div class="flex-1 overflow-auto bg-gray-100">
         <router-view />

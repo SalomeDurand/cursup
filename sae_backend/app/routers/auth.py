@@ -4,12 +4,14 @@ from typing import Any, Optional
 from auth.jwt_handler import create_access_token, create_refresh_token, decode_token
 from auth.utils import verify_password
 from core.config import settings
+from core.database.database import get_db
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import JWTError, jwt
 from models.user import User
 from pydantic import ValidationError
-from routers.users import get_user_by_number
+from repository.user_repository import get_user_by_email
+from sqlalchemy.orm import Session
 
 SECRET_KEY = settings.SECRET_KEY
 ALGORITHM = settings.ALGORITHM
@@ -18,9 +20,9 @@ router = APIRouter(prefix=f"{settings.API_STR}/auth")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_STR}/auth/login")
 
 
-def authenticate_user(user_number: str, password: str) -> Optional[User]:
+def authenticate_user(user_number: str, password: str, db: Session) -> Optional[User]:
     print(f"Tentative de connexion pour : {user_number}")
-    user = get_user_by_number(user_number)
+    user = get_user_by_email(db, user_number)
 
     if not user:
         print("Utilisateur non trouvé")
@@ -38,7 +40,11 @@ def authenticate_user(user_number: str, password: str) -> Optional[User]:
     return user
 
 
-async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
+async def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> User:
+    """Dépendance pour protéger les routes et récupérer l'utilisateur courant."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -52,7 +58,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
     except (JWTError, ValueError):
         raise credentials_exception
 
-    user = get_user_by_number(username)
+    user = get_user_by_email(db, username)
     if user is None:
         raise credentials_exception
     return user
@@ -61,8 +67,10 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
 @router.post("/login")
 async def login_for_access_token(
     form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
 ) -> Any:
-    user = authenticate_user(form_data.username, form_data.password)
+    """Route de connexion standard (OAuth2)."""
+    user = authenticate_user(form_data.username, form_data.password, db)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -84,7 +92,11 @@ async def login_for_access_token(
 
 
 @router.post("/refresh")
-async def refresh_access_token(refresh_token: str = Body(..., embed=True)) -> Any:
+async def refresh_access_token(
+    refresh_token: str = Body(..., embed=True),
+    db: Session = Depends(get_db),
+) -> Any:
+    """Génère un nouvel access_token à partir d'un refresh_token valide."""
     try:
         payload = decode_token(refresh_token)
         if payload.get("token_type") != "refresh":
@@ -98,7 +110,7 @@ async def refresh_access_token(refresh_token: str = Body(..., embed=True)) -> An
                 status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token payload"
             )
 
-        user = get_user_by_number(email)
+        user = get_user_by_email(db, email)
         if not user or not user.get("is_active", True):
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="User unavailable"

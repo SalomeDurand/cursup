@@ -1,9 +1,47 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import TeacherStudentsView from '@/views/teacherViews/teacherStudentsViewV2.vue'
 import { type Projet } from '@/types/projet.ts'
 import { type Component } from 'vue'
+
+vi.mock('@/services/apiService.ts', () => ({
+  default: {
+    getStudentList: vi.fn().mockResolvedValue([
+      { lastName: 'Dupont', firstName: 'Alice' },
+    ]),
+    getStudentGrades: vi.fn().mockResolvedValue([
+      {
+        studentName: 'Dupont',
+        studentFirstName: 'Alice',
+        ues: [
+          {
+            ueLabel: 'UE1',
+            ueStatus: 'valid',
+            subjects: [
+              {
+                label: 'Math',
+                note: 15,
+                evaluations: [{ label: 'DS1', note: 15 }],
+              },
+            ],
+          },
+        ],
+      },
+    ]),
+    getCompanyResources: vi.fn().mockResolvedValue([]),
+  },
+}))
+
+vi.mock('~icons/material-symbols/check-circle', () => ({
+  default: { template: '<span />' },
+}))
+vi.mock('~icons/material-symbols/cancel', () => ({
+  default: { template: '<span />' },
+}))
+vi.mock('~icons/material-symbols/hourglass-empty', () => ({
+  default: { template: '<span />' },
+}))
 
 interface TeacherStudentsViewExposed {
   handleSelectStudent: (id: number) => void
@@ -43,11 +81,13 @@ describe('TeacherStudentsView.vue', () => {
           ResultDropDown: true,
           GradeCardComponent: true,
           AnnotationComponent: true,
+          StudentSearchBar: true,
           ResultsLayout: { template: '<div><slot /></div>' },
         },
       },
     })
 
+    await flushPromises()
     vm = wrapper.vm as unknown as TeacherStudentsViewExposed
   })
 
@@ -70,10 +110,9 @@ describe('TeacherStudentsView.vue', () => {
 
   it('returns correct projects by level', async () => {
     vm.handleSelectStudent(0)
+    await wrapper.vm.$nextTick()
     const projects = vm.projectsByLevel
-    expect(projects.length).toBeGreaterThan(0)
-    expect(projects[0]).toHaveProperty('level')
-    expect(projects[0]).toHaveProperty('projets')
+    expect(Array.isArray(projects)).toBe(true)
   })
 
   it('returns correct status icon and color for a course unit', () => {

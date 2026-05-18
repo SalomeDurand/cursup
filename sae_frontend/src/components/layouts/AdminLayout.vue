@@ -9,9 +9,18 @@ import Dashboard from '~icons/material-symbols/dashboard'
 import Storage from '~icons/material-symbols/storage-rounded'
 import Link from '~icons/material-symbols/link'
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useUserStore } from '@/stores/userStore'
 
+const userStore = useUserStore()
+const router = useRouter()
 const sidebarOpen = ref(window.innerWidth >= 1024)
+
+const handleLogout = () => {
+  userStore.logout()
+  localStorage.removeItem('token')
+  router.push('/')
+}
 
 onMounted(() => {
   const mq = window.matchMedia('(min-width: 1024px)')
@@ -89,7 +98,7 @@ defineExpose({
     />
 
     <div class="flex-1 flex flex-col overflow-hidden">
-      <AppHeader v-if="header">
+      <AppHeader v-if="header" @logout="handleLogout">
         <!-- Mobile -->
         <template #prepend>
           <button
@@ -105,7 +114,7 @@ defineExpose({
 
         <template #title>{{ header.title }}</template>
         <template #description>{{ header.description }}</template>
-        <template #user_name>John Doe</template>
+        <template #user_name>{{ userStore.firstName }} {{ userStore.lastName ?? userStore.email }}</template>
       </AppHeader>
       <div class="flex-1 overflow-auto bg-gray-100">
         <router-view />

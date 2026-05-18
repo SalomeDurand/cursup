@@ -33,6 +33,7 @@ backend_test:
     MARIADB_ROOT_PASSWORD: root_password
     MARIADB_PORT: "3306"
     DATABASE_URL: mysql+pymysql://user_sae:user_password@db:3306/sae_test?charset=utf8mb4&ssl_disabled=true
+    PYTHONPATH: "sae_backend/app:sae_backend"
   before_script:
     - apt-get update && apt-get install -y mariadb-client
     - python -m pip install --upgrade pip
@@ -41,6 +42,8 @@ backend_test:
   script:
     - echo "Waiting for MariaDB..."
     - for i in {1..30}; do mysqladmin ping -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --protocol=tcp --skip-ssl && break || sleep 2; done
+    - mysql -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --skip-ssl "$MARIADB_DATABASE" < sae_backend/database/schema.sql
+    - RUN_SEED=true python -c "import sys; sys.path.insert(0, 'sae_backend/app'); sys.path.insert(0, 'sae_backend'); from database.seed import run_seed; run_seed()"
     - pytest sae_backend/tests --cov=sae_backend/app --cov-report=xml:coverage.xml
   artifacts:
     paths:

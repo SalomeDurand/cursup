@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import apiService from '@/services/apiService'
+import { useUserStore } from './userStore'
 import type { StudentGradeResult, StudentListItem } from '@/types/studentGrade'
 
 export const useStudentStore = defineStore('student', () => {
@@ -13,20 +14,18 @@ export const useStudentStore = defineStore('student', () => {
   const error = ref<string | null>(null)
 
   const currentStudentGrades = computed<StudentGradeResult | null>(() => {
-    if (!grades.value.length) return null
-    if (selectedStudent.value) {
-      return (
-        grades.value.find(
-          (g) =>
-            g.studentName === selectedStudent.value!.lastName &&
-            g.studentFirstName === selectedStudent.value!.firstName,
-        ) || null
-      )
-    }
-    return grades.value[2]
-    //temp no user now so i use the 3rd student to show the data
-  })
+    if (!grades.value || grades.value.length === 0) return null
 
+    if (selectedStudent.value) {
+      return grades.value.find(
+        (g) =>
+          g.studentName === selectedStudent.value?.lastName &&
+          g.studentFirstName === selectedStudent.value?.firstName,
+      ) ?? null
+    }
+
+    return grades.value[grades.value.length - 1] ?? null
+  })
 
   async function fetchStudents(schoolYear?: string) {
     try {
@@ -38,25 +37,30 @@ export const useStudentStore = defineStore('student', () => {
   }
 
   async function fetchGrades(
-    lastName?: string,
-    firstName?: string,
-    schoolYear?: string,
-  ) {
-    loading.value = true
-    error.value = null
-    try {
-      grades.value = await apiService.getStudentGrades(
-        lastName,
-        firstName,
-        schoolYear,
-      )
-    } catch (e) {
-      error.value = 'Erreur lors du chargement des notes'
-      console.error(e)
-    } finally {
-      loading.value = false
+  lastName?: string,
+  firstName?: string,
+  schoolYear?: string,
+) {
+  loading.value = true
+  error.value = null
+  try {
+    const userStore = useUserStore()
+
+    if (userStore.email) {
+      const result = await apiService.getMyGrades(userStore.email, schoolYear)
+      grades.value = result ? [result] : []
+    } else if (lastName && firstName) {
+      grades.value = await apiService.getStudentGrades(lastName, firstName, schoolYear)
+    } else {
+      grades.value = await apiService.getStudentGrades(undefined, undefined, schoolYear)
     }
+  } catch (e) {
+    error.value = 'Erreur lors du chargement des notes'
+    console.error(e)
+  } finally {
+    loading.value = false
   }
+}
 
   async function fetchYears() {
     try {

@@ -1,6 +1,6 @@
 import type { StudentGradeResult, StudentListItem } from '@/types/studentGrade'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:8000'
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:8000'
 
 export interface StudentData {
   'n° etudiant'?: string
@@ -10,7 +10,7 @@ export interface StudentData {
   bac?: string
   groupe?: string
   abs?: number | string
-  [key: string]: unknown // Pour les colonnes notes, UE ...
+  [key: string]: unknown
 }
 
 export interface HealthResponse {
@@ -20,6 +20,20 @@ export interface HealthResponse {
 export interface RootResponse {
   message: string
   docs?: string
+}
+
+export interface CompanyResource {
+  external_student_id: number | null
+  student_last_name: string
+  student_first_name: string
+  status: string
+  company_name: string | null
+  tutors: string | null
+  start_date: string | null
+  end_date: string | null
+  education_level_id: number | null
+  raw_payload_json: string
+  fetched_at: string
 }
 
 export class ApiError extends Error {
@@ -120,6 +134,17 @@ export const apiService = {
     return fetchApi<StudentGradeResult[]>(`/api/data/students/grades${query}`)
   },
 
+  async getMyGrades(
+    studentEmail: string,
+    schoolYear?: string,
+  ): Promise<StudentGradeResult> {
+    const params = new URLSearchParams()
+    if (studentEmail) params.append('student_email', studentEmail)
+    if (schoolYear) params.append('school_year', schoolYear)
+    const query = params.toString() ? `?${params.toString()}` : ''
+    return fetchApi<StudentGradeResult>(`/api/student/me/grades${query}`)
+  },
+
   async getStudentList(schoolYear?: string): Promise<StudentListItem[]> {
     const params = new URLSearchParams()
     if (schoolYear) params.append('school_year', schoolYear)
@@ -130,6 +155,10 @@ export const apiService = {
   async getAvailableYears(): Promise<string[]> {
     return fetchApi<string[]>('/api/data/years')
   },
+
+  async getCompanyResources(): Promise<CompanyResource[]> {
+    return fetchApi<CompanyResource[]>('/api/data/company/resources')
+  }
 }
 
 export default apiService

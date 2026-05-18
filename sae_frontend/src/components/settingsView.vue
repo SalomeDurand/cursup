@@ -6,30 +6,29 @@ import VisibilityOff from '~icons/material-symbols/visibility-off'
 import { type Item, useTicketStore } from '@/stores/ticketsStore'
 import { useToast } from 'vue-toastification'
 import LegalNoticeModal from "@/components/LegalNoticeModal.vue";
+import { useUserStore } from '@/stores/userStore'
 
 const ticketStore = useTicketStore()
 const toast = useToast()
-
-const userInfo = ref({
-  nom: 'Thivent',
-  prenom: 'Lucas',
-  dateNaissance: '24/12/2005',
-  email: 'lucas.thivent@gmail.com',
-  motDePasse: '****************',
-})
+const userStore = useUserStore()
 
 const isEmailVisible = ref(false)
 
 const maskedEmail = computed(() => {
-  const email = userInfo.value.email
-  const [local, domain] = email.split('@')
-  const maskedLocal = local[0] + '*'.repeat(local.length - 1)
-  const maskedDomain = domain[0] + '*'.repeat(domain.length - 1)
+  const email = userStore.email ?? ''
+  const [local = '', domain = ''] = email.split('@')
+
+  if (!local || !domain) {
+    return ''
+  }
+
+  const maskedLocal = local[0] + '*'.repeat(Math.max(0, local.length - 1))
+  const maskedDomain = domain[0] + '*'.repeat(Math.max(0, domain.length - 1))
   return `${maskedLocal}@${maskedDomain}`
 })
 
 const displayedEmail = computed(() => {
-  return isEmailVisible.value ? userInfo.value.email : maskedEmail.value
+  return isEmailVisible.value ? userStore.email ?? '' : maskedEmail.value
 })
 
 const toggleEmailVisibility = () => {
@@ -99,7 +98,7 @@ const openLegalNoticeModal = () => {
               <label class="text-sm text-gray-secondary-text">Nom</label>
               <input
                 type="text"
-                v-model="userInfo.nom"
+                v-model="userStore.lastName"
                 disabled
                 class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
               />
@@ -108,7 +107,7 @@ const openLegalNoticeModal = () => {
               <label class="text-sm text-gray-secondary-text">Prénom</label>
               <input
                 type="text"
-                v-model="userInfo.prenom"
+                v-model="userStore.firstName"
                 disabled
                 class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
               />
@@ -119,7 +118,7 @@ const openLegalNoticeModal = () => {
             <label class="text-sm text-gray-secondary-text">Date de naissance</label>
             <input
               type="text"
-              v-model="userInfo.dateNaissance"
+              v-model="userStore.birthDate"
               disabled
               class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
             />
@@ -149,7 +148,7 @@ const openLegalNoticeModal = () => {
             <label class="text-sm text-gray-secondary-text">Mot de passe</label>
             <input
               type="password"
-              v-model="userInfo.motDePasse"
+              :value="'****************'"
               disabled
               class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
             />

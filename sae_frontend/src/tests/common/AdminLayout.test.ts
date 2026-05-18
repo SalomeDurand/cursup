@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import AdminLayout from '@/components/layouts/AdminLayout.vue'
 
 vi.mock('vue-router', () => {
@@ -57,6 +58,8 @@ vi.mock('~icons/material-symbols/link', () => ({
 
 describe('AdminLayout', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
+
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       value: vi.fn().mockImplementation((query) => ({
@@ -85,6 +88,7 @@ describe('AdminLayout', () => {
 
     return mount(AdminLayout, {
       global: {
+        plugins: [createPinia()],
         stubs: {
           AppSidebar: true,
           ElementSidebar: true,

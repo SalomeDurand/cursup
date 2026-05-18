@@ -1,4 +1,23 @@
 <script setup lang="ts">
+import Logout from '~icons/material-symbols/logout'
+import { ref } from 'vue'
+
+const userMenuOpen = ref(false)
+const emit = defineEmits<{
+  (e: 'logout'): void
+}>()
+
+const toggleUserMenu = () => {
+  userMenuOpen.value = !userMenuOpen.value
+}
+
+const closeUserMenu = () => {
+  userMenuOpen.value = false
+}
+
+document.addEventListener('click', () => {
+  userMenuOpen.value = false
+})
 </script>
 
 <template>
@@ -21,7 +40,20 @@
         <!-- @slot Logged-in user name -->
         <slot name="user_name">Utilisateur</slot>
       </h2>
-      <img class="h-11 w-11 object-contain flex-shrink-0" src="https://images.squarespace-cdn.com/content/v1/54a5505fe4b0d132f64e0e9b/1541518210666-CFZH7CU134I9ALHU7T7P/Influenz-000000-Noir_asset.png" alt="Avatar"/>
+
+      <button @click.stop="toggleUserMenu" class="focus:outline-none">
+        <img class="h-11 w-11 object-contain flex-shrink-0 rounded-full cursor-pointer"
+          src="https://images.squarespace-cdn.com/content/v1/54a5505fe4b0d132f64e0e9b/1541518210666-CFZH7CU134I9ALHU7T7P/Influenz-000000-Noir_asset.png"
+          alt="Avatar" />
+      </button>
+
+      <div v-if="userMenuOpen" class="absolute right-0 top-14 w-40 bg-white border rounded-md shadow-md z-50">
+        <button class="w-full flex text-left px-2 py-2 text-sm hover:bg-gray-100"
+          @click="() => { closeUserMenu(); emit('logout') }">
+          <Logout class="h-5 w-5" />
+           <p class="px-2">Se déconnecter</p>
+        </button>
+      </div>
     </div>
   </header>
 </template>

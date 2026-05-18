@@ -587,13 +587,13 @@ const goToNextAnnotationsPage = () => {
                 v-for="(subject, index) in ue.subjects"
                 :key="index"
                 :label="subject.label"
-                :note="subject.note"
+                :note="subject.note ?? undefined"
               >
                 <gradeCardComponent
                   v-for="(evaluation, evalIndex) in subject.evaluations"
                   :key="evalIndex"
                   :label="evaluation.label"
-                  :note="evaluation.note"
+                  :note="evaluation.note ?? 0"
                 />
               </ResultDropDown>
             </div>

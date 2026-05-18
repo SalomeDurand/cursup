@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import HeadTeacherLayout from '@/components/layouts/HeadTeacherLayout.vue'
 
 vi.mock('vue-router', () => {
@@ -37,6 +38,8 @@ vi.mock('~icons/material-symbols/warning-rounded', () => ({ default: { name: 'Mo
 
 describe('HeadTeacherLayout', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
+
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       value: vi.fn().mockImplementation((query) => ({
@@ -65,6 +68,7 @@ describe('HeadTeacherLayout', () => {
 
     return mount(HeadTeacherLayout, {
       global: {
+        plugins: [createPinia()],
         stubs: {
           AppSidebar: true,
           ElementSidebar: true,
