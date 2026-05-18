@@ -1,15 +1,36 @@
 <script setup lang="ts">
 import ResultDropDown from '@/components/resultDropDown.vue'
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { type Experience, useExperiences } from '@/stores/useExperiencesPro.ts'
 import { formatDateFR, mentionClass } from '@/util.ts'
 import { useToast } from 'vue-toastification'
 import type { Parcours } from '@/types/parcours.ts'
 import type { Stage } from '@/types/stage.ts'
 import type { Alternance } from '@/types/alternance.ts'
+import apiService from '@/services/apiService.ts'
 
 const toast = useToast()
 const { experiences, removeExperience } = useExperiences()
+
+const stages = ref<Stage[]>([])
+const loading = ref(true)
+
+onMounted(async () => {
+  try {
+    const companyData = await apiService.getCompanyResources()
+
+    stages.value = companyData.map(c => ({
+      entreprise: c.company_name ?? 'Non renseigné',
+      tuteur: c.tutors ?? 'Non renseigné',
+      note: undefined,
+      date: `${c.start_date ?? ''} - ${c.end_date ?? ''}`,
+    }))
+  } catch (error) {
+    console.error('Erreur chargement stages:', error)
+  } finally {
+    loading.value = false
+  }
+})
 
 type ParcoursSection = {
   label: string
@@ -22,7 +43,7 @@ type ParcoursProSection = {
   alternances?: Alternance[]
 }
 
-const selectedStudentData = {
+const selectedStudentData = computed(() => ({
   parcours: [
     {
       label: 'Lycée',
@@ -67,20 +88,7 @@ const selectedStudentData = {
   parcoursPro: [
     {
       label: 'Stages',
-      stages: [
-        {
-          tuteur: 'Mme Dupont',
-          entreprise: 'Capgemini',
-          note: 18,
-          date: 'Juin 2023',
-        },
-        {
-          tuteur: 'M. Martin',
-          entreprise: 'Thales',
-          note: 16,
-          date: 'Août 2022',
-        },
-      ],
+      stages: stages.value,
     },
     {
       label: 'Alternances',
@@ -99,7 +107,8 @@ const selectedStudentData = {
       emplois: [],
     },
   ] as ParcoursProSection[],
-}
+})
+)
 
 const emploisFromForm = computed<Experience[]>(() =>
   experiences.value.map((exp) => ({
@@ -129,17 +138,10 @@ const deleteExperience = async (exp: Experience & { id?: number }) => {
     <h2 class="text-lg font-semibold mb-4">Parcours académique</h2>
 
     <div class="space-y-3">
-      <ResultDropDown
-        v-for="(section, index) in selectedStudentData.parcours"
-        :key="index"
-        :label="section.label"
-      >
+      <ResultDropDown v-for="(section, index) in selectedStudentData.parcours" :key="index" :label="section.label">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div
-            v-for="(item, i) in section.items"
-            :key="i"
-            class="border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm"
-          >
+          <div v-for="(item, i) in section.items" :key="i"
+            class="border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm">
             <p class="text-sm font-semibold text-gray-secondary-text">
               {{ item.établissement }}
             </p>
@@ -163,10 +165,7 @@ const deleteExperience = async (exp: Experience & { id?: number }) => {
               <p v-if="item.mention !== undefined">
                 <span class="text-gray-primary-text">Mention :</span>
 
-                <span
-                  v-if="item.mention"
-                  :class="['px-2 py-0.5 rounded text-xs ml-1', mentionClass(item.mention)]"
-                >
+                <span v-if="item.mention" :class="['px-2 py-0.5 rounded text-xs ml-1', mentionClass(item.mention)]">
                   {{ item.mention }}
                 </span>
 
@@ -190,19 +189,12 @@ const deleteExperience = async (exp: Experience & { id?: number }) => {
     <h2 class="text-lg font-semibold mb-4">Parcours professionnel</h2>
 
     <div class="space-y-3">
-      <ResultDropDown
-        v-for="(section, index) in selectedStudentData.parcoursPro"
-        :key="index"
-        :label="section.label"
-      >
+      <ResultDropDown v-for="(section, index) in selectedStudentData.parcoursPro" :key="index" :label="section.label">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
 
           <template v-if="section.stages">
-            <div
-              v-for="(stage, i) in section.stages"
-              :key="i"
-              class="border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm"
-            >
+            <div v-for="(stage, i) in section.stages" :key="i"
+              class="border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm">
               <p class="text-sm font-semibold text-gray-secondary-text">
                 {{ stage.entreprise }}
               </p>
@@ -229,11 +221,8 @@ const deleteExperience = async (exp: Experience & { id?: number }) => {
           </template>
 
           <template v-if="section.alternances">
-            <div
-              v-for="(alt, i) in section.alternances"
-              :key="i"
-              class="border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm"
-            >
+            <div v-for="(alt, i) in section.alternances" :key="i"
+              class="border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm">
               <p class="text-sm font-semibold text-gray-secondary-text">
                 {{ alt.entreprise }}
               </p>
@@ -260,22 +249,14 @@ const deleteExperience = async (exp: Experience & { id?: number }) => {
           </template>
 
           <template v-if="section.label === 'Emplois post-BUT'">
-            <p
-              v-if="emploisFromForm.length === 0"
-              class="text-center text-sm text-gray-400 italic col-span-2"
-            >
+            <p v-if="emploisFromForm.length === 0" class="text-center text-sm text-gray-400 italic col-span-2">
               Aucune expérience ajoutée pour le moment.
             </p>
 
-            <div
-              v-for="(emploi, i) in emploisFromForm"
-              :key="i"
-              class="border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm relative"
-            >
-              <button
-                class="absolute top-2 right-2 text-gray-400 hover:text-red-600 text-xs"
-                @click="deleteExperience(emploi)"
-              >
+            <div v-for="(emploi, i) in emploisFromForm" :key="i"
+              class="border border-gray-200 rounded-xl p-3 bg-gray-50 shadow-sm relative">
+              <button class="absolute top-2 right-2 text-gray-400 hover:text-red-600 text-xs"
+                @click="deleteExperience(emploi)">
                 ✕
               </button>
 
@@ -291,10 +272,7 @@ const deleteExperience = async (exp: Experience & { id?: number }) => {
                 <span v-if="emploi.dateFin">
                   au {{ formatDateFR(emploi.dateFin) }}
                 </span>
-                <span
-                  v-else
-                  class="ml-2 px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-xs"
-                >
+                <span v-else class="ml-2 px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-xs">
                   En cours
                 </span>
               </p>

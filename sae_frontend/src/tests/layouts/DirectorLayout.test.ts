@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import DirectorLayout from '@/components/layouts/DirectorLayout.vue'
 
 vi.mock('vue-router', () => {
@@ -35,6 +36,8 @@ vi.mock('~icons/material-symbols/how-to-vote-sharp', () => ({ default: { name: '
 
 describe('DirectorLayout', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
+
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       value: vi.fn().mockImplementation((query) => ({
@@ -63,6 +66,7 @@ describe('DirectorLayout', () => {
 
     return mount(DirectorLayout, {
       global: {
+        plugins: [createPinia()],
         stubs: {
           AppSidebar: true,
           ElementSidebar: true,

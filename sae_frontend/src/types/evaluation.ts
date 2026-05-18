@@ -1,4 +1,4 @@
 export interface Evaluation {
   label: string
-  note: number
+  note: number | null
 }

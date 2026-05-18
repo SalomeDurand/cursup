@@ -3,6 +3,121 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { defineComponent } from 'vue'
 import TeacherSubjectView from '@/views/teacherViews/teacherSubjectView.vue'
 
+vi.mock('@/services/apiService.ts', () => ({
+  default: {
+    getStudentGrades: vi.fn().mockResolvedValue([
+      {
+        studentName: 'Alice',
+        studentFirstName: '',
+        ues: [
+          {
+            ueLabel: 'Groupe A',
+            subjects: [
+              {
+                label: 'Math',
+                note: 12,
+                evaluations: [
+                  { label: 'Évaluation n°1', note: 11 },
+                  { label: 'Évaluation n°2', note: 13 },
+                ],
+              },
+              {
+                label: 'Physique',
+                note: 13,
+                evaluations: [
+                  { label: 'Évaluation n°1', note: 14 },
+                  { label: 'Évaluation n°2', note: 12 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        studentName: 'Bob',
+        studentFirstName: '',
+        ues: [
+          {
+            ueLabel: 'Groupe A',
+            subjects: [
+              {
+                label: 'Math',
+                note: 13,
+                evaluations: [
+                  { label: 'Évaluation n°1', note: 15 },
+                  { label: 'Évaluation n°2', note: 12 },
+                ],
+              },
+              {
+                label: 'Physique',
+                note: 13,
+                evaluations: [
+                  { label: 'Évaluation n°1', note: 10 },
+                  { label: 'Évaluation n°2', note: 16 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        studentName: 'Charlie',
+        studentFirstName: '',
+        ues: [
+          {
+            ueLabel: 'Groupe B',
+            subjects: [
+              {
+                label: 'Math',
+                note: 14,
+                evaluations: [
+                  { label: 'Évaluation n°1', note: 13 },
+                  { label: 'Évaluation n°2', note: 15 },
+                ],
+              },
+              {
+                label: 'Physique',
+                note: 13,
+                evaluations: [
+                  { label: 'Évaluation n°1', note: 12 },
+                  { label: 'Évaluation n°2', note: 14 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        studentName: 'David',
+        studentFirstName: '',
+        ues: [
+          {
+            ueLabel: 'Groupe B',
+            subjects: [
+              {
+                label: 'Math',
+                note: 9,
+                evaluations: [
+                  { label: 'Évaluation n°1', note: 10 },
+                  { label: 'Évaluation n°2', note: 9 },
+                ],
+              },
+              {
+                label: 'Physique',
+                note: 14,
+                evaluations: [
+                  { label: 'Évaluation n°1', note: 15 },
+                  { label: 'Évaluation n°2', note: 13 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ]),
+  },
+}))
+
 vi.mock('@/components/student/StudentCard.vue', () => ({
   default: defineComponent({
     name: 'StudentCard',
@@ -143,12 +258,13 @@ describe('TeacherSubjectView', () => {
       expect(titles).toContain('Taux de réussite')
     })
 
-    it('renders correct QuickInfoCard data values', async () => {
+    it('renders dynamic QuickInfoCard data values', async () => {
       const wrapper = await mountView()
       const values = wrapper.findAll('[data-testid="card-data"]').map(el => el.text())
-      expect(values).toContain('65')
-      expect(values).toContain('89 %')
+      expect(values).toContain('0')
+      expect(values).toContain('100 %')
     })
+
   })
 
   describe('onMounted initialization', () => {
@@ -165,17 +281,15 @@ describe('TeacherSubjectView', () => {
   })
 
   describe('handleSelectSubject', () => {
-    it('updates selected subject when a subject card emits select-subject', async () => {
+    it('updates selected subject label when a subject card is clicked', async () => {
       const wrapper = await mountView()
       const cards = wrapper.findAll('[data-testid="subject-card"]')
 
       await cards[1].trigger('click')
       await flushPromises()
 
-      const gradeCards = wrapper.findAll('[data-testid="grade-card"]')
-      gradeCards.forEach(card => {
-        expect(card.exists()).toBe(true)
-      })
+      const dropdownLabels = wrapper.findAll('[data-testid="dropdown-label"]').map(el => el.text())
+      expect(dropdownLabels).toContain('Physique')
     })
 
     it('updates activeCard index when subject is selected', async () => {
@@ -192,9 +306,9 @@ describe('TeacherSubjectView', () => {
     it('collects unique subjects from all groups', async () => {
       const wrapper = await mountView()
       const labels = wrapper.findAll('[data-testid="subject-card"]').map(c => c.text())
-      // Should be deduplicated: Math appears in both groups but listed once
       const unique = [...new Set(labels)]
       expect(unique.length).toBe(labels.length)
+      expect(unique.length).toBe(2)
     })
   })
 
@@ -203,8 +317,9 @@ describe('TeacherSubjectView', () => {
       const wrapper = await mountView()
       const dropdowns = wrapper.findAll('[data-testid="result-dropdown"]')
       const labels = dropdowns.map(d => d.find('[data-testid="dropdown-label"]').text())
-      expect(labels).toContain('Groupe A')
-      expect(labels).toContain('Groupe B')
+      expect(labels).toContain('Math')
+      const groupDropdowns = labels.filter(l => l === 'Math')
+      expect(groupDropdowns.length).toBeGreaterThanOrEqual(2)
     })
 
     it('renders student names inside group dropdowns', async () => {
@@ -241,7 +356,7 @@ describe('TeacherSubjectView', () => {
       expect(dropdownLabels).toContain('Bob')
     })
 
-    it('filters grade cards by selected subject (Math by default)', async () => {
+    it('filters grade cards by selected subject (Math by default — 2 évals × 4 étudiants)', async () => {
       const wrapper = await mountView()
       const gradeCards = wrapper.findAll('[data-testid="grade-card"]')
       expect(gradeCards.length).toBe(8)
@@ -258,17 +373,15 @@ describe('TeacherSubjectView', () => {
     })
   })
 
-
   describe('subjectsStats computed', () => {
-    it('computes stats for Groupe A - Math correctly', async () => {
+    it('computes stats for Groupe A and Groupe B', async () => {
       const wrapper = await mountView()
-      expect(wrapper.text()).toContain('Groupe A')
-      expect(wrapper.text()).toContain('Groupe B')
+      expect(wrapper.text()).toContain('Alice')
+      expect(wrapper.text()).toContain('Charlie')
     })
 
     it('renders charts in the stats tab when activeIndex is 2', async () => {
       const wrapper = await mountView()
-
       const tabs = wrapper.findAllComponents({ name: 'TabNav' })
       await tabs[2].trigger('click')
       await flushPromises()

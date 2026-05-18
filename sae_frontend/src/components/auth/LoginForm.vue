@@ -6,6 +6,7 @@ import VisibilityOff from '~icons/material-symbols/visibility-off'
 import GitLab from '~icons/material-icon-theme/gitlab'
 import { useRouter } from "vue-router"
 import { useUserStore } from "@/stores/userStore.ts"
+import { API_BASE_URL } from '@/services/apiService'
 const props = defineProps({
   mode: {
     type: String as () => 'login' | 'changePassword' | 'changeEmail',

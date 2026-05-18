@@ -15,19 +15,27 @@ vi.mock('vue-toastification', () => ({
 
 describe('settingsView.vue', () => {
   const createWrapper = (props = {}) => {
+    const pinia = createTestingPinia({
+      createSpy: vi.fn,
+      stubActions: false,
+      initialState: {
+        user: {
+          email: 'alice.dupont@etu.iut.fr',
+          firstName: 'Alice',
+          lastName: 'Dupont',
+          birthDate: '01/01/2000',
+        },
+      },
+    })
+
     return mount(SettingsView, {
       props,
       global: {
-        plugins: [
-          createTestingPinia({
-            createSpy: vi.fn,
-            stubActions: false,
-          })
-        ],
+        plugins: [pinia],
         stubs: {
-          DropDown: true
-        }
-      }
+          DropDown: true,
+        },
+      },
     })
   }
 

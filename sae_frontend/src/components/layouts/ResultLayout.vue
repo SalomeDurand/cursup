@@ -3,17 +3,9 @@ import TabNav from '../common/TabNav.vue'
 import { computed } from 'vue'
 
 const tabNavItems = [
-  { label: 'Notes', href: '#' }, //put notes link in the href
-  { label: 'Annotations', href: '#' }, //put annotations link in the href
+  { label: 'Notes', href: '#' },
+  { label: 'Annotations', href: '#' },
 ]
-
-/* example Dropdown
-const dropDownItems = [
-  { label: '2025-2026'},
-  { label: '2024-2025'},
-  { label: '2023-2024'},
-]
-*/
 
 const props = defineProps<{
   tabsOrder?: string[]
@@ -59,7 +51,6 @@ defineExpose({
           </slot>
           <div class="ml-auto">
             <slot name="listComponent">
-              <!--<DropDown :options="dropDownItems" placeholder="Année scolaire" />-->
             </slot>
           </div>
         </div>
