@@ -218,6 +218,7 @@ def seed_users(db, students_data, teachers_data):
         ("Director", "User", "director@example.com", ["director"]),
         ("Secretariat", "User", "secretariat@example.com", ["secretariat"]),
         ("Alumni", "User", "alumni@example.com", ["alumni"]),
+        ("Alumni", "Dupont", "marie.dupont@alumni.iut.fr", ["alumni"]),
         (
             "Teacher",
             "Headteacher",
@@ -503,6 +504,23 @@ def seed_teachers(db, teachers_data):
     bulk_insert_teacher_resources(db, teachers_data)
     print(f"Teachers seeded ({len(teachers_data)} records)")
 
+def seed_alumni_experiences(db):
+    """Crée des expériences professionnelles pour l'alumni de démo."""
+    db.execute(text("""
+        INSERT IGNORE INTO ProfessionalExperience 
+            (company_name, job_title, start_date, end_date, description, skills_details, improvement)
+        VALUES
+            ('Capgemini', 'Développeur Backend', '2024-09-01', NULL,
+             'Développement d\'APIs REST avec FastAPI et Python',
+             'Python, FastAPI, SQL, Docker',
+             'Améliorer mes compétences en architecture microservices'),
+            ('Thales', 'Stagiaire Développeur', '2024-01-15', '2024-06-30',
+             'Stage de fin d\'études sur un projet de cybersécurité',
+             'Python, Java, Linux',
+             'Approfondir les connaissances en sécurité réseau')
+    """))
+    print("Alumni experiences seeded")
+
 
 def run_seed():
     """
@@ -531,6 +549,7 @@ def run_seed():
         seed_internships(db)
         seed_projects(db, STUDENTS_LIST_API_DATA)
         seed_teachers(db, TEACHERS_DATA)
+        seed_alumni_experiences(db)
         print()
 
         db.commit()
