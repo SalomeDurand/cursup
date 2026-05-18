@@ -6,7 +6,7 @@ describe('ExportModal', () => {
   const createWrapper = () =>
     mount(ExportModal, {
       props: {
-        open: true,
+        isOpen: true,
       },
     })
 

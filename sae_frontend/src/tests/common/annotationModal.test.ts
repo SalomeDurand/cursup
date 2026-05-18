@@ -6,7 +6,7 @@ describe('AnnotationModal', () => {
   const createWrapper = () =>
     mount(AnnotationModal, {
       props: {
-        open: true,
+        isOpen: true,
       },
     })
 
