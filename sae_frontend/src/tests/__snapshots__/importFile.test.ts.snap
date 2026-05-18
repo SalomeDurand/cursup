@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ImportFile > matches snapshot 1`] = `
+"<div>
+  <div class="rounded-sm">
+    <p></p><label><input type="file"> Importation des données à partir d'un fichier ou par glisser-déposer <button type="button"> Choisir un dossier</button></label>
+  </div>
+</div>"
+`;
