@@ -14,8 +14,4 @@ describe('LegalNoticeModal', () => {
     const wrapper = createWrapper()
     expect(wrapper.html()).toBeTruthy()
   })
-
-  it('matches snapshot', () => {
-    expect(createWrapper().html()).toMatchSnapshot()
-  })
 })

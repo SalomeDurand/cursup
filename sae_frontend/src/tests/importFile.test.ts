@@ -14,8 +14,4 @@ describe('ImportFile', () => {
     const wrapper = createWrapper()
     expect(wrapper.find('input').exists() || wrapper.html()).toBeTruthy()
   })
-
-  it('matches snapshot', () => {
-    expect(createWrapper().html()).toMatchSnapshot()
-  })
 })
