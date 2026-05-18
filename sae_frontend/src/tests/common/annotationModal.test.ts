@@ -18,4 +18,5 @@ describe('AnnotationModal', () => {
     const wrapper = createWrapper()
     expect(wrapper.html()).toBeTruthy()
   })
+
 })
