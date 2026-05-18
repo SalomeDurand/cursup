@@ -120,6 +120,5 @@ async def handle_gitlab_callback(code: str) -> RedirectResponse:
     else:
         role_str = "student"
 
-    frontend_url = f"https://localhost:8080/{role_str}/?token={access_token}"
-
+    frontend_url = f"{GITLAB_CONFIG['frontend_url']}/{role_str}/?token={access_token}"
     return RedirectResponse(url=frontend_url)
