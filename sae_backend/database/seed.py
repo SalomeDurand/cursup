@@ -504,11 +504,13 @@ def seed_teachers(db, teachers_data):
     bulk_insert_teacher_resources(db, teachers_data)
     print(f"Teachers seeded ({len(teachers_data)} records)")
 
+
 def seed_alumni_experiences(db):
     """Crée des expériences professionnelles pour l'alumni de démo."""
     db.execute(text("""
-        INSERT IGNORE INTO ProfessionalExperience 
-            (company_name, job_title, start_date, end_date, description, skills_details, improvement)
+        INSERT IGNORE INTO ProfessionalExperience
+            (company_name, job_title, start_date, end_date, description, skills_details,
+                    improvement)
         VALUES
             ('Capgemini', 'Développeur Backend', '2024-09-01', NULL,
              'Développement d\'APIs REST avec FastAPI et Python',
