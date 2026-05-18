@@ -36,13 +36,13 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(
+router = FastAPI(
     title=settings.PROJECT_NAME,
     openapi_url=f"{settings.API_STR}/openapi.json",
     lifespan=lifespan,
 )
 
-app.add_middleware(
+router.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://localhost:8080",
@@ -57,28 +57,28 @@ app.add_middleware(
 )
 
 
-app.include_router(auth.router, tags=["Authentication"])
-app.include_router(users.router, prefix=settings.API_STR, tags=["Users"])
-app.include_router(data_router, prefix="/api", tags=["Data"])
-app.include_router(experiences.router, tags=["Experiences"])
-app.include_router(tickets.router, tags=["Tickets"])
-app.include_router(gitlab.router, tags=["GitLab"])
-app.include_router(data_import.router, tags=["DataImport"])
-app.include_router(student_data.router, tags=["StudentData"])
-app.include_router(admin.router, tags=["Admin"])
+router.include_router(auth.router, tags=["Authentication"])
+router.include_router(users.router, prefix=settings.API_STR, tags=["Users"])
+router.include_router(data_router, prefix="/api", tags=["Data"])
+router.include_router(experiences.router, tags=["Experiences"])
+router.include_router(tickets.router, tags=["Tickets"])
+router.include_router(gitlab.router, tags=["GitLab"])
+router.include_router(data_import.router, tags=["DataImport"])
+router.include_router(student_data.router, tags=["StudentData"])
+router.include_router(admin.router, tags=["Admin"])
 
 
-@app.get("/")
+@router.get("/")
 async def root():
     return {"message": "Welcome to FastAPI Project"}
 
 
-@app.get("/health")
+@router.get("/health")
 async def health_check():
     return {"status": "ok"}
 
 
-@app.get("/test-db")
+@router.get("/test-db")
 def test_db_connection(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
