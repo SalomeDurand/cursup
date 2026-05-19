@@ -674,8 +674,8 @@ def seed_alumni_experiences(db):
                     "end_date": None,
                     "description": "Développement d'APIs REST avec FastAPI et Python",
                     "skills_details": "Python, FastAPI, SQL, Docker",
-                    "improvement": "Améliorer mes compétences en architecture" +
-                    "microservices",
+                    "improvement": "Améliorer mes compétences en architecture"
+                    + "microservices",
                 },
             ],
         },
@@ -687,8 +687,8 @@ def seed_alumni_experiences(db):
                     "job_title": "Stagiaire Développeur",
                     "start_date": "2024-01-15",
                     "end_date": "2024-06-30",
-                    "description": "Stage de fin d'études" +
-                    "sur un projet de cybersécurité",
+                    "description": "Stage de fin d'études"
+                    + "sur un projet de cybersécurité",
                     "skills_details": "Python, Java, Linux",
                     "improvement": "Approfondir les connaissances en sécurité réseau",
                 },
@@ -697,8 +697,8 @@ def seed_alumni_experiences(db):
                     "job_title": "Développeuse Full Stack",
                     "start_date": "2024-09-01",
                     "end_date": None,
-                    "description": "Développement et maintenance d'une " +
-                    "application interne de gestion RH",
+                    "description": "Développement et maintenance d'une "
+                    + "application interne de gestion RH",
                     "skills_details": "React, Node.js, PostgreSQL, Docker",
                     "improvement": "Monter en compétences sur le DevOps et le CI/CD",
                 },
