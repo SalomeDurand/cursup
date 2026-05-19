@@ -30,6 +30,11 @@ services:
       - MARIADB_USER=${MARIADB_USER}
       - MARIADB_PASSWORD=${MARIADB_PASSWORD}
       - MARIADB_DATABASE=${MARIADB_DATABASE}
+      - RUN_SEED=true
+      - SEED_USE_REAL_APIS=true
+      - NEXUS_API_KEY=${NEXUS_API_KEY}
+    volumes:
+      - ./certs:/certs:ro
 
   frontend:
     build:
