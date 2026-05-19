@@ -26,7 +26,9 @@ from starlette.middleware.cors import CORSMiddleware
 async def lifespan(app: FastAPI):
     if os.getenv("RUN_SEED", "false").lower() == "true":
         for i in range(10):
+            print("Running seed...")
             try:
+                print("Testing DB connection...")
                 run_seed()
                 print("Seed OK")
                 break
