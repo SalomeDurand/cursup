@@ -11,7 +11,7 @@ services:
       MARIADB_PASSWORD: ${MARIADB_PASSWORD}
     volumes:
       - sae_db_data:/var/lib/mysql
-      - "./sae_backend/dump database/sae_dump.sql:/docker-entrypoint-initdb.d/dump.sql:ro"
+      - "./sae_backend/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro"
 
   backend:
     build:
@@ -30,6 +30,11 @@ services:
       - MARIADB_USER=${MARIADB_USER}
       - MARIADB_PASSWORD=${MARIADB_PASSWORD}
       - MARIADB_DATABASE=${MARIADB_DATABASE}
+      - RUN_SEED=true
+      - SEED_USE_REAL_APIS=true
+      - NEXUS_API_KEY=${NEXUS_API_KEY}
+    volumes:
+      - ./certs:/certs:ro
 
   frontend:
     build:

@@ -56,6 +56,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 app.include_router(auth.router, tags=["Authentication"])
 app.include_router(users.router, prefix=settings.API_STR, tags=["Users"])
 app.include_router(data_router, prefix="/api", tags=["Data"])

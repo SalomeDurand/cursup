@@ -6,7 +6,6 @@ import VisibilityOff from '~icons/material-symbols/visibility-off'
 import GitLab from '~icons/material-icon-theme/gitlab'
 import { useRouter } from "vue-router"
 import { useUserStore } from "@/stores/userStore.ts"
-import { API_BASE_URL } from '@/services/apiService'
 const props = defineProps({
   mode: {
     type: String as () => 'login' | 'changePassword' | 'changeEmail',
@@ -39,7 +38,7 @@ const handleLogin = async () => {
     formData.append("username", email.value)
     formData.append("password", password.value)
 
-    const response = await axios.post(`${API_BASE_URL}/api/auth/login`, formData)
+    const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/login`, formData)
     userStore.login(response.data.access_token)
 
     if (userStore.roles.includes('admin')) {
@@ -82,7 +81,7 @@ const handleSubmit = () => {
 }
 
 const gitlabCas = () => {
-  window.location.href = `${API_BASE_URL}/gitlab/`;
+  window.location.href = `${import.meta.env.VITE_API_URL}/gitlab/`;
 }
 </script>
 
