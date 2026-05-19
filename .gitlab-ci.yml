@@ -122,7 +122,7 @@ deploy:
   needs:
     - sonarqube
   rules:
-    - if: $CI_COMMIT_BRANCH == "fix/envlocalhost"
+    - if: $CI_COMMIT_BRANCH == "develop"
       when: on_success
   environment:
     name: production
