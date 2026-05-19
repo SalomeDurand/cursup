@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createRouter, createMemoryHistory, type Router } from 'vue-router'
+import { type ComponentPublicInstance } from 'vue'
+
 import TeacherStudentsView from '@/views/teacherViews/teacherStudentsViewV2.vue'
-import { type Projet } from '@/types/projet.ts'
-import { type Component } from 'vue'
+import type { Projet } from '@/types/projet'
 
 vi.mock('@/services/apiService.ts', () => ({
   default: {
@@ -43,20 +44,20 @@ vi.mock('~icons/material-symbols/hourglass-empty', () => ({
   default: { template: '<span />' },
 }))
 
-interface TeacherStudentsViewExposed {
+type TeacherStudentsViewInstance = ComponentPublicInstance & {
   handleSelectStudent: (id: number) => void
   activeCard: number | undefined
   activeIndex: number
   setActive: (index: number) => void
   projectsByLevel: Array<{ level: string; projets: Projet[] }>
-  getStatusIcon: (status: string) => Component
+  getStatusIcon: (status: string) => unknown
   getStatusColor: (status: string) => string
 }
 
 describe('TeacherStudentsView.vue', () => {
   let wrapper: ReturnType<typeof mount>
-  let router: ReturnType<typeof createRouter>
-  let vm: TeacherStudentsViewExposed
+  let router: Router
+  let vm: TeacherStudentsViewInstance
 
   beforeEach(async () => {
     router = createRouter({
@@ -69,7 +70,8 @@ describe('TeacherStudentsView.vue', () => {
         },
       ],
     })
-    router.push({ name: 'TeacherStudents', params: { id: '0' } })
+
+    await router.push({ name: 'TeacherStudents', params: { id: '0' } })
     await router.isReady()
 
     wrapper = mount(TeacherStudentsView, {
@@ -88,40 +90,47 @@ describe('TeacherStudentsView.vue', () => {
     })
 
     await flushPromises()
-    vm = wrapper.vm as unknown as TeacherStudentsViewExposed
+
+    vm = wrapper.vm as unknown as TeacherStudentsViewInstance
   })
 
-  it('displays search message when no student is selected', async () => {
-    vm.activeCard = undefined
-    await wrapper.vm.$nextTick()
+  it('affiche le message par défaut sans étudiant sélectionné', () => {
     expect(wrapper.text()).toContain('Recherchez un étudiant')
   })
 
-  it('selects a student via handleSelectStudent', async () => {
+  it('sélectionne un étudiant via handleSelectStudent', () => {
     vm.handleSelectStudent(0)
     expect(vm.activeCard).toBe(0)
     expect(vm.activeIndex).toBe(0)
   })
 
-  it('activates the correct tab via setActive', async () => {
+  it('change d’onglet avec setActive', () => {
     vm.setActive(2)
     expect(vm.activeIndex).toBe(2)
   })
 
-  it('returns correct projects by level', async () => {
+  it('retourne une structure de projets par niveau', () => {
     vm.handleSelectStudent(0)
-    await wrapper.vm.$nextTick()
+
     const projects = vm.projectsByLevel
+
     expect(Array.isArray(projects)).toBe(true)
+
+    if (projects.length > 0) {
+      expect(typeof projects[0].level).toBe('string')
+      expect(Array.isArray(projects[0].projets)).toBe(true)
+    }
   })
 
-  it('returns correct status icon and color for a course unit', () => {
-    expect(vm.getStatusIcon('valid')).toBeDefined()
-    expect(vm.getStatusIcon('invalid')).toBeDefined()
-    expect(vm.getStatusIcon('pending')).toBeDefined()
-
+  it('retourne couleur de statut correcte', () => {
     expect(vm.getStatusColor('valid')).toBe('text-green-primary')
     expect(vm.getStatusColor('invalid')).toBe('text-red-primary')
     expect(vm.getStatusColor('pending')).toBe('text-orange-primary')
+  })
+
+  it('retourne icône de statut définie', () => {
+    expect(vm.getStatusIcon('valid')).toBeDefined()
+    expect(vm.getStatusIcon('invalid')).toBeDefined()
+    expect(vm.getStatusIcon('pending')).toBeDefined()
   })
 })
