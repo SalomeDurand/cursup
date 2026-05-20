@@ -33,9 +33,6 @@ services:
       - RUN_SEED=true             
       - SEED_USE_REAL_APIS=true    
       - NEXUS_API_KEY=${NEXUS_API_KEY}
-      - RUN_SEED=true
-      - SEED_USE_REAL_APIS=true
-      - NEXUS_API_KEY=${NEXUS_API_KEY}
 
   frontend:
     build: ./sae_frontend
