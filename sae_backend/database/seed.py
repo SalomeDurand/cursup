@@ -658,6 +658,106 @@ def seed_teachers(db, teachers_data):
     print(f"Teachers seeded ({len(teachers_data)} records)")
 
 
+def seed_education(db):
+    users_education = [
+        {
+            "email": "alumni@example.com",
+            "education": [
+                {
+                    "etablissement": "Lycée Victor Hugo",
+                    "type": "lycee",
+                    "adresse": "12 rue de la République, Paris",
+                    "diplome": "Baccalauréat",
+                    "option_label": None,
+                    "mention": "Très bien",
+                    "annee": 2020,
+                },
+                {
+                    "etablissement": "IUT de Lyon",
+                    "type": "superieur",
+                    "adresse": None,
+                    "diplome": "BUT Informatique",
+                    "option_label": "Réalisation d'applications",
+                    "mention": "Bien",
+                    "annee": 2023,
+                },
+            ],
+        },
+        {
+            "email": "marie.dupont@alumni.iut.fr",
+            "education": [
+                {
+                    "etablissement": "Lycée Ampère",
+                    "type": "lycee",
+                    "adresse": "Lyon",
+                    "diplome": "Baccalauréat",
+                    "option_label": None,
+                    "mention": "Bien",
+                    "annee": 2021,
+                },
+                {
+                    "etablissement": "IUT de Lyon",
+                    "type": "superieur",
+                    "adresse": None,
+                    "diplome": "BUT Informatique",
+                    "option_label": "Déploiement d'applications",
+                    "mention": "Très bien",
+                    "annee": 2024,
+                },
+            ],
+        },
+        {
+            "email": "alice.dupont@etu.iut.fr",
+            "education": [
+                {
+                    "etablissement": "Lycée Jean Moulin",
+                    "type": "lycee",
+                    "adresse": "Lyon",
+                    "diplome": "Baccalauréat",
+                    "option_label": None,
+                    "mention": "Bien",
+                    "annee": 2022,
+                },
+                {
+                    "etablissement": "IUT de Lyon",
+                    "type": "superieur",
+                    "adresse": None,
+                    "diplome": "BUT Informatique (en cours)",
+                    "option_label": "Réalisation d'applications",
+                    "mention": None,
+                    "annee": 2025,
+                },
+            ],
+        },
+    ]
+
+    edu_count = 0
+    for entry in users_education:
+        user_result = db.execute(
+            text("SELECT id FROM User WHERE email = :email"),
+            {"email": entry["email"]},
+        ).fetchone()
+        if not user_result:
+            continue
+
+        user_id = user_result[0]
+        for edu in entry["education"]:
+            db.execute(
+                text("""
+                    INSERT IGNORE INTO Education
+                        (user_id, etablissement, type, adresse,
+                         diplome, option_label, mention, annee)
+                    VALUES
+                        (:user_id, :etablissement, :type, :adresse,
+                         :diplome, :option_label, :mention, :annee)
+                """),
+                {"user_id": user_id, **edu},
+            )
+            edu_count += 1
+
+    print(f"Education seeded ({edu_count} records)")
+
+
 def seed_alumni_experiences(db):
     """
     Crée des expériences professionnelles pour les alumni de démo
@@ -790,6 +890,7 @@ def run_seed():
         print("Phase 3 : Import des données relationnelles...")
         seed_grades(db)
         seed_internships(db)
+        seed_education(db)
         seed_projects(db, STUDENTS_LIST_API_DATA)
         seed_teachers(db, TEACHERS_DATA)
         seed_alumni_experiences(db)

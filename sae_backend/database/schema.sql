@@ -208,6 +208,27 @@ LOCK TABLES `Tickets` WRITE;
 /*!40000 ALTER TABLE `Tickets` ENABLE KEYS */;
 UNLOCK TABLES;
 
+-- ------------------------------------------------------------
+-- Table : Education
+-- ------------------------------------------------------------
+DROP TABLE IF EXISTS `Education`;
+CREATE TABLE `Education`
+(
+    `id`           INT(11)      NOT NULL AUTO_INCREMENT,
+    `user_id`      INT(11)      NOT NULL,
+    `etablissement` VARCHAR(255) NOT NULL,
+    `type`         VARCHAR(50)  NOT NULL,
+    `adresse`      VARCHAR(255),
+    `diplome`      VARCHAR(255),
+    `option_label` VARCHAR(255),
+    `mention`      VARCHAR(100),
+    `annee`        INT(4),
+    PRIMARY KEY (`id`),
+    KEY `idx_education_user` (`user_id`),
+    CONSTRAINT `fk_education_user`
+        FOREIGN KEY (`user_id`) REFERENCES `User` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 -- ============================================================
 -- Tables avec dépendances – ordre strict requis
 -- ============================================================
