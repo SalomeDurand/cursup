@@ -9,6 +9,7 @@ from database.seed import run_seed
 from fastapi import Depends, FastAPI
 from routers import (
     admin,
+    annotation,
     auth,
     data_import,
     experiences,
@@ -66,6 +67,7 @@ app.include_router(gitlab.router, tags=["GitLab"])
 app.include_router(data_import.router, tags=["DataImport"])
 app.include_router(student_data.router, tags=["StudentData"])
 app.include_router(admin.router, tags=["Admin"])
+app.include_router(annotation.router, tags=["Annotation"])
 
 
 @app.get("/")
