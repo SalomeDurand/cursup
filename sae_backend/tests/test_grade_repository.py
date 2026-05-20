@@ -1,11 +1,11 @@
-import pytest
 from unittest.mock import MagicMock
 
+import pytest
 from repository.grade_repository import (
-    get_all_grade,
     create_grade,
-    update_grade,
     delete_grade,
+    get_all_grade,
+    update_grade,
 )
 
 
@@ -17,9 +17,7 @@ def db():
 
 
 def test_get_all_grade(db):
-    db.execute.return_value.fetchall.return_value = [
-        (1, 1, "15", "2024-01-01")
-    ]
+    db.execute.return_value.fetchall.return_value = [(1, 1, "15", "2024-01-01")]
 
     result = get_all_grade(db)
 

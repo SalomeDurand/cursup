@@ -1,15 +1,15 @@
-import pytest
 from unittest.mock import MagicMock
 
+import pytest
 from repository.company_repository import (
-    get_all_company,
     create_company,
-    update_company,
     delete_company,
     ensure_company_resource_table,
-    replace_company_records,
+    get_all_company,
     get_company_records,
     get_internships_by_email,
+    replace_company_records,
+    update_company,
 )
 
 
