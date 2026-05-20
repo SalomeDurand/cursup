@@ -3,13 +3,16 @@
  * User settings page displaying personal information, a support ticket form,
  * and a link to the legal notices modal.
  */
+defineOptions({
+  name: 'SettingsView',
+})
 import { ref, computed } from 'vue'
 import DropDown from './dropDown.vue'
 import Visibility from '~icons/material-symbols/visibility'
 import VisibilityOff from '~icons/material-symbols/visibility-off'
 import { type Item, useTicketStore } from '@/stores/ticketsStore'
 import { useToast } from 'vue-toastification'
-import LegalNoticeModal from "@/components/LegalNoticeModal.vue"
+import LegalNoticeModal from '@/components/LegalNoticeModal.vue'
 import { useUserStore } from '@/stores/userStore'
 
 const ticketStore = useTicketStore()
@@ -30,7 +33,7 @@ const maskedEmail = computed(() => {
 })
 
 const displayedEmail = computed(() => {
-  return isEmailVisible.value ? userStore.email ?? '' : maskedEmail.value
+  return isEmailVisible.value ? (userStore.email ?? '') : maskedEmail.value
 })
 
 const toggleEmailVisibility = () => {
@@ -74,7 +77,7 @@ const submitTicket = async () => {
     toast.success(`Ticket "${ticketForm.value.objet}" envoyé.`)
     ticketForm.value = { nom: '', prenom: '', objet: '', demande: '' }
   } catch {
-    toast.error('Erreur lors de l\'envoi du ticket')
+    toast.error("Erreur lors de l'envoi du ticket")
   }
 }
 
@@ -144,7 +147,9 @@ const openLegalNoticeModal = () => {
                 @click="toggleEmailVisibility"
               />
             </div>
-            <a href="#" class="text-xs text-blue-primary hover:underline">Modifier votre e-mail ↗</a>
+            <a href="#" class="text-xs text-blue-primary hover:underline"
+              >Modifier votre e-mail ↗</a
+            >
           </div>
 
           <div class="mb-4">
@@ -155,7 +160,9 @@ const openLegalNoticeModal = () => {
               disabled
               class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
             />
-            <a href="#" class="text-xs text-blue-primary hover:underline">Modifier votre mot de passe ↗</a>
+            <a href="#" class="text-xs text-blue-primary hover:underline"
+              >Modifier votre mot de passe ↗</a
+            >
           </div>
         </div>
       </slot>
@@ -218,12 +225,12 @@ const openLegalNoticeModal = () => {
 
     <!-- @slot footer - Footer area, defaults to the legal notices link -->
     <slot name="footer">
-  <a
-      href="#"
-      @click.prevent="openLegalNoticeModal"
-      class="inline-block mt-6 text-sm text-blue-primary hover:underline"
+      <a
+        href="#"
+        @click.prevent="openLegalNoticeModal"
+        class="inline-block mt-6 text-sm text-blue-primary hover:underline"
       >
-      Voir les mentions légales de l'application ↗
+        Voir les mentions légales de l'application ↗
       </a>
     </slot>
 
