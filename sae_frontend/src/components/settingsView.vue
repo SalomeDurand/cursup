@@ -1,11 +1,15 @@
 <script setup lang="ts">
+/**
+ * User settings page displaying personal information, a support ticket form,
+ * and a link to the legal notices modal.
+ */
 import { ref, computed } from 'vue'
 import DropDown from './dropDown.vue'
 import Visibility from '~icons/material-symbols/visibility'
 import VisibilityOff from '~icons/material-symbols/visibility-off'
 import { type Item, useTicketStore } from '@/stores/ticketsStore'
 import { useToast } from 'vue-toastification'
-import LegalNoticeModal from "@/components/LegalNoticeModal.vue";
+import LegalNoticeModal from "@/components/LegalNoticeModal.vue"
 import { useUserStore } from '@/stores/userStore'
 
 const ticketStore = useTicketStore()
@@ -18,9 +22,7 @@ const maskedEmail = computed(() => {
   const email = userStore.email ?? ''
   const [local = '', domain = ''] = email.split('@')
 
-  if (!local || !domain) {
-    return ''
-  }
+  if (!local || !domain) return ''
 
   const maskedLocal = local[0] + '*'.repeat(Math.max(0, local.length - 1))
   const maskedDomain = domain[0] + '*'.repeat(Math.max(0, domain.length - 1))
@@ -48,10 +50,12 @@ const errorMessage = ref('')
 const submitTicket = async () => {
   errorMessage.value = ''
 
-  if (!ticketForm.value.nom.trim() ||
+  if (
+    !ticketForm.value.nom.trim() ||
     !ticketForm.value.prenom.trim() ||
     !ticketForm.value.objet.trim() ||
-    !ticketForm.value.demande.trim()) {
+    !ticketForm.value.demande.trim()
+  ) {
     errorMessage.value = 'Veuillez remplir tous les champs avant de soumettre le ticket'
     return
   }
@@ -70,25 +74,26 @@ const submitTicket = async () => {
     toast.success(`Ticket "${ticketForm.value.objet}" envoyé.`)
     ticketForm.value = { nom: '', prenom: '', objet: '', demande: '' }
   } catch {
-    toast.error('Erreur lors de l’envoi du ticket')
+    toast.error('Erreur lors de l\'envoi du ticket')
   }
 }
 
-const showAccessModal = ref(false);
+const showAccessModal = ref(false)
 
 const openLegalNoticeModal = () => {
-  showAccessModal.value = true;
-};
-
+  showAccessModal.value = true
+}
 </script>
 
 <template>
   <div class="flex-1 overflow-auto bg-gray-light-bg p-6">
+    <!-- @slot title - Page title, defaults to "Mes paramètres" -->
     <slot name="title">
       <h1 class="text-xl font-semibold mb-6">Mes paramètres</h1>
     </slot>
 
     <div class="flex flex-col custom-md:flex-row gap-6">
+      <!-- @slot userInfo - Read-only user information card (name, birthdate, email, password) -->
       <slot name="userInfo">
         <div class="bg-white rounded-lg p-6 flex-1">
           <h2 class="text-base font-medium mb-4">Mes informations</h2>
@@ -139,9 +144,7 @@ const openLegalNoticeModal = () => {
                 @click="toggleEmailVisibility"
               />
             </div>
-            <a href="#" class="text-xs text-blue-primary hover:underline"
-              >Modifier votre e-mail ↗</a
-            >
+            <a href="#" class="text-xs text-blue-primary hover:underline">Modifier votre e-mail ↗</a>
           </div>
 
           <div class="mb-4">
@@ -152,13 +155,12 @@ const openLegalNoticeModal = () => {
               disabled
               class="w-full mt-1 px-3 py-2 bg-gray-light-bg rounded-md text-sm text-gray-secondary-text"
             />
-            <a href="#" class="text-xs text-blue-primary hover:underline"
-              >Modifier votre mot de passe ↗</a
-            >
+            <a href="#" class="text-xs text-blue-primary hover:underline">Modifier votre mot de passe ↗</a>
           </div>
         </div>
       </slot>
 
+      <!-- @slot ticketForm - Support ticket submission form -->
       <slot name="ticketForm">
         <div class="bg-white rounded-lg p-6 flex-1">
           <h2 class="text-base font-medium mb-4">Demande de ticket</h2>
@@ -209,22 +211,22 @@ const openLegalNoticeModal = () => {
             Envoyer
           </button>
 
-          <p v-if="errorMessage" class="text-red-600 text-sm mt-2">
-            {{ errorMessage }}
-          </p>
+          <p v-if="errorMessage" class="text-red-600 text-sm mt-2">{{ errorMessage }}</p>
         </div>
       </slot>
     </div>
 
+    <!-- @slot footer - Footer area, defaults to the legal notices link -->
     <slot name="footer">
-      <a href="#" @click.prevent="openLegalNoticeModal" class="inline-block mt-6 text-sm text-blue-primary hover:underline">
-        Voir les mentions légales de l'application ↗
+  <a
+      href="#"
+      @click.prevent="openLegalNoticeModal"
+      class="inline-block mt-6 text-sm text-blue-primary hover:underline"
+      >
+      Voir les mentions légales de l'application ↗
       </a>
     </slot>
 
-    <LegalNoticeModal
-      v-if="showAccessModal"
-      @close="showAccessModal = false"
-    />
+    <LegalNoticeModal v-if="showAccessModal" @close="showAccessModal = false" />
   </div>
 </template>
