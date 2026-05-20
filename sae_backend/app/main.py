@@ -25,14 +25,18 @@ from starlette.middleware.cors import CORSMiddleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if os.getenv("RUN_SEED", "false").lower() == "true":
+    seed_val = os.getenv("RUN_SEED", "false")
+    print(f"[DEBUG] RUN_SEED='{seed_val}' (len={len(seed_val)})")
+    if seed_val.strip().lower() == "true":
         for i in range(10):
+            print("Running seed...")
             try:
+                print("Testing DB connection...")
                 run_seed()
                 print("Seed OK")
                 break
-            except Exception:
-                print(f"DB not ready, retry {i+1}/10...")
+            except Exception as e:
+                print(f"DB not ready, retry {i+1}/10... ({e})")
                 time.sleep(2)
     yield
 
