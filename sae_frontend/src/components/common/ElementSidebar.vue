@@ -1,13 +1,29 @@
 <script setup lang="ts">
+/**
+ * Sidebar navigation link with active state highlight based on the current route.
+ */
+defineOptions({
+  name: 'ElementSidebar',
+})
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps({
+  /**
+   * Label displayed next to the icon.
+   */
   label: String,
+  /**
+   * Target route path.
+   * @default #
+   */
   href: {
     type: String,
     default: '#',
   },
+  /**
+   * Iconify icon component displayed before the label.
+   */
   icon: Object,
 })
 
