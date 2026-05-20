@@ -1,4 +1,7 @@
 <script setup lang="ts">
+/**
+ * Multi-mode authentication form (login, password change, email change).
+ */
 import { ref } from 'vue'
 import axios from 'axios'
 import Visibility from '~icons/material-symbols/visibility'
@@ -6,11 +9,17 @@ import VisibilityOff from '~icons/material-symbols/visibility-off'
 import GitLab from '~icons/material-icon-theme/gitlab'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/userStore.ts'
-const props = defineProps({
-  mode: {
-    type: String as () => 'login' | 'changePassword' | 'changeEmail',
-    default: 'login',
-  },
+
+interface Props {
+  /**
+   * Defines the form's display mode.
+   * @values login, changePassword, changeEmail
+   */
+  mode?: 'login' | 'changePassword' | 'changeEmail'
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  mode: 'login',
 })
 
 const email = ref('')
@@ -84,7 +93,7 @@ const gitlabCas = () => {
 </script>
 
 <template>
-  <!-- Login form -->
+  <!-- @slot login - Content injected before the form -->
   <slot name="login" />
   <div class="relative min-h-screen flex items-center justify-center bg-gray-light-bg">
     <img class="absolute top-4 left-4 w-64 h-64" src="../../assets/logo_black.png" alt="logo" />
@@ -125,7 +134,7 @@ const gitlabCas = () => {
           />
         </div>
       </template>
-      <!-- Change password form -->
+      <!-- @slot change_password - Content injected into the change password block  -->
       <slot name="change_password" />
       <template v-if="mode === 'changePassword'">
         <label>Confirmer le mot de passe</label>
@@ -163,7 +172,7 @@ const gitlabCas = () => {
               : 'Se connecter'
         }}
       </button>
-      <!-- gitlab link -->
+      <!-- @slot gitlab - Content injected before the GitLab button  -->
       <slot name="gitlab" />
       <div class="flex items-center my-4">
         <div class="flex-grow border-t border-gray-200"></div>
