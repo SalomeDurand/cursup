@@ -2,6 +2,9 @@
 /**
  * Multi-mode authentication form (login, password change, email change).
  */
+defineOptions({
+  name: 'LoginForm',
+})
 import { ref } from 'vue'
 import axios from 'axios'
 import Visibility from '~icons/material-symbols/visibility'
