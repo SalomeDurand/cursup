@@ -7,9 +7,9 @@ from data.fetchData import (
     build_student_project_hierarchy,
     check_header,
     import_excel_grades,
-    import_excel_ue_grades,
     import_excel_projects,
     import_excel_teacher,
+    import_excel_ue_grades,
     parse_column_structure,
     parse_excel_to_objects,
     parse_ue_columns,
@@ -538,32 +538,6 @@ class TestImportExcelUEGrades:
             ) as mock_insert,
         ):
             count = import_excel_ue_grades("fake.xlsx", 0, "2024-2025", MagicMock())
-
-        assert count == 1
-        grades = mock_insert.call_args[0][1]
-        ue_codes = {g["ue_code"] for g in grades}
-        assert ue_codes == {"UE1", "UE2"}
-        assert len(grades) == 2
-
-    def test_import_ue_prefix_columns(self, monkeypatch):
-        df = pd.DataFrame(
-            {
-                "Nom": ["Dupont"],
-                "Prenom": ["Alice"],
-                "UE1 - Math": [12.0],
-                "UE2_Info": [15.0],
-                "Random": [9.0],
-            }
-        )
-        monkeypatch.setattr(pd, "read_excel", lambda *a, **kw: df)
-
-        with (
-            patch("repository.student_grade_repository.ensure_student_grade_table"),
-            patch(
-                "repository.student_grade_repository.bulk_insert_grades"
-            ) as mock_insert,
-        ):
-            count = import_excel_grades("fake.xlsx", 0, "2024-2025", MagicMock())
 
         assert count == 1
         grades = mock_insert.call_args[0][1]

@@ -108,10 +108,10 @@ def _parse_ue_column(col: str) -> Dict[str, Any]:
     match = RE_UE_CODE.match(col_clean)
     if match:
         ue_code = f"UE{match.group(2)}"
-        remainder = col_clean[match.end() :].strip()
+        remainder = col_clean[match.end():].strip()
     else:
         ue_code = col_clean.split()[0] if col_clean else "UE"
-        remainder = col_clean[len(ue_code) :].strip() if col_clean else ""
+        remainder = col_clean[len(ue_code):].strip() if col_clean else ""
 
     remainder = remainder.lstrip(":-_ ").strip()
     label = remainder or col_clean
@@ -312,9 +312,7 @@ def import_excel_ue_grades(file_path: str, header_row: int, school_year: str, db
 
     for _, row in df.iterrows():
         last_name = str(row[nom_col]).strip() if pd.notnull(row[nom_col]) else ""
-        first_name = (
-            str(row[prenom_col]).strip() if pd.notnull(row[prenom_col]) else ""
-        )
+        first_name = str(row[prenom_col]).strip() if pd.notnull(row[prenom_col]) else ""
 
         if not last_name or not first_name:
             continue

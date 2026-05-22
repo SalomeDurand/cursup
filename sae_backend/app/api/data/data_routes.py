@@ -13,9 +13,9 @@ from data.fetchData import (
     build_student_grade_hierarchy,
     build_student_project_hierarchy,
     import_excel_grades,
-    import_excel_ue_grades,
     import_excel_projects,
     import_excel_teacher,
+    import_excel_ue_grades,
     parse_excel_to_objects,
 )
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
