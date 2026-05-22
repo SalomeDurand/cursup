@@ -9,6 +9,7 @@ from database.seed import run_seed
 from fastapi import Depends, FastAPI
 from routers import (
     admin,
+    annotation,
     auth,
     data_import,
     experiences,
@@ -24,14 +25,18 @@ from starlette.middleware.cors import CORSMiddleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if os.getenv("RUN_SEED", "false").lower() == "true":
+    seed_val = os.getenv("RUN_SEED", "false")
+    print(f"[DEBUG] RUN_SEED='{seed_val}' (len={len(seed_val)})")
+    if seed_val.strip().lower() == "true":
         for i in range(10):
+            print("Running seed...")
             try:
+                print("Testing DB connection...")
                 run_seed()
                 print("Seed OK")
                 break
-            except Exception:
-                print(f"DB not ready, retry {i+1}/10...")
+            except Exception as e:
+                print(f"DB not ready, retry {i+1}/10... ({e})")
                 time.sleep(2)
     yield
 
@@ -56,6 +61,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 app.include_router(auth.router, tags=["Authentication"])
 app.include_router(users.router, prefix=settings.API_STR, tags=["Users"])
 app.include_router(data_router, prefix="/api", tags=["Data"])
@@ -65,6 +71,7 @@ app.include_router(gitlab.router, tags=["GitLab"])
 app.include_router(data_import.router, tags=["DataImport"])
 app.include_router(student_data.router, tags=["StudentData"])
 app.include_router(admin.router, tags=["Admin"])
+app.include_router(annotation.router, tags=["Annotation"])
 
 
 @app.get("/")

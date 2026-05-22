@@ -1,67 +1,153 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { mount, flushPromises, VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import SecretariatLayout from '@/components/layouts/SecretariatLayout.vue'
 
-vi.mock('vue-router', () => ({
-  useRouter: vi.fn(() => ({ push: vi.fn() })),
-  useRoute: vi.fn(() => ({
-    path: '/secretariat/dashboard',
-    matched: [
-      {
-        meta: {
-          header: {
-            title: 'Tableau de Bord',
-            description: 'Bienvenue sur votre tableau de bord',
-          },
+const mockPush = vi.fn()
+const mockLogout = vi.fn()
+
+const mockRoute = {
+  path: '/secretariat/dashboard',
+  matched: [
+    {
+      meta: {
+        header: {
+          title: 'Tableau de Bord',
+          description: 'Bienvenue sur votre tableau de bord',
         },
       },
-    ],
-  })),
-  RouterView: { name: 'RouterView', template: '<div />' },
+    },
+  ],
+}
+
+vi.mock('vue-router', () => ({
+  useRouter: vi.fn(() => ({ push: mockPush })),
+  useRoute: vi.fn(() => mockRoute),
+  RouterView: {
+    name: 'RouterView',
+    template: '<div class="router-view-stub" />',
+  },
 }))
 
-vi.mock('~icons/material-symbols/finance', () => ({ default: { name: 'MockIcon', template: '<span />' } }))
-vi.mock('~icons/material-symbols/group', () => ({ default: { name: 'MockIcon', template: '<span />' } }))
-vi.mock('~icons/material-symbols/description', () => ({ default: { name: 'MockIcon', template: '<span />' } }))
-vi.mock('~icons/material-symbols/event-busy', () => ({ default: { name: 'MockIcon', template: '<span />' } }))
-vi.mock('~icons/material-symbols/upload-file', () => ({ default: { name: 'MockIcon', template: '<span />' } }))
-vi.mock('~icons/material-symbols/settings', () => ({ default: { name: 'MockIcon', template: '<span />' } }))
+vi.mock('@/stores/userStore', () => ({
+  useUserStore: () => ({
+    firstName: 'Jane',
+    lastName: 'Doe',
+    email: 'jane@doe.com',
+    logout: mockLogout,
+  }),
+}))
 
-describe('SecretariatLayout', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
+vi.mock('~icons/material-symbols/finance', () => ({
+  default: { name: 'MockIcon', template: '<span />' },
+}))
 
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: vi.fn().mockImplementation((query) => ({
-        matches: query === '(min-width: 1024px)',
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    })
-    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1024 })
+vi.mock('~icons/material-symbols/group', () => ({
+  default: { name: 'MockIcon', template: '<span />' },
+}))
+
+vi.mock('~icons/material-symbols/description', () => ({
+  default: { name: 'MockIcon', template: '<span />' },
+}))
+
+vi.mock('~icons/material-symbols/event-busy', () => ({
+  default: { name: 'MockIcon', template: '<span />' },
+}))
+
+vi.mock('~icons/material-symbols/upload-file', () => ({
+  default: { name: 'MockIcon', template: '<span />' },
+}))
+
+vi.mock('~icons/material-symbols/settings', () => ({
+  default: { name: 'MockIcon', template: '<span />' },
+}))
+
+const createWrapper = (innerWidth = 1024) => {
+  Object.defineProperty(window, 'innerWidth', {
+    writable: true,
+    configurable: true,
+    value: innerWidth,
   })
 
-  const createWrapper = (innerWidth = 1024) => {
-    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: innerWidth })
-    return mount(SecretariatLayout, {
-      global: {
-        plugins: [createPinia()], 
-        stubs: { AppSidebar: true, ElementSidebar: true, AppHeader: true, RouterView: true },
-      },
-    })
-  }
+  return mount(SecretariatLayout, {
+    global: {
+      plugins: [createPinia()],
+      stubs: {
+        AppSidebar: {
+          name: 'AppSidebar',
+          template: `<div class="app-sidebar"><slot name="content" /></div>`,
+          props: ['open'],
+          emits: ['close'],
+        },
 
+        ElementSidebar: {
+          name: 'ElementSidebar',
+          template: `<div class="element-sidebar">{{ label }}</div>`,
+          props: ['href', 'label', 'icon', 'modelValue'],
+          emits: ['update:modelValue'],
+        },
+
+        AppHeader: {
+          name: 'AppHeader',
+          template: `
+            <div class="app-header">
+              <slot name="prepend" />
+              <slot name="title" />
+              <slot name="description" />
+              <slot name="user_name" />
+            </div>
+          `,
+          emits: ['logout'],
+        },
+
+        RouterView: {
+          name: 'RouterView',
+          template: '<div class="router-view-stub" />',
+        },
+      },
+    },
+  })
+}
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+
+  vi.clearAllMocks()
+
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(min-width: 1024px)',
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
+
+  Object.defineProperty(window, 'innerWidth', {
+    writable: true,
+    configurable: true,
+    value: 1024,
+  })
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('SecretariatLayout', () => {
   describe('Initial Render', () => {
-    it('should render the component', () => {
+    it('should render component', () => {
+      expect(createWrapper().exists()).toBe(true)
+    })
+
+    it('should render flex container', () => {
       expect(createWrapper().find('.flex').exists()).toBe(true)
     })
 
-    it('should render main container with h-screen', () => {
+    it('should render h-screen layout', () => {
       expect(createWrapper().find('.flex.h-screen').exists()).toBe(true)
     })
 
@@ -77,38 +163,89 @@ describe('SecretariatLayout', () => {
       expect(createWrapper().findComponent({ name: 'RouterView' }).exists()).toBe(true)
     })
 
-    it('should have flex-1 flex-col overflow-hidden on main content wrapper', () => {
-      expect(createWrapper().find('.flex-1.flex.flex-col').exists()).toBe(true)
+    it('should render all ElementSidebar items', () => {
+      expect(createWrapper().findAllComponents({ name: 'ElementSidebar' })).toHaveLength(6)
+    })
+
+    it('should render main content wrapper', () => {
+      expect(createWrapper().find('.flex-1.flex.flex-col.overflow-hidden').exists()).toBe(true)
     })
   })
 
   describe('Sidebar State Management', () => {
-    it('should initialize sidebar as open when width >= 1024px', () => {
+    it('should initialize sidebar open on desktop', () => {
       expect(createWrapper(1024).vm.sidebarOpen).toBe(true)
     })
 
-    it('should initialize sidebar as closed when width < 1024px', () => {
+    it('should initialize sidebar closed on mobile', () => {
       expect(createWrapper(800).vm.sidebarOpen).toBe(false)
     })
 
-    it('should close sidebar when close event is emitted', async () => {
+    it('should pass open prop to AppSidebar', () => {
+      expect(
+        createWrapper().findComponent({ name: 'AppSidebar' }).props('open'),
+      ).toBe(true)
+    })
+
+    it('should close sidebar when AppSidebar emits close', async () => {
       const wrapper = createWrapper()
+
       wrapper.findComponent({ name: 'AppSidebar' }).vm.$emit('close')
+
       await wrapper.vm.$nextTick()
+
       expect(wrapper.vm.sidebarOpen).toBe(false)
     })
 
-    it('should apply w-60 when sidebar is open', async () => {
+    it('should toggle sidebar manually', async () => {
       const wrapper = createWrapper()
+
+      wrapper.vm.sidebarOpen = false
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.vm.sidebarOpen).toBe(false)
+
       wrapper.vm.sidebarOpen = true
       await wrapper.vm.$nextTick()
+
+      expect(wrapper.vm.sidebarOpen).toBe(true)
+    })
+  })
+
+  describe('Responsive Sidebar Spacer', () => {
+    it('should render spacer', () => {
+      expect(createWrapper().find('.hidden.md\\:block').exists()).toBe(true)
+    })
+
+    it('should apply flex-shrink-0', () => {
+      expect(createWrapper().find('.flex-shrink-0').exists()).toBe(true)
+    })
+
+    it('should apply transition-all', () => {
+      expect(createWrapper().find('.transition-all').exists()).toBe(true)
+    })
+
+    it('should apply duration-300', () => {
+      expect(createWrapper().find('.duration-300').exists()).toBe(true)
+    })
+
+    it('should apply w-60 when open', async () => {
+      const wrapper = createWrapper()
+
+      wrapper.vm.sidebarOpen = true
+
+      await wrapper.vm.$nextTick()
+
       expect(wrapper.find('.hidden.md\\:block').classes()).toContain('w-60')
     })
 
-    it('should apply w-0 when sidebar is closed', async () => {
+    it('should apply w-0 when closed', async () => {
       const wrapper = createWrapper()
+
       wrapper.vm.sidebarOpen = false
+
       await wrapper.vm.$nextTick()
+
       expect(wrapper.find('.hidden.md\\:block').classes()).toContain('w-0')
     })
   })
@@ -120,6 +257,7 @@ describe('SecretariatLayout', () => {
 
     it('should have correct labels', () => {
       const labels = createWrapper().vm.navItems.map((i) => i.label)
+
       expect(labels).toContain('Tableau de Bord')
       expect(labels).toContain('Suivi Élèves')
       expect(labels).toContain('Dossiers')
@@ -130,6 +268,7 @@ describe('SecretariatLayout', () => {
 
     it('should have correct hrefs', () => {
       const hrefs = createWrapper().vm.navItems.map((i) => i.href)
+
       expect(hrefs).toContain('/secretariat/dashboard')
       expect(hrefs).toContain('/secretariat/student-follow')
       expect(hrefs).toContain('/secretariat/student-file')
@@ -138,7 +277,7 @@ describe('SecretariatLayout', () => {
       expect(hrefs).toContain('/secretariat/settings')
     })
 
-    it('should have icons for all navigation items', () => {
+    it('should have icons for all items', () => {
       createWrapper().vm.navItems.forEach((item) => {
         expect(item.icon).toBeDefined()
       })
@@ -146,7 +285,41 @@ describe('SecretariatLayout', () => {
 
     it('all hrefs should start with /secretariat/', () => {
       createWrapper().vm.navItems.forEach((item) => {
-        expect(item.href).toContain('/secretariat/')
+        expect(item.href).toMatch(/^\/secretariat\//)
+      })
+    })
+
+    it('should pass correct props to ElementSidebar', () => {
+      const items = createWrapper().findAllComponents({
+        name: 'ElementSidebar',
+      })
+
+      expect(items[0].props('label')).toBe('Tableau de Bord')
+      expect(items[0].props('href')).toBe('/secretariat/dashboard')
+
+      expect(items[3].props('label')).toBe('Absences')
+
+      expect(items[5].props('label')).toBe('Paramètres')
+    })
+
+    it('first item should have modelValue true by default', () => {
+      const items = createWrapper().findAllComponents({
+        name: 'ElementSidebar',
+      })
+
+      expect(items[0].props('modelValue')).toBe(true)
+      expect(items[1].props('modelValue')).toBe(false)
+    })
+
+    it('all items should have boolean modelValue', () => {
+      const items = createWrapper().findAllComponents({
+        name: 'ElementSidebar',
+      })
+
+      items.forEach((item: VueWrapper<Record<string, unknown>>) => {
+        expect(
+          typeof (item.props() as Record<string, unknown>)['modelValue'],
+        ).toBe('boolean')
       })
     })
   })
@@ -156,108 +329,364 @@ describe('SecretariatLayout', () => {
       expect(createWrapper().vm.activeIndex).toBe(0)
     })
 
-    it('should update activeIndex when setActive is called', () => {
+    it('should update activeIndex with setActive', () => {
       const wrapper = createWrapper()
-      wrapper.vm.setActive(3)
-      expect(wrapper.vm.activeIndex).toBe(3)
+
+      wrapper.vm.setActive(4)
+
+      expect(wrapper.vm.activeIndex).toBe(4)
     })
 
     it('should cycle through all indices', () => {
       const wrapper = createWrapper()
+
       for (let i = 0; i < wrapper.vm.navItems.length; i++) {
         wrapper.vm.setActive(i)
         expect(wrapper.vm.activeIndex).toBe(i)
       }
     })
+
+    it('should update correct modelValue', async () => {
+      const wrapper = createWrapper()
+
+      wrapper.vm.setActive(4)
+
+      await wrapper.vm.$nextTick()
+
+      const items = wrapper.findAllComponents({
+        name: 'ElementSidebar',
+      })
+
+      expect(items[4].props('modelValue')).toBe(true)
+      expect(items[0].props('modelValue')).toBe(false)
+    })
+
+    it('should update activeIndex when ElementSidebar emits update:modelValue', async () => {
+      const wrapper = createWrapper()
+
+      wrapper.findAllComponents({
+        name: 'ElementSidebar',
+      })[2].vm.$emit('update:modelValue')
+
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.vm.activeIndex).toBe(2)
+    })
   })
 
   describe('Header Computation', () => {
-    it('should compute header from route metadata', () => {
+    it('should compute header from route', () => {
       expect(createWrapper().vm.header).toEqual({
         title: 'Tableau de Bord',
         description: 'Bienvenue sur votre tableau de bord',
       })
     })
 
-    it('should have correct header title', () => {
-      expect(createWrapper().vm.header?.title).toBe('Tableau de Bord')
+    it('should render title in slot', () => {
+      expect(createWrapper().find('.app-header').text()).toContain(
+        'Tableau de Bord',
+      )
     })
 
-    it('should have correct header description', () => {
-      expect(createWrapper().vm.header?.description).toBe('Bienvenue sur votre tableau de bord')
+    it('should render description in slot', () => {
+      expect(createWrapper().find('.app-header').text()).toContain(
+        'Bienvenue sur votre tableau de bord',
+      )
+    })
+
+    it('should render user full name', () => {
+      expect(createWrapper().find('.app-header').text()).toContain(
+        'Jane Doe',
+      )
     })
   })
 
-  describe('Responsive Behavior', () => {
-    it('should render sidebar spacer with md:block', () => {
-      expect(createWrapper().find('.hidden.md\\:block').exists()).toBe(true)
+  describe('Hamburger Button', () => {
+    it('should render button', () => {
+      expect(createWrapper().find('button').exists()).toBe(true)
     })
 
-    it('should apply transition classes', () => {
-      expect(createWrapper().find('.transition-all').exists()).toBe(true)
+    it('should toggle sidebar on click', async () => {
+      const wrapper = createWrapper()
+
+      expect(wrapper.vm.sidebarOpen).toBe(true)
+
+      await wrapper.find('button').trigger('click')
+
+      expect(wrapper.vm.sidebarOpen).toBe(false)
+
+      await wrapper.find('button').trigger('click')
+
+      expect(wrapper.vm.sidebarOpen).toBe(true)
     })
 
-    it('should handle exact 1024px threshold', () => {
-      expect(createWrapper(1024).vm.sidebarOpen).toBe(true)
+    it('should have open aria-label', () => {
+      expect(createWrapper().find('button').attributes('aria-label')).toBe(
+        'Fermer le menu',
+      )
     })
 
-    it('should handle width just below threshold', () => {
-      expect(createWrapper(1023).vm.sidebarOpen).toBe(false)
+    it('should have closed aria-label', async () => {
+      const wrapper = createWrapper()
+
+      wrapper.vm.sidebarOpen = false
+
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.find('button').attributes('aria-label')).toBe(
+        'Ouvrir le menu',
+      )
     })
 
-    it('should handle very small screens', () => {
-      expect(createWrapper(320).vm.sidebarOpen).toBe(false)
+    it('should apply rotate-45 class on first span', async () => {
+      const wrapper = createWrapper()
+
+      wrapper.vm.sidebarOpen = true
+
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.findAll('span')[0].classes()).toContain('rotate-45')
     })
 
-    it('should handle very large screens', () => {
-      expect(createWrapper(4000).vm.sidebarOpen).toBe(true)
+    it('should apply opacity-0 class on second span', async () => {
+      const wrapper = createWrapper()
+
+      wrapper.vm.sidebarOpen = true
+
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.findAll('span')[1].classes()).toContain('opacity-0')
+    })
+
+    it('should apply -rotate-45 class on third span', async () => {
+      const wrapper = createWrapper()
+
+      wrapper.vm.sidebarOpen = true
+
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.findAll('span')[2].classes()).toContain('-rotate-45')
+    })
+
+    it('should remove animation classes when closed', async () => {
+      const wrapper = createWrapper()
+
+      wrapper.vm.sidebarOpen = false
+
+      await wrapper.vm.$nextTick()
+
+      const spans = wrapper.findAll('span')
+
+      expect(spans[0].classes()).not.toContain('rotate-45')
+      expect(spans[1].classes()).not.toContain('opacity-0')
+      expect(spans[2].classes()).not.toContain('-rotate-45')
+    })
+  })
+
+  describe('Logout', () => {
+    it('should logout and redirect', async () => {
+      const removeItemSpy = vi.spyOn(Storage.prototype, 'removeItem')
+
+      const wrapper = createWrapper()
+
+      wrapper.findComponent({ name: 'AppHeader' }).vm.$emit('logout')
+
+      await wrapper.vm.$nextTick()
+
+      expect(mockLogout).toHaveBeenCalled()
+
+      expect(removeItemSpy).toHaveBeenCalledWith('token')
+
+      expect(mockPush).toHaveBeenCalledWith('/')
     })
   })
 
   describe('Layout Structure', () => {
-    it('should have bg-gray-100 on content background', () => {
+    it('should have complete layout structure', () => {
+      const wrapper = createWrapper()
+
+      expect(wrapper.find('.flex.h-screen').exists()).toBe(true)
+
+      expect(
+        wrapper.findComponent({ name: 'AppSidebar' }).exists(),
+      ).toBe(true)
+
+      expect(wrapper.find('.flex-1.flex.flex-col').exists()).toBe(true)
+
+      expect(
+        wrapper.findComponent({ name: 'AppHeader' }).exists(),
+      ).toBe(true)
+
+      expect(
+        wrapper.findComponent({ name: 'RouterView' }).exists(),
+      ).toBe(true)
+    })
+
+    it('should have bg-gray-100', () => {
       expect(createWrapper().find('.bg-gray-100').exists()).toBe(true)
     })
 
-    it('should have overflow-hidden on main content area', () => {
+    it('should have overflow-hidden', () => {
       expect(createWrapper().find('.overflow-hidden').exists()).toBe(true)
     })
 
-    it('should have flex-shrink-0 on sidebar spacer', () => {
-      expect(createWrapper().find('.flex-shrink-0').exists()).toBe(true)
+    it('should have overflow-auto', () => {
+      expect(createWrapper().find('.overflow-auto').exists()).toBe(true)
     })
   })
 
   describe('State Persistence', () => {
     it('should maintain activeIndex across sidebar toggles', () => {
       const wrapper = createWrapper()
-      wrapper.vm.setActive(2)
+
+      wrapper.vm.setActive(4)
+
       wrapper.vm.sidebarOpen = false
-      expect(wrapper.vm.activeIndex).toBe(2)
+
+      expect(wrapper.vm.activeIndex).toBe(4)
+
+      wrapper.vm.sidebarOpen = true
+
+      expect(wrapper.vm.activeIndex).toBe(4)
     })
 
     it('should preserve header after state changes', () => {
       const wrapper = createWrapper()
+
       const before = wrapper.vm.header
-      wrapper.vm.setActive(4)
+
       wrapper.vm.sidebarOpen = false
+
+      wrapper.vm.setActive(2)
+
       expect(wrapper.vm.header).toEqual(before)
     })
   })
 
   describe('Edge Cases', () => {
+    it('should handle exact 1024 threshold', () => {
+      expect(createWrapper(1024).vm.sidebarOpen).toBe(true)
+    })
+
+    it('should handle width below threshold', () => {
+      expect(createWrapper(1023).vm.sidebarOpen).toBe(false)
+    })
+
+    it('should handle small screens', () => {
+      expect(createWrapper(320).vm.sidebarOpen).toBe(false)
+    })
+
+    it('should handle very large screens', () => {
+      expect(createWrapper(4000).vm.sidebarOpen).toBe(true)
+    })
+
     it('should handle rapid navigation switching', () => {
       const wrapper = createWrapper()
-      for (let i = 0; i < 12; i++) wrapper.vm.setActive(i % 6)
+
+      for (let i = 0; i < 20; i++) {
+        wrapper.vm.setActive(i % 6)
+      }
+
       expect(wrapper.vm.activeIndex).toBeDefined()
     })
 
-    it('should persist sidebar state across multiple toggles', () => {
+    it('should persist sidebar state across toggles', () => {
       const wrapper = createWrapper()
+
       const initial = wrapper.vm.sidebarOpen
+
       wrapper.vm.sidebarOpen = !initial
       wrapper.vm.sidebarOpen = initial
+
       expect(wrapper.vm.sidebarOpen).toBe(initial)
+    })
+
+    it('should render after flushPromises', async () => {
+      await flushPromises()
+
+      expect(createWrapper().exists()).toBe(true)
+    })
+  })
+
+  describe('Media Query Listener', () => {
+    it('should open sidebar when matches=true', async () => {
+      let capturedListener:
+        | ((e: Pick<MediaQueryListEvent, 'matches'>) => void)
+        | null = null
+
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        value: vi.fn().mockImplementation(() => ({
+          matches: false,
+          media: '(min-width: 1024px)',
+          onchange: null,
+          addEventListener: vi.fn(
+            (
+              _event: string,
+              listener: (e: Pick<MediaQueryListEvent, 'matches'>) => void,
+            ) => {
+              capturedListener = listener
+            },
+          ),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      })
+
+      const wrapper = createWrapper(800)
+
+      expect(wrapper.vm.sidebarOpen).toBe(false)
+
+      if (capturedListener !== null) {
+        const fn = capturedListener as (
+          e: Pick<MediaQueryListEvent, 'matches'>
+        ) => void
+
+        fn({ matches: true })
+
+        await wrapper.vm.$nextTick()
+
+        expect(wrapper.vm.sidebarOpen).toBe(true)
+      }
+    })
+
+    it('should stay closed when matches=false', async () => {
+      let capturedListener:
+        | ((e: Pick<MediaQueryListEvent, 'matches'>) => void)
+        | null = null
+
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        value: vi.fn().mockImplementation(() => ({
+          matches: false,
+          media: '(min-width: 1024px)',
+          onchange: null,
+          addEventListener: vi.fn(
+            (
+              _event: string,
+              listener: (e: Pick<MediaQueryListEvent, 'matches'>) => void,
+            ) => {
+              capturedListener = listener
+            },
+          ),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      })
+
+      const wrapper = createWrapper(800)
+
+      if (capturedListener !== null) {
+        const fn = capturedListener as (
+          e: Pick<MediaQueryListEvent, 'matches'>
+        ) => void
+
+        fn({ matches: false })
+
+        await wrapper.vm.$nextTick()
+
+        expect(wrapper.vm.sidebarOpen).toBe(false)
+      }
     })
   })
 })

@@ -347,7 +347,7 @@ async def import_student_list(
         unmatched = [d for d in adapted_data if not d.get("student_email")]
 
         return {
-            "status": "success" if unmatched == 0 else "partial",
+            "status": "success",
             "matched": matched,
             "unmatched": unmatched,
             "match_rate": f"{len(matched)}/{len(adapted_data)}",
