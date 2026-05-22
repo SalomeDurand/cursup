@@ -7,10 +7,12 @@ from data.fetchData import (
     build_student_project_hierarchy,
     check_header,
     import_excel_grades,
+    import_excel_ue_grades,
     import_excel_projects,
     import_excel_teacher,
     parse_column_structure,
     parse_excel_to_objects,
+    parse_ue_columns,
 )
 
 # --- check_header ---
@@ -91,6 +93,25 @@ class TestParseColumnStructure:
         eval_ = structure[0]
         assert eval_["code"] == "A6BR1011"
         assert eval_["parent_code"] is None
+
+
+# --- parse_ue_columns ---
+
+
+class TestParseUEColumns:
+    def test_ue_prefix_columns(self):
+        columns = [
+            "Nom",
+            "Prenom",
+            "UE1 - Math",
+            "UE2_Info",
+        ]
+        structure = parse_ue_columns(columns)
+        assert len(structure) == 2
+        ue_codes = {s["ue_code"] for s in structure}
+        assert ue_codes == {"UE1", "UE2"}
+        labels = {s["label"] for s in structure}
+        assert "Math" in labels
 
 
 # --- build_student_grade_hierarchy ---
@@ -492,6 +513,63 @@ class TestImportExcelGrades:
 
         assert count == 2
         assert len(mock_insert.call_args[0][1]) == 2
+
+
+# --- import_excel_ue_grades ---
+
+
+class TestImportExcelUEGrades:
+    def test_import_ue_prefix_columns(self, monkeypatch):
+        df = pd.DataFrame(
+            {
+                "Nom": ["Dupont"],
+                "Prenom": ["Alice"],
+                "UE1 - Math": [12.0],
+                "UE2_Info": [15.0],
+                "Random": [9.0],
+            }
+        )
+        monkeypatch.setattr(pd, "read_excel", lambda *a, **kw: df)
+
+        with (
+            patch("repository.student_grade_repository.ensure_student_grade_table"),
+            patch(
+                "repository.student_grade_repository.bulk_insert_grades"
+            ) as mock_insert,
+        ):
+            count = import_excel_ue_grades("fake.xlsx", 0, "2024-2025", MagicMock())
+
+        assert count == 1
+        grades = mock_insert.call_args[0][1]
+        ue_codes = {g["ue_code"] for g in grades}
+        assert ue_codes == {"UE1", "UE2"}
+        assert len(grades) == 2
+
+    def test_import_ue_prefix_columns(self, monkeypatch):
+        df = pd.DataFrame(
+            {
+                "Nom": ["Dupont"],
+                "Prenom": ["Alice"],
+                "UE1 - Math": [12.0],
+                "UE2_Info": [15.0],
+                "Random": [9.0],
+            }
+        )
+        monkeypatch.setattr(pd, "read_excel", lambda *a, **kw: df)
+
+        with (
+            patch("repository.student_grade_repository.ensure_student_grade_table"),
+            patch(
+                "repository.student_grade_repository.bulk_insert_grades"
+            ) as mock_insert,
+        ):
+            count = import_excel_grades("fake.xlsx", 0, "2024-2025", MagicMock())
+
+        assert count == 1
+        grades = mock_insert.call_args[0][1]
+        ue_codes = {g["ue_code"] for g in grades}
+        assert ue_codes == {"UE1", "UE2"}
+        assert len(grades) == 2
 
 
 # --- import_excel_teacher ---

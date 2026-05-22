@@ -3,6 +3,7 @@ import { ref, watch, computed, onMounted } from 'vue'
 import Edit from '~icons/material-symbols/edit-square-outline'
 import ChevronDown from '~icons/material-symbols/expand-more'
 import { useRoute } from 'vue-router'
+import { usePdfService } from '@/services/pdfService.js'
 
 interface InfoField {
   label: string
@@ -41,6 +42,8 @@ const localAcademicInfo = ref<StudentData['academicInfo']>({ generalData: [], pr
 const showGeneral = ref(true)
 const openExperienceId = ref<number | null>(null)
 const editingSection = ref<string | null>(null)
+
+const { generateStudentFilePDF } = usePdfService()
 
 const allStudents = ref<Student[]>([
   { id: 1, name: 'Jean Dupont',    level: 'Devops', average: 14.5, studentNumber: 'p325676', group: 'G1A', enDifficulte: false },
@@ -163,9 +166,46 @@ const studentsData: Record<number, StudentData> = {
   },
 }
 
+const defaultGradesByYear = {
+  'BUT 1': [
+    { label: 'UE1 Programmation', note: 12.0 },
+    { label: 'UE2 Mathématiques', note: 11.5 },
+  ],
+  'BUT 2': [
+    { label: 'UE1 Réseaux', note: 13.0 },
+    { label: 'UE2 Architecture logicielle', note: 12.5 },
+  ],
+  'BUT 3': [
+    { label: 'UE1 Cloud', note: 14.0 },
+    { label: 'UE2 DevOps', note: 13.5 },
+  ],
+}
+
+const gradesByYearByStudent: Record<number, Record<string, { label: string; note: string | number }[]>> = {
+  1: {
+    'BUT 1': [
+      { label: 'UE1 Programmation', note: 12.5 },
+      { label: 'UE2 Bases de données', note: 11.0 },
+    ],
+    'BUT 2': [
+      { label: 'UE1 Réseaux', note: 13.5 },
+      { label: 'UE2 Architecture logicielle', note: 14.0 },
+    ],
+    'BUT 3': [
+      { label: 'UE1 Cloud', note: 15.0 },
+      { label: 'UE2 DevOps', note: 14.5 },
+    ],
+  },
+}
+
 const selectedStudent = computed(() =>
   allStudents.value.find(s => s.id === selectedStudentId.value) || null
 )
+
+const selectedGradesByYear = computed(() => {
+  if (selectedStudentId.value === null) return defaultGradesByYear
+  return gradesByYearByStudent[selectedStudentId.value] ?? defaultGradesByYear
+})
 
 const loadDataForStudent = (id: number) => {
   const data = studentsData[id]
@@ -205,12 +245,79 @@ const toggleExperience = (id: number) => {
   openExperienceId.value = openExperienceId.value === id ? null : id
 }
 
+const getInfoValue = (items: InfoField[], label: string) =>
+  items.find((item) => item.label === label)?.value ?? ''
+
+const parseButYear = (niveau: string) => {
+  const match = niveau.match(/(\d+)/)
+  return match ? Number(match[1]) : null
+}
+
+const formatAcademicYear = (value: string) =>
+  value ? value.replace(/\s*-\s*/g, '/') : 'Non renseigné'
+
+const buildYearRows = () => {
+  const infoByYear: Record<number, { academicYear: string; parcours: string }> = {}
+
+  const addFromFields = (fields: InfoField[]) => {
+    const niveau = getInfoValue(fields, 'Niveau')
+    const academicYear = getInfoValue(fields, 'Année académique')
+    const parcours = getInfoValue(fields, 'Parcours')
+    const butYear = parseButYear(niveau)
+    if (butYear) {
+      infoByYear[butYear] = { academicYear, parcours }
+    }
+  }
+
+  addFromFields(localAcademicInfo.value.generalData)
+  localAcademicInfo.value.previousExperience.forEach((exp) => addFromFields(exp.details))
+
+  return [1, 2, 3].map((year) => {
+    const info = infoByYear[year]
+    return {
+      butYear: `BUT ${year}`,
+      academicYear: formatAcademicYear(info?.academicYear ?? ''),
+      apprenticeship: year === 3 ? 'Oui' : 'Non',
+      parcours: year >= 2 ? (info?.parcours || 'Non renseigné') : '-',
+      mobilityLocation: 'Non',
+      mobilityDuration: '-',
+    }
+  })
+}
+
+const buildStudentName = () => {
+  const fullName = getInfoValue(localPersonalInfo.value, 'Nom complet') || selectedStudent.value?.name || ''
+  const parts = fullName.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) {
+    return { firstName: 'Etudiant', lastName: 'Inconnu' }
+  }
+  if (parts.length === 1) {
+    return { firstName: parts[0], lastName: '' }
+  }
+  return { firstName: parts[0], lastName: parts.slice(1).join(' ') }
+}
+
+const generateStudentFilePdf = () => {
+  if (!selectedStudent.value) return
+
+  const { firstName, lastName } = buildStudentName()
+  const yearRows = buildYearRows()
+
+  generateStudentFilePDF({
+    firstName,
+    lastName: lastName || 'Inconnu',
+    yearRows,
+    gradesByYear: selectedGradesByYear.value,
+  })
+}
+
 defineExpose({
   selectedStudentId,
   editingSection,
   showGeneral,
   openExperienceId,
   saveEdit,
+  generateStudentFilePdf,
   studentModel: (id: number) => ({
     get value() { return selectedStudentId.value === id },
     set value(val: boolean) { if (val) selectedStudentId.value = id },

@@ -47,6 +47,7 @@ RE_SUBJECT_RS = re.compile(r"^(.+)-A6BRS(\d{3})$")
 RE_SUBJECT_RT = re.compile(r"^(.+)-A6BRT(\d{3})$")
 RE_SUBJECT_S = re.compile(r"^(.+)-A6BS(\d{3})$")
 RE_EVAL = re.compile(r"^(.+)-A6BR(\d{4})$")
+RE_UE_CODE = re.compile(r"^(UE)\s*(\d+)", re.IGNORECASE)
 
 
 def check_header(columns: List[str], mode: str) -> List[str]:
@@ -94,6 +95,46 @@ def parse_excel_to_objects(
     records = df.to_dict(orient="records")
 
     return records
+
+
+def _normalize_grade_code(text: str) -> str:
+    cleaned = re.sub(r"\s+", " ", str(text)).strip()
+    code = re.sub(r"[^A-Za-z0-9]+", "_", cleaned).strip("_")
+    return (code or "UE")[:100]
+
+
+def _parse_ue_column(col: str) -> Dict[str, Any]:
+    col_clean = col.strip()
+    match = RE_UE_CODE.match(col_clean)
+    if match:
+        ue_code = f"UE{match.group(2)}"
+        remainder = col_clean[match.end() :].strip()
+    else:
+        ue_code = col_clean.split()[0] if col_clean else "UE"
+        remainder = col_clean[len(ue_code) :].strip() if col_clean else ""
+
+    remainder = remainder.lstrip(":-_ ").strip()
+    label = remainder or col_clean
+    ue_label = remainder or ue_code
+
+    return {
+        "code": _normalize_grade_code(col_clean),
+        "label": label,
+        "ue_code": ue_code,
+        "ue_label": ue_label,
+        "column": col_clean,
+        "parent_code": None,
+    }
+
+
+def parse_ue_columns(columns: List[str]) -> List[Dict[str, Any]]:
+    structure = []
+    for col in columns:
+        col_clean = str(col).strip()
+        if not col_clean or not col_clean.lower().startswith("ue"):
+            continue
+        structure.append(_parse_ue_column(col_clean))
+    return structure
 
 
 def parse_column_structure(columns: List[str]) -> List[Dict[str, Any]]:
@@ -239,6 +280,73 @@ def import_excel_grades(file_path: str, header_row: int, school_year: str, db):
     bulk_insert_grades(db, grades_to_insert)
     count = len(grades_to_insert)
     print(f"[IMPORT] {student_count} étudiants, {count} notes")
+
+    return student_count
+
+
+def import_excel_ue_grades(file_path: str, header_row: int, school_year: str, db):
+    """Parse un fichier Excel (colonnes UE*) et insère les notes UE en base."""
+    from repository.student_grade_repository import (
+        bulk_insert_grades,
+        ensure_student_grade_table,
+    )
+
+    ensure_student_grade_table(db)
+
+    df = pd.read_excel(file_path, header=header_row)
+    df.columns = [str(c).strip() for c in df.columns]
+
+    structure = parse_ue_columns(df.columns.tolist())
+    if not structure:
+        raise ValueError("Aucune colonne UE détectée dans le fichier Excel")
+
+    col_map = {c.lower(): c for c in df.columns}
+    nom_col = col_map.get("nom")
+    prenom_col = col_map.get("prenom")
+
+    if not nom_col or not prenom_col:
+        raise ValueError("Colonnes 'Nom' et 'Prenom' requises dans le fichier Excel")
+
+    grades_to_insert = []
+    student_count = 0
+
+    for _, row in df.iterrows():
+        last_name = str(row[nom_col]).strip() if pd.notnull(row[nom_col]) else ""
+        first_name = (
+            str(row[prenom_col]).strip() if pd.notnull(row[prenom_col]) else ""
+        )
+
+        if not last_name or not first_name:
+            continue
+
+        student_count += 1
+
+        for col_info in structure:
+            value = row.get(col_info["column"])
+            float_value = None
+            if pd.notnull(value):
+                try:
+                    float_value = float(value)
+                except (ValueError, TypeError):
+                    float_value = None
+
+            grades_to_insert.append(
+                {
+                    "last_name": last_name,
+                    "first_name": first_name,
+                    "code": col_info["code"],
+                    "label": col_info["label"],
+                    "ue_code": col_info.get("ue_code"),
+                    "ue_label": col_info.get("ue_label"),
+                    "parent_code": None,
+                    "value": float_value,
+                    "year": school_year,
+                }
+            )
+
+    bulk_insert_grades(db, grades_to_insert)
+    count = len(grades_to_insert)
+    print(f"[IMPORT-UE] {student_count} étudiants, {count} notes")
 
     return student_count
 
