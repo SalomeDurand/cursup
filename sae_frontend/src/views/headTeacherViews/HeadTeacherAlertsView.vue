@@ -115,7 +115,7 @@ function goToNextPage() {
     >
       <h2 class="font-bold text-[22px] p-4 my-1 tracking-tight">Étudiants en difficulté</h2>
       <div class="flex flex-col justify-center items-start w-full pr-7">
-      <StudentCard v-for="student in paginatedStudents"
+      <StudentCard v-for="student in studentsInDifficulty"
       :key="student.id"
   :selectedCard="student.id"
   variant="banner"
