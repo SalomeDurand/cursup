@@ -96,7 +96,7 @@ const fetchDashboardData = async () => {
     await studentStore.fetchStudents()
 
     grades.value = await apiService.getStudentGrades()
-    const annotations = await apiService.get<any[]>('/annotation/get_all_annotation')
+    const annotations = await apiService.get<unknown[]>('/annotation/get_all_annotation')
     annotationsCount.value = Array.isArray(annotations) ? annotations.length : 0
   } catch (error) {
     console.error('Erreur chargement HeadTeacher dashboard :', error)

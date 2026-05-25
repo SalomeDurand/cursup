@@ -58,11 +58,6 @@ const totalPages = computed(() =>
   Math.max(1, Math.ceil(studentsData.value.length / pageSize))
 )
 
-const paginatedStudents = computed(() => {
-  const startIndex = (currentPage.value - 1) * pageSize
-  return studentsData.value.slice(startIndex, startIndex + pageSize)
-})
-
 const totalstudentsInDifficulty = computed(() =>
   studentsData.value.filter((s) => s.enDifficulte).length.toString(),
 )
@@ -81,7 +76,7 @@ const fetchAlertData = async () => {
   try {
     await studentStore.fetchStudents()
     grades.value = await apiService.getStudentGrades()
-    const annotations = await apiService.get<any[]>('/annotation/get_all_annotation')
+    const annotations = await apiService.get<unknown[]>('/annotation/get_all_annotation')
     annotationsCount.value = Array.isArray(annotations) ? annotations.length : 0
   } catch (error) {
     console.error('Erreur chargement HeadTeacher alerts :', error)

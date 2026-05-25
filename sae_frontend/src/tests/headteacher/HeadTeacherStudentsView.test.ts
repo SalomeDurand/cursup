@@ -5,59 +5,6 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import HeadTeacherStudentsView from '@/views/headTeacherViews/HeadTeacherStudentsView.vue'
 import { createPinia } from 'pinia'
 
-const mockStudents = [
-  { firstName: 'Alice', lastName: 'Dupont' },
-  { firstName: 'Bob', lastName: 'Martin' },
-]
-
-const mockGrades = [
-  {
-    studentName: 'Dupont',
-    studentFirstName: 'Alice',
-    ues: [
-      {
-        ueLabel: 'UE1 - Programmation',
-        ueStatus: 'valid',
-        subjects: [
-          {
-            label: 'Algorithmique',
-            note: 14,
-            evaluations: [{ label: 'TP Algo', note: 14 }],
-          },
-        ],
-      },
-      {
-        ueLabel: 'UE2 - Langues',
-        ueStatus: 'invalid',
-        subjects: [
-          {
-            label: 'Anglais',
-            note: 8,
-            evaluations: [{ label: 'Examen oral', note: 8 }],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    studentName: 'Martin',
-    studentFirstName: 'Bob',
-    ues: [
-      {
-        ueLabel: 'UE1 - Mathématiques',
-        ueStatus: 'pending',
-        subjects: [
-          {
-            label: 'Maths',
-            note: 9,
-            evaluations: [{ label: 'DS Maths', note: 9 }],
-          },
-        ],
-      },
-    ],
-  },
-]
-
 vi.mock('@/components/student/StudentCard.vue', () => ({
   default: defineComponent({
     name: 'StudentCard',

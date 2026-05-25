@@ -98,10 +98,10 @@ const selectedStudentData = computed(() => ({
 
 onMounted(async () => {
   try {
-    const companyData = await apiService.get<any[]>(`/api/data/company/resources`)
+    const companyData = await apiService.get<CompanyResource[]>(`/api/data/company/resources`)
     const userEmail = userStore.email ?? ''
     const educationData = userEmail
-      ? await apiService.get<any[]>(`/api/student/education?user_email=${userEmail}`)
+      ? await apiService.get<EducationResponse[]>(`/api/student/education?user_email=${userEmail}`)
       : []
 
     const normalizedEducation = educationData.map((e): Education => ({
