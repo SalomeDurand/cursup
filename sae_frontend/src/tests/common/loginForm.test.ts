@@ -10,7 +10,7 @@ const mockUserStore: { roles: string[]; id: number | null; login: () => Promise<
   id: null,
   login: mockLogin,
 }
-import type { Survey, Answer } from '@/stores/surveyStore'
+import type { Survey } from '@/stores/surveyStore'
 type SurveyReminder = { survey: Survey; reminder: string }
 const mockSurveyStore: { getPendingSurveyReminders: (id: number) => SurveyReminder[] } = {
   getPendingSurveyReminders: vi.fn(() => []),
