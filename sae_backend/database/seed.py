@@ -534,7 +534,10 @@ def seed_students_from_api(db, students_data):
             last_name=profile["last_name"],
         )
 
-    print(f"StudentProfiles seeded ({len(students_data)} students + {len(alumni_profiles)} alumni profiles)")
+    print(
+        f"StudentProfiles seeded ({len(students_data)} students + "
+        f"{len(alumni_profiles)} alumni profiles)"
+    )
 
 
 def seed_teacher_profiles_from_users(db, teachers_data):
