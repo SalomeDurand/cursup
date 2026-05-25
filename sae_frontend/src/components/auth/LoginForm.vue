@@ -5,7 +5,7 @@ import Visibility from '~icons/material-symbols/visibility'
 import VisibilityOff from '~icons/material-symbols/visibility-off'
 import GitLab from '~icons/material-icon-theme/gitlab'
 import { useRouter } from "vue-router"
-import { useToast } from 'vue-toastification'
+import { useToast, POSITION } from 'vue-toastification'
 import { useUserStore } from "@/stores/userStore.ts"
 import { useSurveyStore } from '@/stores/surveyStore.ts'
 const props = defineProps({
@@ -53,7 +53,7 @@ const handleLogin = async () => {
           `Rappel : ${firstReminder.reminder} Répondez au questionnaire « ${firstReminder.survey.title} ».`,
           {
             timeout: 8000,
-            position: 'top-right',
+            position: POSITION.TOP_RIGHT,
           }
         )
       }

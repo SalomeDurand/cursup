@@ -4,10 +4,12 @@ import { nextTick } from 'vue'
 import StudentDashboardView from '@/views/studentViews/studentDashboardView.vue'
 
 const mockToastWarning = vi.fn()
-const mockSurveyStore = {
+import type { Survey } from '@/stores/surveyStore'
+type SurveyReminder = { survey: Survey; reminder: string }
+const mockSurveyStore: { getPendingSurveyReminders: (id: number) => SurveyReminder[] } = {
   getPendingSurveyReminders: vi.fn(() => []),
 }
-const mockUserStore = {
+const mockUserStore: { id: number | null } = {
   id: null,
 }
 
@@ -67,7 +69,7 @@ describe('StudentDashboardView', () => {
           },
           reminder: "Vous n'avez toujours pas répondu à ce questionnaire depuis plus de 2 semaines.",
         },
-      ])
+      ] as SurveyReminder[])
 
       mount(StudentDashboardView)
       await nextTick()

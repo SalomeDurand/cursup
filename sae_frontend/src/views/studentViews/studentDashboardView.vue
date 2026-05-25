@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type Component, computed, ref, watch } from 'vue'
-import { useToast } from 'vue-toastification'
+import { useToast, POSITION } from 'vue-toastification'
 import CheckCircle from '~icons/material-symbols/check-circle'
 import Cancel from '~icons/material-symbols/cancel'
 import HourglassEmpty from '~icons/material-symbols/hourglass-empty'
@@ -82,7 +82,7 @@ watch(
         `Rappel : ${firstReminder.reminder} Répondez au questionnaire « ${firstReminder.survey.title} ».`,
         {
           timeout: 8000,
-          position: 'top-right',
+          position: POSITION.TOP_RIGHT,
         }
       )
     }

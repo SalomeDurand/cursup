@@ -4,13 +4,15 @@ import { createTestingPinia } from '@pinia/testing'
 import LoginForm from '@/components/auth/LoginForm.vue'
 
 const mockToastWarning = vi.fn()
-const mockLogin = vi.fn(() => Promise.resolve())
-const mockUserStore = {
+const mockLogin: () => Promise<void> = vi.fn(() => Promise.resolve())
+const mockUserStore: { roles: string[]; id: number | null; login: () => Promise<void> } = {
   roles: [],
   id: null,
   login: mockLogin,
 }
-const mockSurveyStore = {
+import type { Survey, Answer } from '@/stores/surveyStore'
+type SurveyReminder = { survey: Survey; reminder: string }
+const mockSurveyStore: { getPendingSurveyReminders: (id: number) => SurveyReminder[] } = {
   getPendingSurveyReminders: vi.fn(() => []),
 }
 
@@ -133,7 +135,7 @@ describe('LoginForm.vue', () => {
         },
         reminder: "Vous n'avez toujours pas répondu à ce questionnaire depuis plus de 2 semaines.",
       },
-    ])
+    ] as SurveyReminder[])
 
     const wrapper = createWrapper()
     await wrapper.find('button').trigger('click')

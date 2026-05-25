@@ -1,16 +1,22 @@
-<script setup lang="ts">
-import ResultDropDown from '@/components/resultDropDown.vue'
-import { computed, onMounted, ref } from 'vue'
-import { type Experience, useExperiences } from '@/stores/useExperiencesPro.ts'
-import { formatDateFR, mentionClass } from '@/util.ts'
-import { useToast } from 'vue-toastification'
-import type { Stage } from '@/types/stage.ts'
-import apiService from '@/services/apiService.ts'
-import { useUserStore } from '@/stores/userStore.ts'
 
-const toast = useToast()
-const userStore = useUserStore()
-const { experiences, removeExperience } = useExperiences()
+type CompanyResource = {
+  company_name?: string
+  tutors?: string
+  note?: number | string
+  start_date?: string
+  end_date?: string
+  status?: string
+}
+
+type EducationResponse = {
+  etablissement?: string
+  type?: 'lycee' | 'superieur'
+  adresse?: string
+  diplome?: string
+  option_label?: string
+  mention?: string | null
+  annee?: number
+}
 
 type Education = {
   'établissement': string
