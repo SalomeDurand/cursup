@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { ref } from 'vue'
+import HeadTeacherGroupsView from '@/views/headTeacherViews/HeadTeacherGroupsView.vue'
 
 const mockStudents = ref([
   { firstName: 'Alice', lastName: 'Dupont' },
@@ -75,7 +76,7 @@ vi.mock('@/components/student/sutdentPanelComponent.vue', () => ({
 }))
 
 const createWrapper = async () => {
-  const wrapper = mount(HeadTeacherAlertsView)
+  const wrapper = mount(HeadTeacherGroupsView)
   await flushPromises()
   return wrapper
 }
@@ -103,6 +104,6 @@ describe('HeadTeacherGroupsView', () => {
   it('calculates group stats correctly', async () => {
     const wrapper = await createWrapper()
     await flushPromises()
-    expect(wrapper.text()).toContain('étudiants')
+    expect(wrapper.text()).toContain('Étudiants')
   })
 })

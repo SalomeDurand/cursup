@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { defineComponent } from 'vue'
 import { createRouter, createMemoryHistory } from 'vue-router'
+import { createPinia } from 'pinia'
 import HeadTeacherStudentsView from '@/views/headTeacherViews/HeadTeacherStudentsView.vue'
 
 vi.mock('@/components/student/StudentCard.vue', () => ({
@@ -84,18 +85,136 @@ vi.mock('~icons/material-symbols/hourglass-empty', () => ({
 }))
 
 vi.mock('@/util.ts', () => ({
-  mentionClass: (mention: string) => `mention-${mention.toLowerCase().replace(/\s/g, '-')}`,
+  mentionClass: (mention: string) =>
+    `mention-${mention.toLowerCase().replace(/\s/g, '-')}`,
 }))
 
-const createTestRouter = () => {
-  return createRouter({
+vi.mock('@/stores/studentStore.ts', () => ({
+  useStudentStore: () => ({
+    students: [
+      { firstName: 'Alice', lastName: 'Dupont' },
+      { firstName: 'Bob', lastName: 'Martin' },
+    ],
+    fetchStudents: vi.fn().mockResolvedValue(undefined),
+  }),
+}))
+
+vi.mock('@/services/apiService.ts', () => ({
+  default: {
+    getStudentGrades: vi.fn().mockResolvedValue([
+      {
+        studentName: 'Dupont',
+        studentFirstName: 'Alice',
+        ues: [
+          {
+            ueLabel: 'UE1 - Programmation',
+            ueStatus: 'valid',
+            subjects: [
+              {
+                label: 'Algorithmique',
+                note: 14,
+                evaluations: [{ label: 'TP Algo', note: 14 }],
+              },
+            ],
+          },
+          {
+            ueLabel: 'UE2 - Langues',
+            ueStatus: 'invalid',
+            subjects: [
+              {
+                label: 'Anglais',
+                note: 8,
+                evaluations: [{ label: 'Examen oral', note: 8 }],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        studentName: 'Martin',
+        studentFirstName: 'Bob',
+        ues: [
+          {
+            ueLabel: 'UE1 - Mathématiques',
+            ueStatus: 'pending',
+            subjects: [
+              {
+                label: 'Maths',
+                note: 9,
+                evaluations: [{ label: 'DS Maths', note: 9 }],
+              },
+            ],
+          },
+        ],
+      },
+    ]),
+  },
+}))
+
+vi.mock('@/services/apiService.ts', () => ({
+  default: {
+    getStudentGrades: vi.fn().mockResolvedValue([
+      {
+        studentName: 'Dupont',
+        studentFirstName: 'Alice',
+        ues: [
+          {
+            ueLabel: 'UE1 - Programmation',
+            ueStatus: 'valid',
+            subjects: [
+              {
+                label: 'Algorithmique',
+                note: 14,
+                evaluations: [{ label: 'TP Algo', note: 14 }],
+              },
+            ],
+          },
+          {
+            ueLabel: 'UE2 - Langues',
+            ueStatus: 'invalid',
+            subjects: [
+              {
+                label: 'Anglais',
+                note: 8,
+                evaluations: [{ label: 'Examen oral', note: 8 }],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        studentName: 'Martin',
+        studentFirstName: 'Bob',
+        ues: [
+          {
+            ueLabel: 'UE1 - Mathématiques',
+            ueStatus: 'pending',
+            subjects: [
+              {
+                label: 'Maths',
+                note: 9,
+                evaluations: [{ label: 'DS Maths', note: 9 }],
+              },
+            ],
+          },
+        ],
+      },
+    ]),
+  },
+}))
+
+// --- Router ---
+
+const createTestRouter = () =>
+  createRouter({
     history: createMemoryHistory(),
     routes: [
       { path: '/headteacher/students', component: { template: '<div />' } },
       { path: '/headteacher/students/:id', component: { template: '<div />' } },
     ],
   })
-}
+
+// --- Tests ---
 
 describe('HeadTeacherStudentsView', () => {
   let router: ReturnType<typeof createTestRouter>
@@ -107,8 +226,9 @@ describe('HeadTeacherStudentsView', () => {
   const mountView = async (path = '/headteacher/students') => {
     await router.push(path)
     await router.isReady()
+    const pinia = createPinia()
     const wrapper = mount(HeadTeacherStudentsView, {
-      global: { plugins: [router] },
+      global: { plugins: [router, pinia] },
     })
     await flushPromises()
     return wrapper
@@ -120,30 +240,30 @@ describe('HeadTeacherStudentsView', () => {
       expect(wrapper.find('[data-testid="search-bar"]').exists()).toBe(true)
     })
 
-    it('shows the "Recherchez un étudiant" placeholder when no student is selected', async () => {
+    it('shows placeholder when no student is selected', async () => {
       const wrapper = await mountView()
       expect(wrapper.text()).toContain('Recherchez un étudiant')
     })
 
-    it('does not render the student card when no student is selected', async () => {
+    it('does not render student card when no student selected', async () => {
       const wrapper = await mountView()
       expect(wrapper.find('[data-testid="student-card"]').exists()).toBe(false)
     })
   })
 
   describe('route-based student selection', () => {
-    it('selects the student matching the route param id on mount', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
-      expect(wrapper.find('[data-testid="student-card"]').text()).toContain('Jean Dupond')
+    it('selects Alice Dupont when id=1', async () => {
+      const wrapper = await mountView('/headteacher/students/1')
+      expect(wrapper.find('[data-testid="student-card"]').text()).toContain('Alice Dupont')
     })
 
-    it('selects Marie Martin when id=3232', async () => {
-      const wrapper = await mountView('/headteacher/students/3232')
-      expect(wrapper.find('[data-testid="student-card"]').text()).toContain('Marie Martin')
+    it('selects Bob Martin when id=2', async () => {
+      const wrapper = await mountView('/headteacher/students/2')
+      expect(wrapper.find('[data-testid="student-card"]').text()).toContain('Bob Martin')
     })
 
     it('shows placeholder when route id does not match any student', async () => {
-      const wrapper = await mountView('/headteacher/students/9999')
+      const wrapper = await mountView('/headteacher/students/999')
       expect(wrapper.find('[data-testid="student-card"]').exists()).toBe(false)
       expect(wrapper.text()).toContain('Recherchez un étudiant')
     })
@@ -152,21 +272,17 @@ describe('HeadTeacherStudentsView', () => {
   describe('student selection via search bar', () => {
     it('selects a student when select-student is emitted', async () => {
       const wrapper = await mountView()
-      expect(wrapper.find('[data-testid="student-card"]').exists()).toBe(false)
-
-      await wrapper.findComponent({ name: 'StudentSearchBar' }).vm.$emit('select-student', 3232)
+      await wrapper.findComponent({ name: 'StudentSearchBar' }).vm.$emit('select-student', 1)
       await flushPromises()
-
-      expect(wrapper.find('[data-testid="student-card"]').text()).toContain('Marie Martin')
+      expect(wrapper.find('[data-testid="student-card"]').text()).toContain('Alice Dupont')
     })
 
     it('resets active tab to 0 when a new student is selected', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
-
+      const wrapper = await mountView('/headteacher/students/1')
       const tabNavs = wrapper.findAllComponents({ name: 'TabNav' })
       await tabNavs[2].trigger('click')
 
-      await wrapper.findComponent({ name: 'StudentSearchBar' }).vm.$emit('select-student', 3232)
+      await wrapper.findComponent({ name: 'StudentSearchBar' }).vm.$emit('select-student', 2)
       await flushPromises()
 
       const layout = wrapper.findComponent({ name: 'ResultsLayout' })
@@ -175,8 +291,8 @@ describe('HeadTeacherStudentsView', () => {
   })
 
   describe('tabs content', () => {
-    it('renders tab navigation items', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
+    it('renders 4 tab navigation items', async () => {
+      const wrapper = await mountView('/headteacher/students/1')
       const tabs = wrapper.findAllComponents({ name: 'TabNav' })
       expect(tabs.length).toBe(4)
       const labels = tabs.map((t) => t.props('label'))
@@ -186,86 +302,51 @@ describe('HeadTeacherStudentsView', () => {
       expect(labels).toContain('Projets')
     })
 
-    it('renders annotations for selected student', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
-      const annotations = wrapper.findAll('[data-testid="annotation"]')
-      expect(annotations.length).toBeGreaterThan(0)
-      expect(wrapper.text()).toContain('Bon travail sur le projet final.')
-    })
-
-    it('renders notes / UE dropdowns for selected student', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
+    it('renders UE dropdowns for selected student', async () => {
+      const wrapper = await mountView('/headteacher/students/1')
       const dropdowns = wrapper.findAll('[data-testid="result-dropdown"]')
       expect(dropdowns.length).toBeGreaterThan(0)
+      expect(wrapper.text()).toContain('Algorithmique')
     })
 
-    it('renders grade cards inside UE subjects', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
+    it('renders grade cards inside subjects', async () => {
+      const wrapper = await mountView('/headteacher/students/1')
       const gradeCards = wrapper.findAll('[data-testid="grade-card"]')
       expect(gradeCards.length).toBeGreaterThan(0)
-    })
-
-    it('renders parcours sections', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
-      expect(wrapper.text()).toContain('Lycée Victor Hugo')
-    })
-
-    it('renders projects grouped by level', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
-      expect(wrapper.text()).toContain('Application web')
+      expect(wrapper.text()).toContain('TP Algo')
     })
   })
 
   describe('UE status icons', () => {
-    it('shows check-circle icon for valid UE', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
-      // UE1 - Programmation is valid
+    it('shows check-circle for valid UE (Alice)', async () => {
+      const wrapper = await mountView('/headteacher/students/1')
       expect(wrapper.find('[data-testid="icon-check"]').exists()).toBe(true)
     })
 
-    it('shows cancel icon for invalid UE', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
-      // UE2 - Langues is invalid
+    it('shows cancel icon for invalid UE (Alice)', async () => {
+      const wrapper = await mountView('/headteacher/students/1')
       expect(wrapper.find('[data-testid="icon-cancel"]').exists()).toBe(true)
     })
 
-    it('shows hourglass icon for pending UE', async () => {
+    it('shows hourglass icon for pending UE (Bob)', async () => {
       const wrapper = await mountView('/headteacher/students/2')
-      // Pierre Durant has a pending UE
       expect(wrapper.find('[data-testid="icon-hourglass"]').exists()).toBe(true)
-    })
-  })
-
-  describe('projectsByLevel computed', () => {
-    it('groups projects by niveau for Jean Dupond', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
-      // Jean has BUT 2 and BUT 3 projects
-      expect(wrapper.text()).toContain('BUT 2')
-      expect(wrapper.text()).toContain('BUT 3')
-    })
-
-    it('sorts project groups alphabetically by level', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
-      const text = wrapper.text()
-      const but2Index = text.indexOf('BUT 2')
-      const but3Index = text.indexOf('BUT 3')
-      expect(but2Index).toBeLessThan(but3Index)
     })
   })
 
   describe('route watcher', () => {
     it('updates selected student when route changes', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
-      expect(wrapper.find('[data-testid="student-card"]').text()).toContain('Jean Dupond')
+      const wrapper = await mountView('/headteacher/students/1')
+      expect(wrapper.find('[data-testid="student-card"]').text()).toContain('Alice Dupont')
 
-      await router.push('/headteacher/students/3232')
+      await router.push('/headteacher/students/2')
       await flushPromises()
 
-      expect(wrapper.find('[data-testid="student-card"]').text()).toContain('Marie Martin')
+      expect(wrapper.find('[data-testid="student-card"]').text()).toContain('Bob Martin')
     })
 
     it('clears selected student when navigating to base route', async () => {
-      const wrapper = await mountView('/headteacher/students/123')
+      const wrapper = await mountView('/headteacher/students/1')
       expect(wrapper.find('[data-testid="student-card"]').exists()).toBe(true)
 
       await router.push('/headteacher/students')

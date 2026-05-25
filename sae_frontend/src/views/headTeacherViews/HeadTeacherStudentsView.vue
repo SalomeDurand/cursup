@@ -17,7 +17,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useStudentStore } from '@/stores/studentStore.ts'
 import apiService from '@/services/apiService.ts'
 import { mentionClass } from '@/util.ts'
-import type { StudentListItem, StudentGradeResult, UEGrade } from '@/types/studentGrade.ts'
+import type { StudentListItem, StudentGradeResult } from '@/types/studentGrade.ts'
 
 const route = useRoute()
 const router = useRouter()

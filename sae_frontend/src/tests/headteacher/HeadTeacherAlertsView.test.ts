@@ -7,6 +7,9 @@ const mockStudents = ref([
   { firstName: 'Alice', lastName: 'Dupont' },
   { firstName: 'Bob', lastName: 'Martin' },
   { firstName: 'Clara', lastName: 'Bernard' },
+  { firstName: 'David', lastName: 'Fournier' },
+  { firstName: 'Emma', lastName: 'Garcia' },
+  { firstName: 'Fabien', lastName: 'Henry' },
 ])
 
 vi.mock('@/stores/studentStore.ts', () => ({

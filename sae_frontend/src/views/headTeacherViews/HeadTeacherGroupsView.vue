@@ -110,6 +110,8 @@ const selectedGroup = computed(() => groupsData.value[activeCard.value] ?? group
   stats: { suivi: 0, enDifficulte: 0, tauxReussite: 'N/A', annotations: annotationsCount.value },
 })
 
+const typedDifficultyFilter = difficultyFilter
+
 const filteredStudents = computed(() => {
   if (!selectedGroup.value) return []
 
