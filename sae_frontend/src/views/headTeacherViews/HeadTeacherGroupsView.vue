@@ -2,108 +2,118 @@
 import SutdentPanelComponent from '@/components/student/sutdentPanelComponent.vue'
 import StudentCard from '@/components/student/StudentCard.vue'
 import QuickInfoCard from '@/components/QuickInfoCard.vue'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, unref } from 'vue'
 import GroupStudent from '~icons/material-symbols/groups'
 import Alerts from '~icons/material-symbols/warning-rounded'
 import Stats from '~icons/material-symbols/monitoring-rounded'
 import Edit from '~icons/material-symbols/edit-document-outline'
 import { difficultyFilter } from '@/util.ts'
-import type { Group } from '@/types/group'
+import { useStudentStore } from '@/stores/studentStore.ts'
+import apiService from '@/services/apiService.ts'
+import type { Student } from '@/types/student'
+import type { StudentListItem, StudentGradeResult } from '@/types/studentGrade'
 
-const typedDifficultyFilter = computed(() => difficultyFilter.value)
+const studentStore = useStudentStore()
+const grades = ref<StudentGradeResult[]>([])
+const annotationsCount = ref(0)
 const activeCard = ref(0)
-const setActiveCard = (index: number) => {
-  activeCard.value = index
-}
 const selectedCard = computed(() => activeCard.value)
 const studentPanelOpen = ref(false)
 
-const groupsData: Group[] = [
-  {
-    id: 0,
-    label: 'Groupe A',
-    students: [
-      {
-        id: 1,
-        name: 'Sophie Leclerc',
-        studentNumber: '2024004',
-        group: 'R3-G3',
-        level: 'BUT 2',
-        average: 9.5,
-        enDifficulte: true,
-      },
-      {
-        id: 2,
-        name: 'Pierre Durant',
-        studentNumber: '2024003',
-        group: 'R3-G2',
-        level: 'BUT 2',
-        average: 12.3,
-        enDifficulte: true,
-      },
-    ],
-    stats: { suivi: 20, enDifficulte: 2, tauxReussite: '95%', annotations: 3 },
-  },
-  {
-    id: 1,
-    label: 'Groupe B',
-    students: [
-      {
-        id: 1,
-        name: 'Sophie Leclerc',
-        studentNumber: '2024004',
-        group: 'R3-G3',
-        level: 'BUT 2',
-        average: 9.5,
-        enDifficulte: true,
-      },
-      {
-        id: 2,
-        name: 'Pierre Durant',
-        studentNumber: '2024003',
-        group: 'R3-G2',
-        level: 'BUT 2',
-        average: 12.3,
-        enDifficulte: true,
-      },
-    ],
-    stats: { suivi: 15, enDifficulte: 1, tauxReussite: '90%', annotations: 2 },
-  },
-  {
-    id: 2,
-    label: 'Groupe C',
-    students: [
-      {
-        id: 1,
-        name: 'Sophie Leclerc',
-        studentNumber: '2024004',
-        group: 'R3-G3',
-        level: 'BUT 2',
-        average: 9.5,
-        enDifficulte: true,
-      },
-      {
-        id: 2,
-        name: 'Pierre Durant',
-        studentNumber: '2024003',
-        group: 'R3-G2',
-        level: 'BUT 2',
-        average: 12.3,
-        enDifficulte: true,
-      },
-    ],
-    stats: { suivi: 30, enDifficulte: 2, tauxReussite: '88%', annotations: 4 },
-  },
-]
+const studentList = computed<StudentListItem[]>(() => unref(studentStore.students) ?? [])
 
-const selectedGroup = computed(
-  () => groupsData.find((g) => g.id === selectedCard.value) ?? groupsData[0],
+const getAverageForGrade = (studentGrade: StudentGradeResult) => {
+  const notes = studentGrade.ues.flatMap((ue) => ue.subjects)
+    .filter((subject) => subject.note !== null && subject.note !== undefined)
+    .map((subject) => subject.note as number)
+
+  if (notes.length === 0) return undefined
+  return notes.reduce((sum, note) => sum + note, 0) / notes.length
+}
+
+const gradeAverages = computed<Record<string, number>>(() => {
+  return grades.value.reduce((map, studentGrade) => {
+    const key = `${studentGrade.studentFirstName} ${studentGrade.studentName}`
+    const average = getAverageForGrade(studentGrade)
+    if (average !== undefined) {
+      map[key] = average
+    }
+    return map
+  }, {} as Record<string, number>)
+})
+
+const studentGroupName = (student: StudentListItem) => {
+  const index = (student.lastName.charCodeAt(0) % 3) + 1
+  return `Groupe ${index}`
+}
+
+const studentsData = computed<Student[]>(() =>
+  studentList.value.map((student, index) => {
+    const name = `${student.firstName} ${student.lastName}`
+    const average = gradeAverages.value[name]
+    const group = studentGroupName(student)
+    return {
+      id: index + 1,
+      name,
+      studentNumber: `${student.firstName[0] ?? 'X'}${student.lastName[0] ?? 'X'}${String(index + 1).padStart(4, '0')}`,
+      group,
+      level: 'N/A',
+      average,
+      enDifficulte: average !== undefined ? average < 10 : false,
+    }
+  }),
 )
+
+const groupsData = computed(() => {
+  const groupMap = new Map<string, {
+    id: number
+    label: string
+    students: Student[]
+    stats: { suivi: number; enDifficulte: number; tauxReussite: string; annotations: number }
+  }>()
+
+  studentsData.value.forEach((student) => {
+    const groupLabel = student.group || 'Groupe 1'
+    const existing = groupMap.get(groupLabel)
+    if (existing) {
+      existing.students.push(student)
+    } else {
+      groupMap.set(groupLabel, {
+        id: groupMap.size,
+        label: groupLabel,
+        students: [student],
+        stats: { suivi: 0, enDifficulte: 0, tauxReussite: 'N/A', annotations: 0 },
+      })
+    }
+  })
+
+  return Array.from(groupMap.values()).map((group) => {
+    const validStudents = group.students.filter((s) => s.average !== undefined)
+    const successCount = validStudents.filter((s) => (s.average ?? 0) >= 10).length
+    const tauxReussite = validStudents.length > 0 ? `${Math.round((successCount / validStudents.length) * 100)}%` : 'N/A'
+    return {
+      ...group,
+      stats: {
+        suivi: group.students.length,
+        enDifficulte: group.students.filter((s) => s.enDifficulte).length,
+        tauxReussite,
+        annotations: annotationsCount.value,
+      },
+    }
+  })
+})
+
+const selectedGroup = computed(() => groupsData.value[activeCard.value] ?? groupsData.value[0] ?? {
+  id: 0,
+  label: 'Groupe',
+  students: [],
+  stats: { suivi: 0, enDifficulte: 0, tauxReussite: 'N/A', annotations: annotationsCount.value },
+})
 
 const filteredStudents = computed(() => {
   if (!selectedGroup.value) return []
 
-  switch (typedDifficultyFilter.value) {
+  switch (difficultyFilter.value) {
     case 'enDifficulte':
       return selectedGroup.value.students.filter((s) => s.enDifficulte)
     case 'normal':
@@ -112,6 +122,23 @@ const filteredStudents = computed(() => {
       return selectedGroup.value.students
   }
 })
+
+const fetchGroupData = async () => {
+  try {
+    await studentStore.fetchStudents()
+    grades.value = await apiService.getStudentGrades()
+    const annotations = await apiService.get<any[]>('/annotation/get_all_annotation')
+    annotationsCount.value = Array.isArray(annotations) ? annotations.length : 0
+  } catch (error) {
+    console.error('Erreur chargement HeadTeacher groups :', error)
+  }
+}
+
+onMounted(fetchGroupData)
+
+function setActiveCard(index: number) {
+  activeCard.value = index
+}
 
 defineExpose({
   activeCard,
@@ -135,6 +162,12 @@ defineExpose({
           :model-value="activeCard === index"
           @update:model-value="setActiveCard(index)"
           type="groups"
+          :groupData="{
+            label: group.label,
+            detailLabel: `${group.stats.suivi} étudiants`,
+            studentCount: group.stats.suivi,
+            details: `${group.stats.enDifficulte} en difficulté`,
+          }"
         />
       </template>
     </SutdentPanelComponent>
@@ -158,6 +191,12 @@ defineExpose({
                 :model-value="activeCard === index"
                 @update:model-value="setActiveCard(index)"
                 type="groups"
+                :groupData="{
+                  label: group.label,
+                  detailLabel: `${group.stats.suivi} étudiants`,
+                  studentCount: group.stats.suivi,
+                  details: `${group.stats.enDifficulte} en difficulté`,
+                }"
               />
             </template>
           </SutdentPanelComponent>

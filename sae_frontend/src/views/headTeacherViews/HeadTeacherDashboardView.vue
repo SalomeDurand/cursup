@@ -16,17 +16,6 @@ const studentStore = useStudentStore()
 const annotationsCount = ref(0)
 const grades = ref<StudentGradeResult[]>([])
 
-const levelMap: Record<string, string> = {
-  Dupont: 'BUT 2',
-  Martin: 'BUT 2',
-  Bernard: 'BUT 1',
-}
-
-const groupMap: Record<string, string> = {
-  Dupont: 'R3-G3',
-  Martin: 'R3-G2',
-  Bernard: 'R3-G1',
-}
 
 const getAverageFromGrade = (studentGrade: StudentGradeResult) => {
   let total = 0
@@ -68,9 +57,9 @@ const studentsData = computed<Student[]>(() =>
     return {
       id: index + 1,
       name,
-      studentNumber: `20240${index + 1}`,
-      group: groupMap[student.lastName] ?? 'R3-G1',
-      level: levelMap[student.lastName] ?? 'BUT 2',
+      studentNumber: `${student.firstName[0] ?? 'X'}${student.lastName[0] ?? 'X'}${String(index + 1).padStart(4, '0')}`,
+      group: 'N/A',
+      level: 'N/A',
       average,
       enDifficulte: average !== undefined ? average < 10 : undefined,
     }
