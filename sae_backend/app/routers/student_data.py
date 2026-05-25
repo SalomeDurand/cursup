@@ -13,6 +13,7 @@ from core.database.database import get_db
 from data.fetchData import build_student_grade_hierarchy
 from fastapi import APIRouter, Depends, HTTPException
 from repository.company_repository import get_internships_by_email
+from repository.education_repository import get_education_by_email
 from repository.project_repository import get_projects_by_email
 from repository.student_grade_repository import (
     get_grades_by_email,
@@ -248,4 +249,17 @@ async def get_student_projects_by_email(
     except Exception as e:
         raise HTTPException(
             status_code=500, detail=f"Error retrieving projects: {str(e)}"
+        )
+
+
+@router.get("/education")
+def get_education(
+    user_email: str,
+    db: Session = Depends(get_db),
+):
+    try:
+        return get_education_by_email(db, user_email)
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, detail=f"Error retrieving education: {str(e)}"
         )

@@ -1,32 +1,28 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { mount, flushPromises, VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import DirectorLayout from '@/components/layouts/DirectorLayout.vue'
 
-vi.mock('vue-router', () => {
-  const mockRoute = {
-    path: '/director/dashboard',
-    matched: [
-      {
-        meta: {
-          header: {
-            title: 'Tableau de bord',
-            description: 'Bienvenue sur votre tableau de bord',
-          },
+const mockPush = vi.fn()
+const mockRoute = {
+  path: '/director/dashboard',
+  matched: [
+    {
+      meta: {
+        header: {
+          title: 'Tableau de bord',
+          description: 'Bienvenue sur votre tableau de bord',
         },
       },
-    ],
-  }
-
-  return {
-    useRouter: vi.fn(() => ({ push: vi.fn() })),
-    useRoute: vi.fn(() => mockRoute),
-    RouterView: {
-      name: 'RouterView',
-      template: '<div class="router-view-stub" />',
     },
-  }
-})
+  ],
+}
+
+vi.mock('vue-router', () => ({
+  useRouter: vi.fn(() => ({ push: mockPush })),
+  useRoute: vi.fn(() => mockRoute),
+  RouterView: { name: 'RouterView', template: '<div class="router-view-stub" />' },
+}))
 
 vi.mock('~icons/material-symbols/groups', () => ({ default: { name: 'MockIcon', template: '<span />' } }))
 vi.mock('~icons/material-symbols/school', () => ({ default: { name: 'MockIcon', template: '<span />' } }))
@@ -34,126 +30,175 @@ vi.mock('~icons/material-symbols/settings', () => ({ default: { name: 'MockIcon'
 vi.mock('~icons/material-symbols/dashboard-2', () => ({ default: { name: 'MockIcon', template: '<span />' } }))
 vi.mock('~icons/material-symbols/how-to-vote-sharp', () => ({ default: { name: 'MockIcon', template: '<span />' } }))
 
-describe('DirectorLayout', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: vi.fn().mockImplementation((query) => ({
-        matches: query === '(min-width: 1024px)',
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    })
-
-    Object.defineProperty(window, 'innerWidth', {
-      writable: true,
-      configurable: true,
-      value: 1024,
-    })
+const createWrapper = (innerWidth = 1024) => {
+  Object.defineProperty(window, 'innerWidth', {
+    writable: true,
+    configurable: true,
+    value: innerWidth,
   })
 
-  const createWrapper = (innerWidth = 1024) => {
-    Object.defineProperty(window, 'innerWidth', {
-      writable: true,
-      configurable: true,
-      value: innerWidth,
-    })
-
-    return mount(DirectorLayout, {
-      global: {
-        plugins: [createPinia()],
-        stubs: {
-          AppSidebar: true,
-          ElementSidebar: true,
-          AppHeader: true,
-          RouterView: true,
+  return mount(DirectorLayout, {
+    global: {
+      plugins: [createPinia()],
+      stubs: {
+        AppSidebar: {
+          name: 'AppSidebar',
+          template: `<div class="app-sidebar"><slot name="content" /></div>`,
+          props: ['open'],
+          emits: ['close'],
         },
+        ElementSidebar: {
+          name: 'ElementSidebar',
+          template: `<div class="element-sidebar">{{ label }}</div>`,
+          props: ['href', 'label', 'icon', 'modelValue'],
+          emits: ['update:modelValue'],
+        },
+        AppHeader: {
+          name: 'AppHeader',
+          template: `
+            <div class="app-header">
+              <slot name="prepend" />
+              <slot name="title" />
+              <slot name="description" />
+              <slot name="user_name" />
+            </div>
+          `,
+          emits: ['logout'],
+        },
+        RouterView: { name: 'RouterView', template: '<div class="router-view-stub" />' },
       },
-    })
-  }
+    },
+  })
+}
 
+beforeEach(() => {
+  setActivePinia(createPinia())
+  vi.clearAllMocks()
+
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(min-width: 1024px)',
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
+
+  Object.defineProperty(window, 'innerWidth', {
+    writable: true,
+    configurable: true,
+    value: 1024,
+  })
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('DirectorLayout', () => {
   describe('Initial Render', () => {
     it('should render the component', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.find('.flex').exists()).toBe(true)
+      expect(createWrapper().find('.flex').exists()).toBe(true)
     })
 
     it('should render main container with flex layout and h-screen', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.find('.flex.h-screen').exists()).toBe(true)
+      expect(createWrapper().find('.flex.h-screen').exists()).toBe(true)
     })
 
     it('should render AppSidebar', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.findComponent({ name: 'AppSidebar' }).exists()).toBe(true)
+      expect(createWrapper().findComponent({ name: 'AppSidebar' }).exists()).toBe(true)
     })
 
     it('should render AppHeader', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.findComponent({ name: 'AppHeader' }).exists()).toBe(true)
+      expect(createWrapper().findComponent({ name: 'AppHeader' }).exists()).toBe(true)
     })
 
     it('should render RouterView', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.findComponent({ name: 'RouterView' }).exists()).toBe(true)
+      expect(createWrapper().findComponent({ name: 'RouterView' }).exists()).toBe(true)
     })
 
     it('should have flex-1 flex-col overflow-hidden on main content wrapper', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.find('.flex-1.flex.flex-col').exists()).toBe(true)
+      expect(createWrapper().find('.flex-1.flex.flex-col.overflow-hidden').exists()).toBe(true)
+    })
+
+    it('should render all 5 ElementSidebar items', () => {
+      expect(createWrapper().findAllComponents({ name: 'ElementSidebar' })).toHaveLength(5)
     })
   })
 
   describe('Sidebar State Management', () => {
-    it('should initialize sidebar as open when window width >= 1024px', () => {
-      const wrapper = createWrapper(1024)
-      expect(wrapper.vm.sidebarOpen).toBe(true)
+    it('should initialize sidebar as open when width >= 1024px', () => {
+      expect(createWrapper(1024).vm.sidebarOpen).toBe(true)
     })
 
-    it('should initialize sidebar as closed when window width < 1024px', () => {
-      const wrapper = createWrapper(800)
-      expect(wrapper.vm.sidebarOpen).toBe(false)
+    it('should initialize sidebar as closed when width < 1024px', () => {
+      expect(createWrapper(800).vm.sidebarOpen).toBe(false)
     })
 
-    it('should toggle sidebarOpen when close event is emitted from AppSidebar', async () => {
+    it('should pass open prop to AppSidebar', () => {
+      expect(createWrapper(1024).findComponent({ name: 'AppSidebar' }).props('open')).toBe(true)
+    })
+
+    it('should close sidebar when close event is emitted from AppSidebar', async () => {
       const wrapper = createWrapper()
-      const sidebar = wrapper.findComponent({ name: 'AppSidebar' })
-      sidebar.vm.$emit('close')
+      wrapper.findComponent({ name: 'AppSidebar' }).vm.$emit('close')
       await wrapper.vm.$nextTick()
       expect(wrapper.vm.sidebarOpen).toBe(false)
     })
 
-    it('should set width to w-60 when sidebar is open', async () => {
-      const wrapper = createWrapper()
-      wrapper.vm.sidebarOpen = true
-      await wrapper.vm.$nextTick()
-      const spacer = wrapper.find('.hidden.md\\:block')
-      expect(spacer.classes()).toContain('w-60')
-    })
-
-    it('should set width to w-0 when sidebar is closed', async () => {
+    it('should toggle sidebar manually', async () => {
       const wrapper = createWrapper()
       wrapper.vm.sidebarOpen = false
       await wrapper.vm.$nextTick()
-      const spacer = wrapper.find('.hidden.md\\:block')
-      expect(spacer.classes()).toContain('w-0')
+      expect(wrapper.vm.sidebarOpen).toBe(false)
+      wrapper.vm.sidebarOpen = true
+      await wrapper.vm.$nextTick()
+      expect(wrapper.vm.sidebarOpen).toBe(true)
+    })
+  })
+
+  describe('Responsive Sidebar Spacer', () => {
+    it('should render sidebar spacer with md:block', () => {
+      expect(createWrapper().find('.hidden.md\\:block').exists()).toBe(true)
+    })
+
+    it('should apply flex-shrink-0 to sidebar spacer', () => {
+      expect(createWrapper().find('.flex-shrink-0').exists()).toBe(true)
+    })
+
+    it('should apply transition-all to sidebar spacer', () => {
+      expect(createWrapper().find('.transition-all').exists()).toBe(true)
+    })
+
+    it('should apply duration-300 to sidebar spacer', () => {
+      expect(createWrapper().find('.duration-300').exists()).toBe(true)
+    })
+
+    it('should apply w-60 when sidebar is open', async () => {
+      const wrapper = createWrapper()
+      wrapper.vm.sidebarOpen = true
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('.hidden.md\\:block').classes()).toContain('w-60')
+    })
+
+    it('should apply w-0 when sidebar is closed', async () => {
+      const wrapper = createWrapper()
+      wrapper.vm.sidebarOpen = false
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('.hidden.md\\:block').classes()).toContain('w-0')
     })
   })
 
   describe('Navigation Items', () => {
     it('should have 5 navigation items', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.vm.navItems).toHaveLength(5)
+      expect(createWrapper().vm.navItems).toHaveLength(5)
     })
 
     it('should have correct labels', () => {
-      const wrapper = createWrapper()
-      const labels = wrapper.vm.navItems.map((i) => i.label)
+      const labels = createWrapper().vm.navItems.map((i) => i.label)
       expect(labels).toContain('Tableau de bord')
       expect(labels).toContain('Mes étudiants')
       expect(labels).toContain('Cohortes')
@@ -162,8 +207,7 @@ describe('DirectorLayout', () => {
     })
 
     it('should have correct hrefs', () => {
-      const wrapper = createWrapper()
-      const hrefs = wrapper.vm.navItems.map((i) => i.href)
+      const hrefs = createWrapper().vm.navItems.map((i) => i.href)
       expect(hrefs).toContain('/director/dashboard')
       expect(hrefs).toContain('/director/students')
       expect(hrefs).toContain('/director/cohorts')
@@ -171,25 +215,43 @@ describe('DirectorLayout', () => {
       expect(hrefs).toContain('/director/settings')
     })
 
-    it('should have icons for all navigation items', () => {
-      const wrapper = createWrapper()
-      wrapper.vm.navItems.forEach((item) => {
+    it('should have icons for all items', () => {
+      createWrapper().vm.navItems.forEach((item) => {
         expect(item.icon).toBeDefined()
       })
     })
 
     it('all hrefs should start with /director/', () => {
-      const wrapper = createWrapper()
-      wrapper.vm.navItems.forEach((item) => {
-        expect(item.href).toContain('/director/')
+      createWrapper().vm.navItems.forEach((item) => {
+        expect(item.href).toMatch(/^\/director\//)
+      })
+    })
+
+    it('should pass correct props to each ElementSidebar', () => {
+      const items = createWrapper().findAllComponents({ name: 'ElementSidebar' })
+      expect(items[0].props('label')).toBe('Tableau de bord')
+      expect(items[0].props('href')).toBe('/director/dashboard')
+      expect(items[1].props('label')).toBe('Mes étudiants')
+      expect(items[4].props('label')).toBe('Paramètres')
+    })
+
+    it('first item should have modelValue true by default', () => {
+      const items = createWrapper().findAllComponents({ name: 'ElementSidebar' })
+      expect(items[0].props('modelValue')).toBe(true)
+      expect(items[1].props('modelValue')).toBe(false)
+    })
+
+    it('all items should have modelValue as boolean', () => {
+      const items = createWrapper().findAllComponents({ name: 'ElementSidebar' })
+      items.forEach((item: VueWrapper<Record<string, unknown>>) => {
+        expect(typeof (item.props() as Record<string, unknown>)['modelValue']).toBe('boolean')
       })
     })
   })
 
   describe('Active Navigation Index', () => {
     it('should initialize activeIndex as 0', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.vm.activeIndex).toBe(0)
+      expect(createWrapper().vm.activeIndex).toBe(0)
     })
 
     it('should update activeIndex when setActive is called', () => {
@@ -205,62 +267,112 @@ describe('DirectorLayout', () => {
         expect(wrapper.vm.activeIndex).toBe(i)
       }
     })
+
+    it('should update modelValue on correct ElementSidebar', async () => {
+      const wrapper = createWrapper()
+      wrapper.vm.setActive(3)
+      await wrapper.vm.$nextTick()
+      const items = wrapper.findAllComponents({ name: 'ElementSidebar' })
+      expect(items[3].props('modelValue')).toBe(true)
+      expect(items[0].props('modelValue')).toBe(false)
+    })
+
+    it('should update activeIndex when ElementSidebar emits update:modelValue', async () => {
+      const wrapper = createWrapper()
+      wrapper.findAllComponents({ name: 'ElementSidebar' })[2].vm.$emit('update:modelValue')
+      await wrapper.vm.$nextTick()
+      expect(wrapper.vm.activeIndex).toBe(2)
+    })
   })
 
   describe('Header Computation', () => {
     it('should compute header from route metadata', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.vm.header).toEqual({
+      expect(createWrapper().vm.header).toEqual({
         title: 'Tableau de bord',
         description: 'Bienvenue sur votre tableau de bord',
       })
     })
 
-    it('should have header title', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.vm.header?.title).toBe('Tableau de bord')
+    it('should have correct header title', () => {
+      expect(createWrapper().vm.header?.title).toBe('Tableau de bord')
     })
 
-    it('should have header description', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.vm.header?.description).toBe('Bienvenue sur votre tableau de bord')
+    it('should have correct header description', () => {
+      expect(createWrapper().vm.header?.description).toBe('Bienvenue sur votre tableau de bord')
+    })
+
+    it('should render title in AppHeader slot', () => {
+      expect(createWrapper().find('.app-header').text()).toContain('Tableau de bord')
+    })
+
+    it('should render description in AppHeader slot', () => {
+      expect(createWrapper().find('.app-header').text()).toContain('Bienvenue sur votre tableau de bord')
     })
   })
 
-  describe('Responsive Behavior', () => {
-    it('should render sidebar spacer with md:block', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.find('.hidden.md\\:block').exists()).toBe(true)
+  describe('Hamburger Button', () => {
+    it('should render button inside AppHeader prepend slot', () => {
+      expect(createWrapper().find('button').exists()).toBe(true)
     })
 
-    it('should apply flex-shrink-0 to sidebar spacer', () => {
+    it('should toggle sidebarOpen on button click', async () => {
       const wrapper = createWrapper()
-      expect(wrapper.find('.flex-shrink-0').exists()).toBe(true)
-    })
-
-    it('should apply transition classes to sidebar spacer', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.find('.transition-all').exists()).toBe(true)
-    })
-
-    it('should handle exact 1024px threshold', () => {
-      const wrapper = createWrapper(1024)
+      expect(wrapper.vm.sidebarOpen).toBe(true)
+      await wrapper.find('button').trigger('click')
+      expect(wrapper.vm.sidebarOpen).toBe(false)
+      await wrapper.find('button').trigger('click')
       expect(wrapper.vm.sidebarOpen).toBe(true)
     })
 
-    it('should handle width just below threshold', () => {
-      const wrapper = createWrapper(1023)
-      expect(wrapper.vm.sidebarOpen).toBe(false)
+    it('should have aria-label "Fermer le menu" when sidebar is open', () => {
+      expect(createWrapper().find('button').attributes('aria-label')).toBe('Fermer le menu')
     })
 
-    it('should handle very small screens', () => {
-      const wrapper = createWrapper(320)
-      expect(wrapper.vm.sidebarOpen).toBe(false)
+    it('should have aria-label "Ouvrir le menu" when sidebar is closed', async () => {
+      const wrapper = createWrapper()
+      wrapper.vm.sidebarOpen = false
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('button').attributes('aria-label')).toBe('Ouvrir le menu')
     })
 
-    it('should handle very large screens', () => {
-      const wrapper = createWrapper(4000)
-      expect(wrapper.vm.sidebarOpen).toBe(true)
+    it('first span should have rotate-45 when sidebar is open', async () => {
+      const wrapper = createWrapper()
+      wrapper.vm.sidebarOpen = true
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('button').findAll('span')[0].classes()).toContain('rotate-45')
+    })
+
+    it('second span should have opacity-0 when sidebar is open', async () => {
+      const wrapper = createWrapper()
+      wrapper.vm.sidebarOpen = true
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('button').findAll('span')[1].classes()).toContain('opacity-0')
+    })
+
+    it('third span should have -rotate-45 when sidebar is open', async () => {
+      const wrapper = createWrapper()
+      wrapper.vm.sidebarOpen = true
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('button').findAll('span')[2].classes()).toContain('-rotate-45')
+    })
+
+    it('spans should not have transform classes when sidebar is closed', async () => {
+      const wrapper = createWrapper()
+      wrapper.vm.sidebarOpen = false
+      await wrapper.vm.$nextTick()
+      const spans = wrapper.find('button').findAll('span')
+      expect(spans[0].classes()).not.toContain('rotate-45')
+      expect(spans[1].classes()).not.toContain('opacity-0')
+      expect(spans[2].classes()).not.toContain('-rotate-45')
+    })
+  })
+
+  describe('Logout', () => {
+    it('should call router.push("/") when AppHeader emits logout', async () => {
+      const wrapper = createWrapper()
+      wrapper.findComponent({ name: 'AppHeader' }).vm.$emit('logout')
+      await wrapper.vm.$nextTick()
+      expect(mockPush).toHaveBeenCalledWith('/')
     })
   })
 
@@ -275,13 +387,15 @@ describe('DirectorLayout', () => {
     })
 
     it('should have bg-gray-100 on content background', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.find('.bg-gray-100').exists()).toBe(true)
+      expect(createWrapper().find('.bg-gray-100').exists()).toBe(true)
     })
 
     it('should have overflow-hidden on main content area', () => {
-      const wrapper = createWrapper()
-      expect(wrapper.find('.overflow-hidden').exists()).toBe(true)
+      expect(createWrapper().find('.overflow-hidden').exists()).toBe(true)
+    })
+
+    it('should have overflow-auto on scroll container', () => {
+      expect(createWrapper().find('.overflow-auto').exists()).toBe(true)
     })
   })
 
@@ -295,17 +409,33 @@ describe('DirectorLayout', () => {
       expect(wrapper.vm.activeIndex).toBe(2)
     })
 
-    it('should preserve header info after state changes', () => {
+    it('should preserve header after state changes', () => {
       const wrapper = createWrapper()
-      const headerBefore = wrapper.vm.header
+      const before = wrapper.vm.header
       wrapper.vm.sidebarOpen = false
       wrapper.vm.setActive(1)
-      expect(wrapper.vm.header).toEqual(headerBefore)
+      expect(wrapper.vm.header).toEqual(before)
     })
   })
 
   describe('Edge Cases', () => {
-    it('should handle rapid group switching', () => {
+    it('should handle exact 1024px threshold', () => {
+      expect(createWrapper(1024).vm.sidebarOpen).toBe(true)
+    })
+
+    it('should handle width just below threshold', () => {
+      expect(createWrapper(1023).vm.sidebarOpen).toBe(false)
+    })
+
+    it('should handle very small screens', () => {
+      expect(createWrapper(320).vm.sidebarOpen).toBe(false)
+    })
+
+    it('should handle very large screens', () => {
+      expect(createWrapper(4000).vm.sidebarOpen).toBe(true)
+    })
+
+    it('should handle rapid navigation switching', () => {
       const wrapper = createWrapper()
       for (let i = 0; i < 10; i++) {
         wrapper.vm.setActive(i % 5)
@@ -319,6 +449,72 @@ describe('DirectorLayout', () => {
       wrapper.vm.sidebarOpen = !initial
       wrapper.vm.sidebarOpen = initial
       expect(wrapper.vm.sidebarOpen).toBe(initial)
+    })
+
+    it('should render without errors after flushPromises', async () => {
+      await flushPromises()
+      expect(createWrapper().exists()).toBe(true)
+    })
+  })
+
+  describe('onMounted media query listener', () => {
+    it('should open sidebar when matchMedia fires with matches=true', async () => {
+      let capturedListener: ((e: Pick<MediaQueryListEvent, 'matches'>) => void) | null = null
+
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        value: vi.fn().mockImplementation((query: string) => ({
+          matches: false,
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(
+            (_event: string, listener: (e: Pick<MediaQueryListEvent, 'matches'>) => void) => {
+              capturedListener = listener
+            },
+          ),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      })
+
+      const wrapper = createWrapper(800)
+      expect(wrapper.vm.sidebarOpen).toBe(false)
+
+      if (capturedListener !== null) {
+        const fn = capturedListener as (e: Pick<MediaQueryListEvent, 'matches'>) => void
+        fn({ matches: true })
+        await wrapper.vm.$nextTick()
+        expect(wrapper.vm.sidebarOpen).toBe(true)
+      }
+    })
+
+    it('should not open sidebar when matchMedia fires with matches=false', async () => {
+      let capturedListener: ((e: Pick<MediaQueryListEvent, 'matches'>) => void) | null = null
+
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        value: vi.fn().mockImplementation((query: string) => ({
+          matches: false,
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(
+            (_event: string, listener: (e: Pick<MediaQueryListEvent, 'matches'>) => void) => {
+              capturedListener = listener
+            },
+          ),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      })
+
+      const wrapper = createWrapper(800)
+
+      if (capturedListener !== null) {
+        const fn = capturedListener as (e: Pick<MediaQueryListEvent, 'matches'>) => void
+        fn({ matches: false })
+        await wrapper.vm.$nextTick()
+        expect(wrapper.vm.sidebarOpen).toBe(false)
+      }
     })
   })
 })

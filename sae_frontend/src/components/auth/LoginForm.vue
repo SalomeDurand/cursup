@@ -87,7 +87,7 @@ const gitlabCas = () => {
 
 <template>
   <div class="relative min-h-screen flex items-center justify-center bg-gray-light-bg">
-    <img class="absolute top-4 left-4 w-64 h-64" src="../../assets/logo_black.png" />
+    <img class="absolute top-4 left-4 w-64 h-64" src="../../assets/logo_black.png" alt="logo"/>
 
     <div class="flex flex-col gap-4 w-[350px] p-6 rounded-lg shadow-md bg-white">
       <p v-if="errorMessage" class="text-red-primary text-sm text-center">{{ errorMessage }}</p>
