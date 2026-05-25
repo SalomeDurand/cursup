@@ -257,6 +257,32 @@ INTERNSHIPS_API_DATA = [
         "raw_payload_json": "{}",
         "fetched_at": datetime.utcnow(),
     },
+    {
+        "student_last_name": "User",
+        "student_first_name": "Alumni",
+        "external_student_id": "4",
+        "status": "Validé",
+        "company_name": "Capgemini",
+        "tutors": "Mme Dupont",
+        "start_date": "2024-01-15",
+        "end_date": "2024-06-30",
+        "education_level_id": None,
+        "raw_payload_json": "{}",
+        "fetched_at": datetime.utcnow(),
+    },
+    {
+        "student_last_name": "Dupont",
+        "student_first_name": "Marie",
+        "external_student_id": "5",
+        "status": "En cours",
+        "company_name": "Sopra Steria",
+        "tutors": "Mme Leroy",
+        "start_date": "Septembre 2023",
+        "end_date": "Août 2024",
+        "education_level_id": None,
+        "raw_payload_json": "{}",
+        "fetched_at": datetime.utcnow(),
+    },
 ]
 
 PROJECTS_DATA = [
@@ -486,7 +512,29 @@ def seed_students_from_api(db, students_data):
             first_name=student_data["firstName"],
             last_name=student_data["lastName"],
         )
-    print(f"StudentProfiles seeded ({len(students_data)} students)")
+
+    alumni_profiles = [
+        {
+            "email": "alumni@example.com",
+            "first_name": "Alumni",
+            "last_name": "User",
+        },
+        {
+            "email": "marie.dupont@alumni.iut.fr",
+            "first_name": "Marie",
+            "last_name": "Dupont",
+        },
+    ]
+
+    for profile in alumni_profiles:
+        upsert_student_profile(
+            db,
+            email=profile["email"],
+            first_name=profile["first_name"],
+            last_name=profile["last_name"],
+        )
+
+    print(f"StudentProfiles seeded ({len(students_data)} students + {len(alumni_profiles)} alumni profiles)")
 
 
 def seed_teacher_profiles_from_users(db, teachers_data):
@@ -668,8 +716,8 @@ def seed_education(db):
                     "type": "lycee",
                     "adresse": "12 rue de la République, Paris",
                     "diplome": "Baccalauréat",
-                    "option_label": None,
-                    "mention": "Très bien",
+                    "option_label": "Sciences de l'Ingénieur",
+                    "mention": "",
                     "annee": 2020,
                 },
                 {
@@ -678,7 +726,7 @@ def seed_education(db):
                     "adresse": None,
                     "diplome": "BUT Informatique",
                     "option_label": "Réalisation d'applications",
-                    "mention": "Bien",
+                    "mention": "Très bien",
                     "annee": 2023,
                 },
             ],
