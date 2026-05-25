@@ -1,7 +1,36 @@
-import { mount } from '@vue/test-utils'
-import { describe, it, expect, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createTestingPinia } from '@pinia/testing'
 import LoginForm from '@/components/auth/LoginForm.vue'
+
+const mockToastWarning = vi.fn()
+const mockLogin = vi.fn(() => Promise.resolve())
+const mockUserStore = {
+  roles: [],
+  id: null,
+  login: mockLogin,
+}
+const mockSurveyStore = {
+  getPendingSurveyReminders: vi.fn(() => []),
+}
+
+vi.mock('axios', () => ({
+  default: {
+    post: vi.fn(() => Promise.resolve({ data: { access_token: 'token' } })),
+  },
+}))
+
+vi.mock('vue-toastification', () => ({
+  useToast: () => ({ warning: mockToastWarning }),
+}))
+
+vi.mock('@/stores/userStore.ts', () => ({
+  useUserStore: () => mockUserStore,
+}))
+
+vi.mock('@/stores/surveyStore.ts', () => ({
+  useSurveyStore: () => mockSurveyStore,
+}))
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({
@@ -10,6 +39,13 @@ vi.mock('vue-router', () => ({
 }))
 
 describe('LoginForm.vue', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockUserStore.roles = []
+    mockUserStore.id = null
+    mockSurveyStore.getPendingSurveyReminders.mockReturnValue([])
+  })
+
   const createWrapper = (options = {}) => {
     return mount(LoginForm, {
       global: {
@@ -80,6 +116,35 @@ describe('LoginForm.vue', () => {
 
     await icon.trigger('click')
     expect(passwordInput.attributes('type')).toBe('password')
+  })
+
+  it('shows a reminder toast on student login when there is a pending survey', async () => {
+    mockUserStore.roles = ['student']
+    mockUserStore.id = 1
+    mockSurveyStore.getPendingSurveyReminders.mockReturnValue([
+      {
+        survey: {
+          id: 1000,
+          title: 'Enquête de satisfaction',
+          description: '',
+          questions: [],
+          targetGroup: 'all',
+          createdAt: new Date(),
+        },
+        reminder: "Vous n'avez toujours pas répondu à ce questionnaire depuis plus de 2 semaines.",
+      },
+    ])
+
+    const wrapper = createWrapper()
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+
+    expect(mockLogin).toHaveBeenCalledOnce()
+    expect(mockToastWarning).toHaveBeenCalledOnce()
+    expect(mockToastWarning).toHaveBeenCalledWith(
+      expect.stringContaining('Rappel :'),
+      expect.any(Object),
+    )
   })
 
   it('renders both email and password inputs in login mode', () => {

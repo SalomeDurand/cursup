@@ -3,6 +3,24 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import StudentDashboardView from '@/views/studentViews/studentDashboardView.vue'
 
+const mockToastWarning = vi.fn()
+const mockSurveyStore = {
+  getPendingSurveyReminders: vi.fn(() => []),
+}
+const mockUserStore = {
+  id: null,
+}
+
+vi.mock('vue-toastification', () => ({
+  useToast: () => ({ warning: mockToastWarning }),
+}))
+vi.mock('@/stores/userStore.ts', () => ({
+  useUserStore: () => mockUserStore,
+}))
+vi.mock('@/stores/surveyStore.ts', () => ({
+  useSurveyStore: () => mockSurveyStore,
+}))
+
 vi.mock('~icons/material-symbols/check-circle', () => ({
   default: { name: 'CheckCircle' },
 }))
@@ -25,12 +43,40 @@ vi.mock('vue-router', () => ({
 describe('StudentDashboardView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockUserStore.id = null
+    mockSurveyStore.getPendingSurveyReminders.mockReturnValue([])
   })
 
   describe('Component Initialization', () => {
     it('should render the component', () => {
       const wrapper = mount(StudentDashboardView)
       expect(wrapper.exists()).toBe(true)
+    })
+
+    it('should show a popup when a pending reminder exists on login', async () => {
+      mockUserStore.id = 1
+      mockSurveyStore.getPendingSurveyReminders.mockReturnValue([
+        {
+          survey: {
+            id: 1000,
+            title: 'Enquête de satisfaction',
+            description: '',
+            questions: [],
+            targetGroup: 'all',
+            createdAt: new Date(),
+          },
+          reminder: "Vous n'avez toujours pas répondu à ce questionnaire depuis plus de 2 semaines.",
+        },
+      ])
+
+      mount(StudentDashboardView)
+      await nextTick()
+
+      expect(mockToastWarning).toHaveBeenCalledOnce()
+      expect(mockToastWarning).toHaveBeenCalledWith(
+        expect.stringContaining('Rappel :'),
+        expect.any(Object),
+      )
     })
 
     it('should display all four main sections', () => {

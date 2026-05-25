@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { type Component } from 'vue'
+import { type Component, computed, ref, watch } from 'vue'
+import { useToast } from 'vue-toastification'
 import CheckCircle from '~icons/material-symbols/check-circle'
 import Cancel from '~icons/material-symbols/cancel'
 import HourglassEmpty from '~icons/material-symbols/hourglass-empty'
@@ -58,6 +59,37 @@ const getNoteColor = (note: number): string => {
   return 'text-green-primary'
 }
 
+import { useSurveyStore } from '@/stores/surveyStore'
+import { useUserStore } from '@/stores/userStore'
+
+const surveyStore = useSurveyStore()
+const userStore = useUserStore()
+const toast = useToast()
+const reminderPopupShown = ref(false)
+
+const surveyReminders = computed(() => {
+  if (!userStore.id) return []
+  return surveyStore.getPendingSurveyReminders(userStore.id)
+})
+
+watch(
+  surveyReminders,
+  (reminders) => {
+    if (!reminderPopupShown.value && reminders.length > 0) {
+      reminderPopupShown.value = true
+      const firstReminder = reminders[0]
+      toast.warning(
+        `Rappel : ${firstReminder.reminder} Répondez au questionnaire « ${firstReminder.survey.title} ».`,
+        {
+          timeout: 8000,
+          position: 'top-right',
+        }
+      )
+    }
+  },
+  { immediate: true }
+)
+
 const getAnnotationBorderColor = (type: string): string => {
   if (type === 'positive') return 'border-green-primary'
   if (type === 'negative') return 'border-red-primary'
@@ -86,6 +118,26 @@ defineExpose({
 <template>
   <div class="p-6 bg-gray-light-bg min-h-screen">
     <div class="grid grid-cols-1 custom-md:grid-cols-2 gap-6">
+
+      <div v-if="surveyReminders.length > 0" class="bg-yellow-50 rounded-lg p-4 border border-yellow-200 col-span-1 custom-md:col-span-2">
+        <h2 class="text-lg font-semibold mb-3">Rappels de questionnaire</h2>
+        <div class="space-y-3">
+          <div
+            v-for="item in surveyReminders"
+            :key="item.survey.id"
+            class="bg-yellow-100 rounded-lg p-3 border border-yellow-200"
+          >
+            <p class="text-sm font-semibold text-yellow-900">{{ item.survey.title }}</p>
+            <p class="text-sm text-yellow-800">{{ item.reminder }}</p>
+            <router-link
+              to="/student/surveys"
+              class="inline-block mt-2 text-sm text-blue-primary hover:underline"
+            >
+              Répondre au questionnaire ↗
+            </router-link>
+          </div>
+        </div>
+      </div>
 
       <div class="bg-white rounded-lg p-4">
         <h2 class="text-lg font-semibold mb-4">Statut des UE en cours</h2>
