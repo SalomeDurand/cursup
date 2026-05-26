@@ -1,5 +1,5 @@
 import { mount, flushPromises } from '@vue/test-utils'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 import { createTestingPinia } from '@pinia/testing'
 import LoginForm from '@/components/auth/LoginForm.vue'
 
@@ -24,6 +24,7 @@ vi.mock('axios', () => ({
 
 vi.mock('vue-toastification', () => ({
   useToast: () => ({ warning: mockToastWarning }),
+  POSITION: { TOP_RIGHT: 'top-right' },
 }))
 
 vi.mock('@/stores/userStore.ts', () => ({
@@ -45,7 +46,7 @@ describe('LoginForm.vue', () => {
     vi.clearAllMocks()
     mockUserStore.roles = []
     mockUserStore.id = null
-    mockSurveyStore.getPendingSurveyReminders.mockReturnValue([])
+    (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([])
   })
 
   const createWrapper = (options = {}) => {
@@ -123,7 +124,7 @@ describe('LoginForm.vue', () => {
   it('shows a reminder toast on student login when there is a pending survey', async () => {
     mockUserStore.roles = ['student']
     mockUserStore.id = 1
-    mockSurveyStore.getPendingSurveyReminders.mockReturnValue([
+    (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([
       {
         survey: {
           id: 1000,

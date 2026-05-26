@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import StudentDashboardView from '@/views/studentViews/studentDashboardView.vue'
@@ -15,6 +15,7 @@ const mockUserStore: { id: number | null } = {
 
 vi.mock('vue-toastification', () => ({
   useToast: () => ({ warning: mockToastWarning }),
+  POSITION: { TOP_RIGHT: 'top-right' },
 }))
 vi.mock('@/stores/userStore.ts', () => ({
   useUserStore: () => mockUserStore,
@@ -46,7 +47,7 @@ describe('StudentDashboardView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockUserStore.id = null
-    mockSurveyStore.getPendingSurveyReminders.mockReturnValue([])
+    (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([])
   })
 
   describe('Component Initialization', () => {
@@ -57,7 +58,7 @@ describe('StudentDashboardView', () => {
 
     it('should show a popup when a pending reminder exists on login', async () => {
       mockUserStore.id = 1
-      mockSurveyStore.getPendingSurveyReminders.mockReturnValue([
+      (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([
         {
           survey: {
             id: 1000,

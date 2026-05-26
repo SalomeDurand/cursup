@@ -10,7 +10,6 @@ import StudentSearchBar from '@/components/student/StudentSearchBar.vue'
 import CheckCircle from '~icons/material-symbols/check-circle'
 import Cancel from '~icons/material-symbols/cancel'
 import HourglassEmpty from '~icons/material-symbols/hourglass-empty'
-import type { Parcours } from '@/types/parcours.ts'
 import type { Projet } from '@/types/projet.ts'
 import type { Annotation } from '@/types/annotation.ts'
 import { useRoute, useRouter } from 'vue-router'
@@ -65,6 +64,31 @@ const studentsData = computed(() =>
     const grade = studentGradeMap.value[name]
     const average = grade ? getAverageFromGrade(grade) : undefined
 
+    // Compose parcours sections for the UI
+    const parcoursSections = [
+      {
+        label: 'Scolarité',
+        items: [
+          {
+            établissement: 'Université de Test',
+            adresse: '1 rue du Test',
+            diplôme: 'BUT',
+            option: 'Informatique',
+            mention: 'Bien',
+            année: 2024,
+          },
+        ],
+      },
+      {
+        label: 'Stages',
+        items: [],
+      },
+      {
+        label: 'Alternances',
+        items: [],
+      },
+    ]
+
     return {
       id: index + 1,
       name,
@@ -73,7 +97,7 @@ const studentsData = computed(() =>
       level: 'N/A',
       average,
       enDifficulte: average !== undefined ? average < 10 : false,
-      parcours: [] as Parcours[],
+      parcours: parcoursSections,
       projets: [] as Projet[],
       annotations: [] as Annotation[],
       ueData: grade
