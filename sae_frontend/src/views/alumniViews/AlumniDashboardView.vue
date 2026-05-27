@@ -125,12 +125,12 @@ onMounted(async () => {
 
     const normalizedEducation = educationData.map((e): Education => ({
       'établissement': e.etablissement ?? '',
-      type: e.type,
+      type: e.type as 'lycee' | 'superieur',
       adresse: e.adresse ?? undefined,
       'diplôme': e.diplome ?? undefined,
       option: e.option_label ?? undefined,
       mention: e.mention ?? null,
-      'année': e.annee,
+      'année': e.annee ?? 0,
     }))
 
     lycee.value = normalizedEducation.filter((item: Education) => item.type === 'lycee')
@@ -139,7 +139,7 @@ onMounted(async () => {
     const parsedCompanyData = companyData.map((c) => ({
       entreprise: c.company_name ?? 'Non renseigné',
       tuteur: c.tutors ?? 'Non renseigné',
-      note: c.note ?? undefined,
+      note: typeof c.note === 'string' ? parseFloat(c.note) : c.note,
       date: `${c.start_date ?? ''} - ${c.end_date ?? ''}`,
       durée: computeDuration(c.start_date ?? '', c.end_date ?? ''),
       dateDébut: c.start_date ?? '',

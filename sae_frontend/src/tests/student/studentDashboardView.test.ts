@@ -44,8 +44,6 @@ vi.mock('vue-router', () => ({
 describe('StudentDashboardView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    // Defensive: forcibly re-initialize id as ref in case it was overwritten
-    // @ts-expect-error -- with invalide prop
     if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
       mockUserStore.id = ref(null)
     } else {
