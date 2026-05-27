@@ -45,7 +45,7 @@ describe('StudentDashboardView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     // Defensive: forcibly re-initialize id as ref in case it was overwritten
-    // @ts-ignore
+    // @ts-expect-error -- with invalide prop
     if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
       mockUserStore.id = ref(null)
     } else {
@@ -62,7 +62,7 @@ describe('StudentDashboardView', () => {
 
     it('should show a popup when a pending reminder exists on login', async () => {
       // Defensive: forcibly re-initialize id as ref in case it was overwritten
-      // @ts-ignore
+      // @ts-expect-    // @ts-expect-error -- with invalide prop
       if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
         mockUserStore.id = ref(1)
       } else {

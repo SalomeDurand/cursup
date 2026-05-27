@@ -47,7 +47,7 @@ describe('LoginForm.vue', () => {
     vi.clearAllMocks()
     mockUserStore.roles = []
     // Defensive: forcibly re-initialize id as ref in case it was overwritten
-    // @ts-ignore
+    // @ts-expect-error -- with invalide prop
     if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
       mockUserStore.id = ref(null)
     } else {
@@ -131,7 +131,7 @@ describe('LoginForm.vue', () => {
   it('shows a reminder toast on student login when there is a pending survey', async () => {
     mockUserStore.roles = ['student']
     // Defensive: forcibly re-initialize id as ref in case it was overwritten
-    // @ts-ignore
+    // @ts-expect-error -- with invalide prop
     if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
       mockUserStore.id = ref(1)
     } else {
