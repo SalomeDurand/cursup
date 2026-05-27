@@ -2,7 +2,8 @@
 import SutdentPanelComponent from '@/components/student/sutdentPanelComponent.vue'
 import StudentCard from '@/components/student/StudentCard.vue'
 import QuickInfoCard from '@/components/QuickInfoCard.vue'
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
+import { useToast } from 'vue-toastification'
 import GroupStudent from '~icons/material-symbols/groups'
 import Alerts from '~icons/material-symbols/warning-rounded'
 import Stats from '~icons/material-symbols/monitoring-rounded'
@@ -10,6 +11,7 @@ import Edit from '~icons/material-symbols/edit-document-outline'
 import { difficultyFilter } from '@/util.ts'
 import type { Group } from '@/types/group'
 
+const toast = useToast()
 const typedDifficultyFilter = computed(() => difficultyFilter.value)
 const activeCard = ref(0)
 const setActiveCard = (index: number) => {
@@ -110,6 +112,29 @@ const filteredStudents = computed(() => {
       return selectedGroup.value.students.filter((s) => !s.enDifficulte)
     default:
       return selectedGroup.value.students
+  }
+})
+
+const studentsInDifficultyList = computed(() => {
+  const allInDifficulty = groupsData.flatMap((g) => g.students).filter((s) => s.enDifficulte)
+  // De-duplicate by student id to avoid repeating the same student in the toast
+  return Array.from(new Map(allInDifficulty.map((s) => [s.id, s])).values())
+})
+
+onMounted(() => {
+  // Monday alert
+  const today = new Date()
+  if (today.getDay() === 1 && studentsInDifficultyList.value.length > 0) {
+    const names = studentsInDifficultyList.value.map((s) => s.name).join(', ')
+    toast.warning(
+      'Alerte hebdomadaire : ' +
+        studentsInDifficultyList.value.length +
+        ' étudiants sont en difficulté : ' +
+        names,
+      {
+        timeout: 8000,
+      },
+    )
   }
 })
 
