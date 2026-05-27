@@ -4,6 +4,10 @@ import { ref } from 'vue'
 import AlumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
 import type { Experience } from '@/stores/useExperiencesPro.ts'
 
+vi.mock('@/types/stage.ts', () => ({
+  
+}))
+
 vi.mock('@/services/apiService.ts', () => ({
   default: {
     get: vi.fn((endpoint: string) => {
@@ -179,9 +183,9 @@ describe('AlumniDashboardView — Internships (Stages)', () => {
   })
 
   it('displays the grade badge "18/20"', async () => {
-  const wrapper = await mountComponent()
-  expect(wrapper.text()).toContain('/20')
-})
+    const wrapper = await mountComponent()
+    expect(wrapper.text()).toContain('/20')
+  })
 
   it('displays the internship supervisor', async () => {
     const wrapper = await mountComponent()

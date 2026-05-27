@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { nextTick, ref, type Ref } from 'vue'
 import StudentDashboardView from '@/views/studentViews/studentDashboardView.vue'
 
 const mockToastWarning = vi.fn()
@@ -9,9 +9,7 @@ type SurveyReminder = { survey: Survey; reminder: string }
 const mockSurveyStore: { getPendingSurveyReminders: (id: number) => SurveyReminder[] } = {
   getPendingSurveyReminders: vi.fn(() => []),
 }
-const mockUserStore: { id: number | null } = {
-  id: null,
-}
+const mockUserStore: { id: Ref<number | null> } = { id: ref(null) }
 
 vi.mock('vue-toastification', () => ({
   useToast: () => ({ warning: mockToastWarning }),
@@ -46,7 +44,13 @@ vi.mock('vue-router', () => ({
 describe('StudentDashboardView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockUserStore.id = null
+    // Defensive: forcibly re-initialize id as ref in case it was overwritten
+    // @ts-ignore
+    if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
+      mockUserStore.id = ref(null)
+    } else {
+      mockUserStore.id.value = null
+    }
     (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([])
   })
 
@@ -57,7 +61,13 @@ describe('StudentDashboardView', () => {
     })
 
     it('should show a popup when a pending reminder exists on login', async () => {
-      mockUserStore.id = 1
+      // Defensive: forcibly re-initialize id as ref in case it was overwritten
+      // @ts-ignore
+      if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
+        mockUserStore.id = ref(1)
+      } else {
+        mockUserStore.id.value = 1
+      }
       (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([
         {
           survey: {

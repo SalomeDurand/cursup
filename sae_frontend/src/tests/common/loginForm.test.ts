@@ -2,12 +2,13 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 import { createTestingPinia } from '@pinia/testing'
 import LoginForm from '@/components/auth/LoginForm.vue'
+import { ref, type Ref } from 'vue'
 
 const mockToastWarning = vi.fn()
 const mockLogin: () => Promise<void> = vi.fn(() => Promise.resolve())
-const mockUserStore: { roles: string[]; id: number | null; login: () => Promise<void> } = {
+const mockUserStore: { roles: string[]; id: Ref<number | null>; login: () => Promise<void> } = {
   roles: [],
-  id: null,
+  id: ref(null),
   login: mockLogin,
 }
 import type { Survey } from '@/stores/surveyStore'
@@ -45,7 +46,13 @@ describe('LoginForm.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockUserStore.roles = []
-    mockUserStore.id = null
+    // Defensive: forcibly re-initialize id as ref in case it was overwritten
+    // @ts-ignore
+    if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
+      mockUserStore.id = ref(null)
+    } else {
+      mockUserStore.id.value = null
+    }
     (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([])
   })
 
@@ -123,7 +130,13 @@ describe('LoginForm.vue', () => {
 
   it('shows a reminder toast on student login when there is a pending survey', async () => {
     mockUserStore.roles = ['student']
-    mockUserStore.id = 1
+    // Defensive: forcibly re-initialize id as ref in case it was overwritten
+    // @ts-ignore
+    if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
+      mockUserStore.id = ref(1)
+    } else {
+      mockUserStore.id.value = 1
+    }
     (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([
       {
         survey: {
