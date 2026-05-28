@@ -55,6 +55,7 @@ function cloneSurvey(s: Survey): Survey {
     title: s.title ?? '',
     description: s.description ?? '',
     targetGroup: s.targetGroup ?? 'all',
+    createdAt: s.createdAt ? new Date(s.createdAt) : undefined,
     questions: (s.questions ?? []).map((q) => ({
       id: q.id,
       type: q.type,

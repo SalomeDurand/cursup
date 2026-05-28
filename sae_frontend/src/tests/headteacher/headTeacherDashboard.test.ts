@@ -1,7 +1,50 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { mount, flushPromises } from '@vue/test-utils'
+import { nextTick, ref } from 'vue'
 import HeadTeacherDashboardView from '@/views/headTeacherViews/HeadTeacherDashboardView.vue'
+
+const mockStudents = ref([
+  { firstName: 'Alice', lastName: 'Dupont' },
+  { firstName: 'Bob', lastName: 'Martin' },
+  { firstName: 'Clara', lastName: 'Bernard' },
+])
+const mockFetchStudents = vi.fn().mockResolvedValue(undefined)
+
+vi.mock('@/stores/studentStore.ts', () => ({
+  useStudentStore: () => ({
+    students: mockStudents,
+    fetchStudents: mockFetchStudents,
+  }),
+}))
+
+vi.mock('@/services/apiService.ts', () => ({
+  default: {
+    getStudentGrades: vi.fn().mockResolvedValue([
+      {
+        studentName: 'Dupont',
+        studentFirstName: 'Alice',
+        ues: [
+          { ueCode: 'A1', ueLabel: 'UE1', ueStatus: 'invalid', subjects: [{ label: 'Math', note: 8, evaluations: [] }] },
+        ],
+      },
+      {
+        studentName: 'Martin',
+        studentFirstName: 'Bob',
+        ues: [
+          { ueCode: 'A1', ueLabel: 'UE1', ueStatus: 'valid', subjects: [{ label: 'Math', note: 12, evaluations: [] }] },
+        ],
+      },
+      {
+        studentName: 'Bernard',
+        studentFirstName: 'Clara',
+        ues: [
+          { ueCode: 'A1', ueLabel: 'UE1', ueStatus: 'invalid', subjects: [{ label: 'Math', note: 9, evaluations: [] }] },
+        ],
+      },
+    ]),
+    get: vi.fn().mockResolvedValue([]),
+  },
+}))
 
 vi.mock('@/util.ts', async () => {
   const { ref } = await import('vue')
@@ -37,8 +80,10 @@ vi.mock('@/components/student/StudentCard.vue', () => ({
 
 import { difficultyFilter } from '@/util.ts'
 
-const createWrapper = () => {
-  return mount(HeadTeacherDashboardView)
+const createWrapper = async () => {
+  const wrapper = mount(HeadTeacherDashboardView)
+  await flushPromises()
+  return wrapper
 }
 
 describe('HeadTeacherDashboardView', () => {
@@ -46,8 +91,8 @@ describe('HeadTeacherDashboardView', () => {
     difficultyFilter.value = 'all'
   })
 
-  it('renders quick info cards', () => {
-    const wrapper = createWrapper()
+  it('renders quick info cards', async () => {
+    const wrapper = await createWrapper()
 
     const cards = wrapper.findAll('.quick-card')
 
@@ -59,19 +104,20 @@ describe('HeadTeacherDashboardView', () => {
     expect(wrapper.text()).toContain('Annotations')
   })
 
-  it('renders all students by default', () => {
-    const wrapper = createWrapper()
+  it('renders all students by default', async () => {
+    const wrapper = await createWrapper()
 
     const students = wrapper.findAll('.student-card')
 
-    expect(students.length).toBe(2)
+    expect(students.length).toBe(3)
 
-    expect(wrapper.text()).toContain('Sophie Leclerc')
-    expect(wrapper.text()).toContain('Pierre Durant')
+    expect(wrapper.text()).toContain('Alice Dupont')
+    expect(wrapper.text()).toContain('Bob Martin')
+    expect(wrapper.text()).toContain('Clara Bernard')
   })
 
   it('filters students in difficulty', async () => {
-    const wrapper = createWrapper()
+    const wrapper = await createWrapper()
 
     const buttons = wrapper.findAll('button')
     const difficultyBtn = buttons.find((b) =>
@@ -91,7 +137,7 @@ describe('HeadTeacherDashboardView', () => {
   })
 
   it('filters normal students', async () => {
-    const wrapper = createWrapper()
+    const wrapper = await createWrapper()
 
     const buttons = wrapper.findAll('button')
     const normalBtn = buttons.find((b) =>
@@ -107,11 +153,11 @@ describe('HeadTeacherDashboardView', () => {
 
     const students = wrapper.findAll('.student-card')
 
-    expect(students.length).toBe(0)
+    expect(students.length).toBe(1)
   })
 
   it('returns to all students filter', async () => {
-    const wrapper = createWrapper()
+    const wrapper = await createWrapper()
 
     const buttons = wrapper.findAll('button')
 
@@ -130,17 +176,17 @@ describe('HeadTeacherDashboardView', () => {
 
     const students = wrapper.findAll('.student-card')
 
-    expect(students.length).toBe(2)
+    expect(students.length).toBe(3)
   })
 
-  it('displays section title', () => {
-    const wrapper = createWrapper()
+  it('displays section title', async () => {
+    const wrapper = await createWrapper()
 
     expect(wrapper.text()).toContain('Mes étudiants')
   })
 
-  it('renders filter buttons', () => {
-    const wrapper = createWrapper()
+  it('renders filter buttons', async () => {
+    const wrapper = await createWrapper()
 
     const buttons = wrapper.findAll('button')
 
@@ -151,8 +197,8 @@ describe('HeadTeacherDashboardView', () => {
     expect(buttons.some((b) => b.text().includes('Normaux'))).toBe(true)
   })
 
-  it('applies active class on all filter button', () => {
-    const wrapper = createWrapper()
+  it('applies active class on all filter button', async () => {
+    const wrapper = await createWrapper()
 
     const allBtn = wrapper
       .findAll('button')
@@ -162,7 +208,7 @@ describe('HeadTeacherDashboardView', () => {
   })
 
   it('applies active class on difficulty filter button', async () => {
-    const wrapper = createWrapper()
+    const wrapper = await createWrapper()
 
     const difficultyBtn = wrapper
       .findAll('button')
@@ -175,7 +221,7 @@ describe('HeadTeacherDashboardView', () => {
   })
 
   it('applies active class on normal filter button', async () => {
-    const wrapper = createWrapper()
+    const wrapper = await createWrapper()
 
     const normalBtn = wrapper
       .findAll('button')

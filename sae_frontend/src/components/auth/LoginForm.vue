@@ -5,7 +5,9 @@ import Visibility from '~icons/material-symbols/visibility'
 import VisibilityOff from '~icons/material-symbols/visibility-off'
 import GitLab from '~icons/material-icon-theme/gitlab'
 import { useRouter } from "vue-router"
+import { useToast, POSITION } from 'vue-toastification'
 import { useUserStore } from "@/stores/userStore.ts"
+import { useSurveyStore } from '@/stores/surveyStore.ts'
 const props = defineProps({
   mode: {
     type: String as () => 'login' | 'changePassword' | 'changeEmail',
@@ -22,6 +24,8 @@ const isConfirmPasswordVisible = ref(false)
 const errorMessage = ref('')
 
 const userStore = useUserStore()
+const surveyStore = useSurveyStore()
+const toast = useToast()
 const router = useRouter()
 
 const togglePasswordVisibility = () => {
@@ -40,6 +44,20 @@ const handleLogin = async () => {
 
     const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/login`, formData)
     userStore.login(response.data.access_token)
+
+    if (userStore.roles.includes('student')) {
+      const reminders = surveyStore.getPendingSurveyReminders(userStore.id ?? -1)
+      if (reminders.length > 0) {
+        const firstReminder = reminders[0]
+        toast.warning(
+          `Rappel : ${firstReminder.reminder} Répondez au questionnaire « ${firstReminder.survey.title} ».`,
+          {
+            timeout: 8000,
+            position: POSITION.TOP_RIGHT,
+          }
+        )
+      }
+    }
 
     if (userStore.roles.includes('admin')) {
       router.push('/admin/dashboard')

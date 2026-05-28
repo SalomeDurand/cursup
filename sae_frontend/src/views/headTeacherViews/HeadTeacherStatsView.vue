@@ -3,6 +3,10 @@ import ResultDropDown from '@/components/resultDropDown.vue'
 import QuickInfoCard from '@/components/QuickInfoCard.vue'
 import Alerts from '~icons/material-symbols/warning-rounded'
 import Stats from '~icons/material-symbols/monitoring-rounded'
+import { computed, onMounted, ref } from 'vue'
+import { useStudentStore } from '@/stores/studentStore.ts'
+import apiService from '@/services/apiService.ts'
+import type { StudentGradeResult } from '@/types/studentGrade.ts'
 
 type TeachingType = {
   id: number
@@ -13,15 +17,59 @@ type TeachingType = {
   }
 }
 
-const teachingData: TeachingType[] = [
-  { id: 0, label: 'UE1-1 BC1-N1 Développer des applications informatiques simples', stats: {nbEnDifficulte: 5, tauxReussite: '75%' } },
-  { id: 1, label: 'UE1-2 BC2-N1 Appréhender et construire des algorithmes', stats: { nbEnDifficulte: 3, tauxReussite: '80%' } },
-  { id: 2, label: 'UE1-3 BC3-N1 Installer et configurer un poste de travail', stats: { nbEnDifficulte: 4, tauxReussite: '85%' } },
-  { id: 3, label: 'UE1-4 BC4-N1 Concevoir et mettre en place une base de donnée', stats: { nbEnDifficulte: 2, tauxReussite: '90%' } },
-  { id: 4, label: 'UE1-5 BC5-N1 Identifier les besoins métiers des clients/user', stats: { nbEnDifficulte: 2, tauxReussite: '90%' } },
-  { id: 5, label: 'UE1-6 BC6-N1 Identifier ses aptitudes pour travailler équipe', stats: { nbEnDifficulte: 2, tauxReussite: '90%' } },
-]
+const studentStore = useStudentStore()
+const grades = ref<StudentGradeResult[]>([])
 
+const getUeAverage = (ue: StudentGradeResult['ues'][number]) => {
+  const notes = ue.subjects
+    .filter((subject) => subject.note !== null && subject.note !== undefined)
+    .map((subject) => subject.note as number)
+
+  if (notes.length === 0) return undefined
+  return notes.reduce((sum, note) => sum + note, 0) / notes.length
+}
+
+const teachingData = computed<TeachingType[]>(() => {
+  const ueMap = new Map<string, { label: string; studentResults: { average?: number }[] }>()
+
+  grades.value.forEach((studentGrade) => {
+    studentGrade.ues.forEach((ue) => {
+      const existing = ueMap.get(ue.ueLabel)
+      const average = getUeAverage(ue)
+      const entry = existing ?? { label: ue.ueLabel, studentResults: [] }
+      entry.studentResults.push({ average })
+      ueMap.set(ue.ueLabel, entry)
+    })
+  })
+
+  return Array.from(ueMap.values()).map((entry, index) => {
+    const validResults = entry.studentResults.filter((result) => result.average !== undefined)
+    const difficultyCount = validResults.filter((result) => (result.average ?? 0) < 10).length
+    const successRate = validResults.length
+      ? `${Math.round((validResults.filter((result) => (result.average ?? 0) >= 10).length / validResults.length) * 100)}%`
+      : 'N/A'
+
+    return {
+      id: index,
+      label: entry.label,
+      stats: {
+        nbEnDifficulte: difficultyCount,
+        tauxReussite: successRate,
+      },
+    }
+  })
+})
+
+const fetchStatsData = async () => {
+  try {
+    await studentStore.fetchStudents()
+    grades.value = await apiService.getStudentGrades()
+  } catch (error) {
+    console.error('Erreur chargement HeadTeacher stats :', error)
+  }
+}
+
+onMounted(fetchStatsData)
 </script>
 
 <template>
