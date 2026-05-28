@@ -7,5 +7,6 @@ exclude =
     .mypy_cache,
     sae_frontend/node_modules
 max-line-length = 88
+extend-ignore = E203, W503
 
 

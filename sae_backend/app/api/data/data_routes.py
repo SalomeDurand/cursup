@@ -15,6 +15,7 @@ from data.fetchData import (
     import_excel_grades,
     import_excel_projects,
     import_excel_teacher,
+    import_excel_ue_grades,
     parse_excel_to_objects,
 )
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
@@ -580,6 +581,35 @@ async def import_data_to_db(
         print(f"[ERROR] {traceback.format_exc()}")
         raise HTTPException(
             status_code=500, detail=f"Erreur lors de l'import: {str(e)}"
+        )
+
+
+@router.post("/grades-ue/import")
+async def import_ue_grades_to_db(
+    file_path: str = Query(..., description="Nom du fichier Excel"),
+    header_row: int = Query(default=0, description="Ligne d'en-tête (0-indexed)"),
+    school_year: str = Query(
+        default="2025-2026", description="Année scolaire (ex: 2025-2026)"
+    ),
+    db: Session = Depends(get_db),
+):
+    """
+    Parse un fichier Excel et stocke les notes UE en base de données.
+    """
+    resolved_path = os.path.join(DATA_DIR, file_path)
+
+    if not os.path.exists(resolved_path):
+        raise HTTPException(
+            status_code=404, detail=f"Fichier non trouvé: {resolved_path}"
+        )
+
+    try:
+        count = import_excel_ue_grades(resolved_path, header_row, school_year, db)
+        return {"message": "Import UE réussi", "students_imported": count}
+    except Exception as e:
+        print(f"[ERROR] {traceback.format_exc()}")
+        raise HTTPException(
+            status_code=500, detail=f"Erreur lors de l'import UE: {str(e)}"
         )
 
 

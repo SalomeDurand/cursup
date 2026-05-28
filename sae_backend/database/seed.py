@@ -1,3 +1,4 @@
+# Seed data expanded
 import json
 from datetime import datetime
 
@@ -73,10 +74,34 @@ GRADES_API_DATA = [
                         "code": "A6BRS102",
                         "label": "Algorithmique",
                         "value": 16.0,
-                        "evaluations": [],
+                        "evaluations": [
+                            {
+                                "code": "A6BR1021",
+                                "label": "TP Algo",
+                                "value": 16.0,
+                            }
+                        ],
                     },
                 ],
-            }
+            },
+            {
+                "ueCode": "A6BUE02",
+                "ueLabel": "UE2 - Développement",
+                "subjects": [
+                    {
+                        "code": "A6BRS201",
+                        "label": "Programmation Web",
+                        "value": 15.0,
+                        "evaluations": [
+                            {
+                                "code": "A6BR2011",
+                                "label": "Projet Web",
+                                "value": 15.0,
+                            }
+                        ],
+                    },
+                ],
+            },
         ],
         "school_year": "2024-2025",
     },
@@ -92,16 +117,46 @@ GRADES_API_DATA = [
                         "code": "A6BRS101",
                         "label": "Mathématiques",
                         "value": 8.0,
-                        "evaluations": [],
+                        "evaluations": [
+                            {
+                                "code": "A6BR1011",
+                                "label": "DS Maths",
+                                "value": 8.0,
+                            }
+                        ],
                     },
                     {
                         "code": "A6BRS102",
                         "label": "Algorithmique",
                         "value": 9.5,
-                        "evaluations": [],
+                        "evaluations": [
+                            {
+                                "code": "A6BR1021",
+                                "label": "TP Algo",
+                                "value": 9.5,
+                            }
+                        ],
                     },
                 ],
-            }
+            },
+            {
+                "ueCode": "A6BUE02",
+                "ueLabel": "UE2 - Développement",
+                "subjects": [
+                    {
+                        "code": "A6BRS201",
+                        "label": "Programmation Web",
+                        "value": 10.5,
+                        "evaluations": [
+                            {
+                                "code": "A6BR2011",
+                                "label": "Projet Web",
+                                "value": 10.5,
+                            }
+                        ],
+                    },
+                ],
+            },
         ],
         "school_year": "2024-2025",
     },
@@ -117,10 +172,46 @@ GRADES_API_DATA = [
                         "code": "A6BRS101",
                         "label": "Mathématiques",
                         "value": 18.0,
-                        "evaluations": [],
-                    }
+                        "evaluations": [
+                            {
+                                "code": "A6BR1011",
+                                "label": "DS Maths",
+                                "value": 18.0,
+                            }
+                        ],
+                    },
+                    {
+                        "code": "A6BRS102",
+                        "label": "Algorithmique",
+                        "value": 17.5,
+                        "evaluations": [
+                            {
+                                "code": "A6BR1021",
+                                "label": "TP Algo",
+                                "value": 17.5,
+                            }
+                        ],
+                    },
                 ],
-            }
+            },
+            {
+                "ueCode": "A6BUE02",
+                "ueLabel": "UE2 - Développement",
+                "subjects": [
+                    {
+                        "code": "A6BRS201",
+                        "label": "Programmation Web",
+                        "value": 19.0,
+                        "evaluations": [
+                            {
+                                "code": "A6BR2011",
+                                "label": "Projet Web",
+                                "value": 19.0,
+                            }
+                        ],
+                    },
+                ],
+            },
         ],
         "school_year": "2024-2025",
     },
@@ -153,6 +244,19 @@ INTERNSHIPS_API_DATA = [
         "raw_payload_json": "{}",
         "fetched_at": datetime.utcnow(),
     },
+    {
+        "student_last_name": "Bernard",
+        "student_first_name": "Clara",
+        "external_student_id": "3",
+        "status": "Validé",
+        "company_name": "Airbus",
+        "tutors": "M. Moreau",
+        "start_date": "2024-02-01",
+        "end_date": "2024-07-31",
+        "education_level_id": None,
+        "raw_payload_json": "{}",
+        "fetched_at": datetime.utcnow(),
+    },
 ]
 
 PROJECTS_DATA = [
@@ -174,6 +278,16 @@ PROJECTS_DATA = [
         "note": 12.0,
         "tutor": "Mme Rousseau",
         "deliverables": "Code source, Documentation",
+        "school_year": "2024-2025",
+    },
+    {
+        "student_last_name": "Bernard",
+        "student_first_name": "Clara",
+        "description": "Dashboard de visualisation de données avec React",
+        "progression": "95%",
+        "note": 18.0,
+        "tutor": "M. Moreau",
+        "deliverables": "Rapport, Code source, Présentation",
         "school_year": "2024-2025",
     },
 ]
@@ -202,6 +316,45 @@ TEACHERS_DATA = [
         "type": "TD",
         "name_skill": "Programmation",
         "code_skill": "A6BRS102",
+        "name_groupe": "G2",
+        "school_year": "2024-2025",
+    },
+    {
+        "student_last_name": "Bernard",
+        "student_first_name": "Clara",
+        "firstname_teacher": "Thomas",
+        "name_teacher": "Moreau",
+        "mail_teacher": "t.moreau@iut.fr",
+        "name_module": "Programmation Web",
+        "type": "TP",
+        "name_skill": "Développement Frontend",
+        "code_skill": "A6BRS201",
+        "name_groupe": "G1",
+        "school_year": "2024-2025",
+    },
+    {
+        "student_last_name": "Dupont",
+        "student_first_name": "Alice",
+        "firstname_teacher": "Thomas",
+        "name_teacher": "Moreau",
+        "mail_teacher": "t.moreau@iut.fr",
+        "name_module": "Programmation Web",
+        "type": "TP",
+        "name_skill": "Développement Frontend",
+        "code_skill": "A6BRS201",
+        "name_groupe": "G1",
+        "school_year": "2024-2025",
+    },
+    {
+        "student_last_name": "Martin",
+        "student_first_name": "Bob",
+        "firstname_teacher": "Jean",
+        "name_teacher": "Leclerc",
+        "mail_teacher": "j.leclerc@iut.fr",
+        "name_module": "Mathématiques",
+        "type": "CM",
+        "name_skill": "Algorithmique",
+        "code_skill": "A6BRS101",
         "name_groupe": "G2",
         "school_year": "2024-2025",
     },
@@ -505,24 +658,211 @@ def seed_teachers(db, teachers_data):
     print(f"Teachers seeded ({len(teachers_data)} records)")
 
 
-def seed_alumni_experiences(db):
-    """Crée des expériences professionnelles pour l'alumni de démo."""
-    db.execute(text("""
-        INSERT IGNORE INTO ProfessionalExperience
-    (company_name, job_title, start_date, end_date, description, skills_details,
-            improvement)
-VALUES
-    ('Capgemini', 'Développeur Backend', '2024-09-01', NULL,
-     'Développement d''APIs REST avec FastAPI et Python',
-     'Python, FastAPI, SQL, Docker',
-     'Améliorer mes compétences en architecture microservices'),
+def seed_education(db):
+    users_education = [
+        {
+            "email": "alumni@example.com",
+            "education": [
+                {
+                    "etablissement": "Lycée Victor Hugo",
+                    "type": "lycee",
+                    "adresse": "12 rue de la République, Paris",
+                    "diplome": "Baccalauréat",
+                    "option_label": None,
+                    "mention": "Très bien",
+                    "annee": 2020,
+                },
+                {
+                    "etablissement": "IUT de Lyon",
+                    "type": "superieur",
+                    "adresse": None,
+                    "diplome": "BUT Informatique",
+                    "option_label": "Réalisation d'applications",
+                    "mention": "Bien",
+                    "annee": 2023,
+                },
+            ],
+        },
+        {
+            "email": "marie.dupont@alumni.iut.fr",
+            "education": [
+                {
+                    "etablissement": "Lycée Ampère",
+                    "type": "lycee",
+                    "adresse": "Lyon",
+                    "diplome": "Baccalauréat",
+                    "option_label": None,
+                    "mention": "Bien",
+                    "annee": 2021,
+                },
+                {
+                    "etablissement": "IUT de Lyon",
+                    "type": "superieur",
+                    "adresse": None,
+                    "diplome": "BUT Informatique",
+                    "option_label": "Déploiement d'applications",
+                    "mention": "Très bien",
+                    "annee": 2024,
+                },
+            ],
+        },
+        {
+            "email": "alice.dupont@etu.iut.fr",
+            "education": [
+                {
+                    "etablissement": "Lycée Jean Moulin",
+                    "type": "lycee",
+                    "adresse": "Lyon",
+                    "diplome": "Baccalauréat",
+                    "option_label": None,
+                    "mention": "Bien",
+                    "annee": 2022,
+                },
+                {
+                    "etablissement": "IUT de Lyon",
+                    "type": "superieur",
+                    "adresse": None,
+                    "diplome": "BUT Informatique (en cours)",
+                    "option_label": "Réalisation d'applications",
+                    "mention": None,
+                    "annee": 2025,
+                },
+            ],
+        },
+    ]
 
-    ('Thales', 'Stagiaire Développeur', '2024-01-15', '2024-06-30',
-     'Stage de fin d''études sur un projet de cybersécurité',
-     'Python, Java, Linux',
-     'Approfondir les connaissances en sécurité réseau')
-    """))
-    print("Alumni experiences seeded")
+    edu_count = 0
+    for entry in users_education:
+        user_result = db.execute(
+            text("SELECT id FROM User WHERE email = :email"),
+            {"email": entry["email"]},
+        ).fetchone()
+        if not user_result:
+            continue
+
+        user_id = user_result[0]
+        for edu in entry["education"]:
+            db.execute(
+                text("""
+                    INSERT IGNORE INTO Education
+                        (user_id, etablissement, type, adresse,
+                         diplome, option_label, mention, annee)
+                    VALUES
+                        (:user_id, :etablissement, :type, :adresse,
+                         :diplome, :option_label, :mention, :annee)
+                """),
+                {"user_id": user_id, **edu},
+            )
+            edu_count += 1
+
+    print(f"Education seeded ({edu_count} records)")
+
+
+def seed_alumni_experiences(db):
+    """
+    Crée des expériences professionnelles pour les alumni de démo
+    et les lie à leur utilisateur via AlumniProfile.
+    """
+    alumni_users = [
+        {
+            "email": "alumni@example.com",
+            "experiences": [
+                {
+                    "company_name": "Capgemini",
+                    "job_title": "Développeur Backend",
+                    "start_date": "2024-09-01",
+                    "end_date": None,
+                    "description": "Développement d'APIs REST avec FastAPI et Python",
+                    "skills_details": "Python, FastAPI, SQL, Docker",
+                    "improvement": "Améliorer mes compétences en architecture"
+                    + "microservices",
+                },
+            ],
+        },
+        {
+            "email": "marie.dupont@alumni.iut.fr",
+            "experiences": [
+                {
+                    "company_name": "Thales",
+                    "job_title": "Stagiaire Développeur",
+                    "start_date": "2024-01-15",
+                    "end_date": "2024-06-30",
+                    "description": "Stage de fin d'études"
+                    + "sur un projet de cybersécurité",
+                    "skills_details": "Python, Java, Linux",
+                    "improvement": "Approfondir les connaissances en sécurité réseau",
+                },
+                {
+                    "company_name": "Orange",
+                    "job_title": "Développeuse Full Stack",
+                    "start_date": "2024-09-01",
+                    "end_date": None,
+                    "description": "Développement et maintenance d'une "
+                    + "application interne de gestion RH",
+                    "skills_details": "React, Node.js, PostgreSQL, Docker",
+                    "improvement": "Monter en compétences sur le DevOps et le CI/CD",
+                },
+            ],
+        },
+    ]
+
+    exp_count = 0
+    for alumni in alumni_users:
+        user_result = db.execute(
+            text("SELECT id FROM User WHERE email = :email"),
+            {"email": alumni["email"]},
+        ).fetchone()
+
+        if not user_result:
+            print(f"⚠️  Alumni non trouvé : {alumni['email']}")
+            continue
+
+        user_id = user_result[0]
+
+        db.execute(
+            text("""
+                INSERT IGNORE INTO AlumniProfile (user_id)
+                VALUES (:user_id)
+            """),
+            {"user_id": user_id},
+        )
+
+        alumni_profile_result = db.execute(
+            text("SELECT id FROM AlumniProfile WHERE user_id = :user_id"),
+            {"user_id": user_id},
+        ).fetchone()
+
+        if not alumni_profile_result:
+            continue
+
+        alumni_profile_id = alumni_profile_result[0]
+
+        for exp in alumni["experiences"]:
+            db.execute(
+                text("""
+                    INSERT IGNORE INTO ProfessionalExperience
+                        (alumni_profile_id, company_name, job_title,
+                         start_date, end_date, description,
+                         skills_details, improvement)
+                    VALUES
+                        (:alumni_profile_id, :company_name, :job_title,
+                         :start_date, :end_date, :description,
+                         :skills_details, :improvement)
+                """),
+                {
+                    "alumni_profile_id": alumni_profile_id,
+                    "company_name": exp["company_name"],
+                    "job_title": exp["job_title"],
+                    "start_date": exp["start_date"],
+                    "end_date": exp["end_date"],
+                    "description": exp["description"],
+                    "skills_details": exp["skills_details"],
+                    "improvement": exp["improvement"],
+                },
+            )
+            exp_count += 1
+
+    print(f"Alumni experiences seeded ({exp_count} records)")
 
 
 def run_seed():
@@ -550,6 +890,7 @@ def run_seed():
         print("Phase 3 : Import des données relationnelles...")
         seed_grades(db)
         seed_internships(db)
+        seed_education(db)
         seed_projects(db, STUDENTS_LIST_API_DATA)
         seed_teachers(db, TEACHERS_DATA)
         seed_alumni_experiences(db)
