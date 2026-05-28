@@ -8,6 +8,8 @@ import ResultDropDown from '@/components/resultDropDown.vue'
 import GradeCardComponent from '@/components/student/gradeCardComponent.vue'
 import ChartComponent from '@/components/charts/ChartComponent.vue'
 import type { Group } from '@/types/group'
+import type { Student } from '@/types/student'
+import { useToast } from 'vue-toastification'
 import QuickInfoCard from '@/components/QuickInfoCard.vue'
 import Alerts from '~icons/material-symbols/warning-rounded'
 import Stats from '~icons/material-symbols/monitoring-rounded'
@@ -20,6 +22,7 @@ const tabNavItems = [
   { label: 'Statistiques', href: '#' },
 ]
 
+const toast = useToast()
 const subjectPanelOpen = ref(false)
 const activeCard = ref(0)
 const activeIndex = ref(0)
@@ -100,17 +103,23 @@ const subjectsStats = computed(() => {
 
 const cardStates = ref<Record<number, boolean>>({})
 
-const studentsInDifficulty = computed(() => {
-  let count = 0
+const studentsInDifficultyList = computed(() => {
+  const list: Student[] = []
   groupsData.value.forEach((group) => {
     group.students.forEach((student) => {
       const notes = student.subjects?.flatMap((s) => s.evaluations.map((e) => e.note)) ?? []
-      const avg = notes.length ? notes.filter((n): n is number => n !== null).reduce((a, b) => a + b, 0) / notes.length : null
-      if (avg !== null && avg < 10) count++
+      const avg = notes.length
+        ? notes.filter((n): n is number => n !== null).reduce((a, b) => a + b, 0) / notes.length
+        : null
+      if (avg !== null && avg < 10) {
+        list.push(student)
+      }
     })
   })
-  return count
+  return list
 })
+
+const studentsInDifficulty = computed(() => studentsInDifficultyList.value.length)
 
 const successRate = computed(() => {
   let total = 0
@@ -157,6 +166,18 @@ onMounted(async () => {
         cardStates.value[i] = i === 0
       })
       selectedSubjectLabel.value = allSubjects.value[0]
+    }
+
+    // Alerte hebdomadaire (Lundi matin)
+    const today = new Date()
+    if (today.getDay() === 1 && studentsInDifficultyList.value.length > 0) {
+      const names = studentsInDifficultyList.value.map((s) => s.name).join(', ')
+      toast.warning(
+        'Alerte hebdomadaire : ' + studentsInDifficultyList.value.length + ' étudiants sont en difficulté : ' + names,
+        {
+          timeout: 8000,
+        }
+      )
     }
   } catch (e) {
     error.value = 'Impossible de charger les données étudiants.'

@@ -1,0 +1,12 @@
+# AppHeader
+
+## Slots
+
+| Name        | Description                  | Bindings |
+| ----------- | ---------------------------- | -------- |
+| prepend     |                              |          |
+| title       | Main title of the page       |          |
+| description | Page description or subtitle |          |
+| user_name   | Logged-in user name          |          |
+
+---

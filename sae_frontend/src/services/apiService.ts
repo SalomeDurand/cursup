@@ -96,6 +96,10 @@ export const apiService = {
     return fetchApi<RootResponse>('/')
   },
 
+  async get<T>(endpoint: string): Promise<T> {
+    return fetchApi<T>(endpoint)
+  },
+
   async getData(headerRow: number = 0): Promise<StudentData[]> {
     const params = new URLSearchParams()
     if (headerRow !== 0) {

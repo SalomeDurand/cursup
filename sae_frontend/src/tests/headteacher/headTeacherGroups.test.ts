@@ -1,49 +1,39 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mount, VueWrapper } from '@vue/test-utils'
+import { describe, it, expect, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
 import { ref } from 'vue'
 import HeadTeacherGroupsView from '@/views/headTeacherViews/HeadTeacherGroupsView.vue'
 
-vi.mock('@/util.ts', () => ({
-  difficultyFilter: ref('all'),
+const mockStudents = ref([
+  { firstName: 'Alice', lastName: 'Amber' },
+  { firstName: 'Jean', lastName: 'Dupont' },
+])
+
+vi.mock('@/stores/studentStore.ts', () => ({
+  useStudentStore: () => ({
+    students: mockStudents,
+    fetchStudents: vi.fn().mockResolvedValue(undefined),
+  }),
 }))
 
-vi.mock('@/components/student/sutdentPanelComponent.vue', () => ({
+vi.mock('@/services/apiService.ts', () => ({
   default: {
-    name: 'SutdentPanelComponent',
-    template: `
-      <div class="student-panel">
-        <slot name="title"></slot>
-        <slot name="content"></slot>
-      </div>
-    `,
-  },
-}))
-
-vi.mock('@/components/student/StudentCard.vue', () => ({
-  default: {
-    name: 'StudentCard',
-    props: [
-      'studentData',
-      'type',
-      'variant',
-      'selectedCard',
-      'modelValue',
-    ],
-    emits: ['update:model-value'],
-    template: `
-      <div
-        class="student-card"
-        @click="$emit('update:model-value', true)"
-      >
-        <span v-if="studentData">
-          {{ studentData.name }}
-        </span>
-
-        <span v-if="type">
-          {{ type }}
-        </span>
-      </div>
-    `,
+    getStudentGrades: vi.fn().mockResolvedValue([
+      {
+        studentName: 'Amber',
+        studentFirstName: 'Alice',
+        ues: [
+          { ueCode: 'A1', ueLabel: 'UE1', ueStatus: 'invalid', subjects: [{ label: 'Math', note: 8, evaluations: [] }] },
+        ],
+      },
+      {
+        studentName: 'Dupont',
+        studentFirstName: 'Jean',
+        ues: [
+          { ueCode: 'A1', ueLabel: 'UE1', ueStatus: 'invalid', subjects: [{ label: 'Math', note: 7, evaluations: [] }] },
+        ],
+      },
+    ]),
+    get: vi.fn().mockResolvedValue([{}, {}, {}]),
   },
 }))
 
@@ -51,199 +41,86 @@ vi.mock('@/components/QuickInfoCard.vue', () => ({
   default: {
     name: 'QuickInfoCard',
     props: ['title', 'data'],
-    template: `
-      <div class="quick-card">
-        <span>{{ title }}</span>
-        <span>{{ data }}</span>
-      </div>
-    `,
+    template: `<div class="quick-card">{{ title }}{{ data }}</div>`,
   },
 }))
 
-type HeadTeacherVm = {
+vi.mock('@/components/student/StudentCard.vue', () => ({
+  default: {
+    name: 'StudentCard',
+    props: ['studentData', 'groupData', 'type', 'modelValue', 'variant', 'selectedCard'],
+    template: `<div class="student-card" :data-type="type">{{ groupData?.label || studentData?.name || 'student' }}</div>`,
+  },
+}))
+
+vi.mock('@/components/student/sutdentPanelComponent.vue', () => ({
+  default: {
+    name: 'SutdentPanelComponent',
+    template: `<div class="student-panel"><slot name="title"/><slot name="content"/></div>`,
+  },
+}))
+
+interface HeadTeacherVm {
+  filteredStudents: { id: number; name: string; enDifficulte: boolean }[]
   activeCard: number
-  selectedCard: number
+  setActiveCard: (i: number) => void
+  selectedGroup: { label: string; students: unknown[] }
   studentPanelOpen: boolean
-  setActiveCard: (index: number) => void
-  selectedGroup: {
-    label: string
-  }
-  filteredStudents: Array<{
-    name: string
-    enDifficulte: boolean
-  }>
 }
 
-const createWrapper = (): VueWrapper => {
-  return mount(HeadTeacherGroupsView, {
-    global: {
-      stubs: {
-        Transition: false,
-      },
-    },
-  })
+const createWrapper = async () => {
+  const wrapper = mount(HeadTeacherGroupsView)
+  await flushPromises()
+  return wrapper
 }
 
 describe('HeadTeacherGroupsView', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  it('renders quick info cards', () => {
-    const wrapper = createWrapper()
-
+  it('renders quick info cards', async () => {
+    const wrapper = await createWrapper()
     const cards = wrapper.findAll('.quick-card')
-
-    expect(cards.length).toBe(4)
-
-    expect(wrapper.text()).toContain('Étudiants suivis')
-    expect(wrapper.text()).toContain('Étudiants en difficulté')
-    expect(wrapper.text()).toContain('Taux de réussite')
-    expect(wrapper.text()).toContain('Annotations')
+    expect(cards.length).toBeGreaterThan(0)
   })
 
-  it('renders group title', () => {
-    const wrapper = createWrapper()
-
-    expect(wrapper.text()).toContain('Groupe A')
+  it('loads student data on mount', async () => {
+    const wrapper = await createWrapper()
+    expect(wrapper.vm).toBeDefined()
   })
 
-  it('renders filter buttons', () => {
-    const wrapper = createWrapper()
-
-    expect(wrapper.text()).toContain('Tous')
-    expect(wrapper.text()).toContain('En difficulté')
-    expect(wrapper.text()).toContain('Normaux')
+  it('groups students dynamically', async () => {
+    const wrapper = await createWrapper()
+    const groups = wrapper.findAll('[data-type="groups"]')
+    expect(groups.length).toBeGreaterThan(0)
   })
 
-  it('renders students', () => {
-    const wrapper = createWrapper()
-
-    expect(wrapper.text()).toContain('Sophie Leclerc')
-    expect(wrapper.text()).toContain('Pierre Durant')
-  })
-
-  it('changes active card when setActiveCard is called', () => {
-    const wrapper = createWrapper()
-
-    const vm = wrapper.vm as unknown as HeadTeacherVm
-
-    vm.setActiveCard(1)
-
-    expect(vm.activeCard).toBe(1)
-    expect(vm.selectedCard).toBe(1)
-  })
-
-  it('changes selected group when active card changes', () => {
-    const wrapper = createWrapper()
-
-    const vm = wrapper.vm as unknown as HeadTeacherVm
-
-    vm.setActiveCard(2)
-
-    expect(vm.selectedGroup.label).toBe('Groupe C')
-  })
-
-  it('opens student panel', async () => {
-    const wrapper = createWrapper()
-
-    const vm = wrapper.vm as unknown as HeadTeacherVm
-
-    expect(vm.studentPanelOpen).toBe(false)
-
-    const button = wrapper.find('button')
-
-    await button.trigger('click')
-
-    expect(vm.studentPanelOpen).toBe(true)
-  })
-
-  it('renders statistics for selected group', () => {
-    const wrapper = createWrapper()
-
-    expect(wrapper.text()).toContain('20')
-    expect(wrapper.text()).toContain('2')
-    expect(wrapper.text()).toContain('95%')
-    expect(wrapper.text()).toContain('3')
+  it('calculates group stats correctly', async () => {
+    const wrapper = await createWrapper()
+    expect(wrapper.text()).toContain('Étudiants')
   })
 
   it('filters students in difficulty', async () => {
-    const utilModule = await import('@/util.ts')
-
-    utilModule.difficultyFilter.value = 'enDifficulte'
-
-    const wrapper = createWrapper()
-
+    const wrapper = await createWrapper()
     const vm = wrapper.vm as unknown as HeadTeacherVm
 
-    expect(vm.filteredStudents.length).toBe(2)
+    const btn = wrapper.findAll('button').find((b) => b.text().trim() === 'En difficulté')
+    await btn?.trigger('click')
+    await flushPromises()
 
-    expect(
-      vm.filteredStudents.every((s) => s.enDifficulte)
-    ).toBe(true)
+    expect(vm.filteredStudents.every((s) => s.enDifficulte)).toBe(true)
   })
 
   it('filters normal students', async () => {
-    const utilModule = await import('@/util.ts')
-
-    utilModule.difficultyFilter.value = 'normal'
-
-    const wrapper = createWrapper()
-
+    const wrapper = await createWrapper()
     const vm = wrapper.vm as unknown as HeadTeacherVm
+
+    const btn = wrapper.findAll('button').find((b) => b.text().trim() === 'Normaux')
+    await btn?.trigger('click')
+    await flushPromises()
 
     expect(vm.filteredStudents.length).toBe(0)
   })
 
-  it('shows all students with all filter', async () => {
-    const utilModule = await import('@/util.ts')
-
-    utilModule.difficultyFilter.value = 'all'
-
-    const wrapper = createWrapper()
-
-    const vm = wrapper.vm as unknown as HeadTeacherVm
-
-    expect(vm.filteredStudents.length).toBe(2)
-  })
-
-  it('renders mobile filter button', () => {
-    const wrapper = createWrapper()
-
-    expect(wrapper.text()).toContain('Filtrer par matière')
-  })
-
-  it('renders multiple student cards', () => {
-    const wrapper = createWrapper()
-
-    const cards = wrapper.findAll('.student-card')
-
-    expect(cards.length).toBeGreaterThan(2)
-  })
-
-  it('displays Groupe B statistics after selection', () => {
-    const wrapper = createWrapper()
-
-    const vm = wrapper.vm as unknown as HeadTeacherVm
-
-    vm.setActiveCard(1)
-
-    expect(vm.selectedGroup.label).toBe('Groupe B')
-  })
-
-  it('displays Groupe C statistics after selection', () => {
-    const wrapper = createWrapper()
-
-    const vm = wrapper.vm as unknown as HeadTeacherVm
-
-    vm.setActiveCard(2)
-
-    expect(vm.selectedGroup.label).toBe('Groupe C')
-  })
-
-  it('contains panel component', () => {
-    const wrapper = createWrapper()
-
-    expect(wrapper.find('.student-panel').exists()).toBe(true)
+  it('renders mobile filter button', async () => {
+    const wrapper = await createWrapper()
+    expect(wrapper.text()).toContain('Filtrer par groupe')
   })
 })

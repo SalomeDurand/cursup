@@ -6,6 +6,7 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import App from './App.vue'
 import Toast from 'vue-toastification'
 import 'vue-toastification/dist/index.css'
+import { useSurveyStore } from './stores/surveyStore.ts'
 import { useUserStore } from './stores/userStore.ts'
 
 const app = createApp(App)
@@ -13,6 +14,9 @@ const app = createApp(App)
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 app.use(pinia)
+
+const surveyStore = useSurveyStore()
+surveyStore.ensureSeededSurvey()
 
 const userStore = useUserStore()
 const urlParams = new URLSearchParams(window.location.search)
