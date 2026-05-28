@@ -13,6 +13,13 @@ type SubjectData = {
   studentCount?: number
 }
 
+type GroupData = {
+  label: string
+  detailLabel?: string
+  studentCount?: number
+  details?: string
+}
+
 const props = defineProps<{
   variant?: string // 'banner' or 'sidebar'
   selectedCard?: number
@@ -21,6 +28,7 @@ const props = defineProps<{
   subjectLabel?: string
   studentData?: Student
   subjectData?: SubjectData
+  groupData?: GroupData
   basePath?: string
   clickable?: boolean
 }>()
@@ -75,9 +83,9 @@ const typeMap = computed(() => {
     },
     groups: {
       hasAvatar: false,
-      label: 'R3-G2',
-      detailLabel: 'Cursus TBD',
-      details: '21 élèves',
+      label: props.groupData?.label ?? 'Groupe',
+      detailLabel: props.groupData?.detailLabel ?? 'Cursus TBD',
+      details: props.groupData?.details ?? (props.groupData?.studentCount !== undefined ? `${props.groupData.studentCount} élèves` : 'Étudiants : N/A'),
     },
     subject: {
       hasAvatar: false,

@@ -1,7 +1,40 @@
-import { mount } from '@vue/test-utils'
-import { describe, it, expect, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 import { createTestingPinia } from '@pinia/testing'
 import LoginForm from '@/components/auth/LoginForm.vue'
+import { ref, type Ref } from 'vue'
+
+const mockToastWarning = vi.fn()
+const mockLogin: () => Promise<void> = vi.fn(() => Promise.resolve())
+const mockUserStore: { roles: string[]; id: Ref<number | null>; login: () => Promise<void> } = {
+  roles: [],
+  id: ref(null),
+  login: mockLogin,
+}
+import type { Survey } from '@/stores/surveyStore'
+type SurveyReminder = { survey: Survey; reminder: string }
+const mockSurveyStore: { getPendingSurveyReminders: (id: number) => SurveyReminder[] } = {
+  getPendingSurveyReminders: vi.fn(() => []),
+}
+
+vi.mock('axios', () => ({
+  default: {
+    post: vi.fn(() => Promise.resolve({ data: { access_token: 'token' } })),
+  },
+}))
+
+vi.mock('vue-toastification', () => ({
+  useToast: () => ({ warning: mockToastWarning }),
+  POSITION: { TOP_RIGHT: 'top-right' },
+}))
+
+vi.mock('@/stores/userStore.ts', () => ({
+  useUserStore: () => mockUserStore,
+}))
+
+vi.mock('@/stores/surveyStore.ts', () => ({
+  useSurveyStore: () => mockSurveyStore,
+}))
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({
@@ -10,6 +43,17 @@ vi.mock('vue-router', () => ({
 }))
 
 describe('LoginForm.vue', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockUserStore.roles = []
+    if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
+      mockUserStore.id = ref(null)
+    } else {
+      mockUserStore.id.value = null
+    }
+    (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([])
+  })
+
   const createWrapper = (options = {}) => {
     return mount(LoginForm, {
       global: {
@@ -80,6 +124,39 @@ describe('LoginForm.vue', () => {
 
     await icon.trigger('click')
     expect(passwordInput.attributes('type')).toBe('password')
+  })
+
+  it('shows a reminder toast on student login when there is a pending survey', async () => {
+    mockUserStore.roles = ['student']
+    if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
+      mockUserStore.id = ref(1)
+    } else {
+      mockUserStore.id.value = 1
+    }
+    (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([
+      {
+        survey: {
+          id: 1000,
+          title: 'Enquête de satisfaction',
+          description: '',
+          questions: [],
+          targetGroup: 'all',
+          createdAt: new Date(),
+        },
+        reminder: "Vous n'avez toujours pas répondu à ce questionnaire depuis plus de 2 semaines.",
+      },
+    ] as SurveyReminder[])
+
+    const wrapper = createWrapper()
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+
+    expect(mockLogin).toHaveBeenCalledOnce()
+    expect(mockToastWarning).toHaveBeenCalledOnce()
+    expect(mockToastWarning).toHaveBeenCalledWith(
+      expect.stringContaining('Rappel :'),
+      expect.any(Object),
+    )
   })
 
   it('renders both email and password inputs in login mode', () => {

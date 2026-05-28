@@ -4,25 +4,72 @@ import { ref } from 'vue'
 import AlumniDashboardView from '@/views/alumniViews/AlumniDashboardView.vue'
 import type { Experience } from '@/stores/useExperiencesPro.ts'
 
+vi.mock('@/types/stage.ts', () => ({
+  
+}))
+
 vi.mock('@/services/apiService.ts', () => ({
   default: {
-    getCompanyResources: vi.fn().mockResolvedValue([
-      {
-        company_name: 'Capgemini',
-        tutors: 'Mme Dupont',
-        start_date: '2024-01-01',
-        end_date: '2024-06-30',
-        note: 18,
-      },
-      {
-        company_name: 'Thales',
-        tutors: 'M. Martin',
-        start_date: '2023-09-01',
-        end_date: '2024-01-31',
-        note: null,
-      },
-    ]),
+    get: vi.fn((endpoint: string) => {
+      if (endpoint.startsWith('/api/data/company/resources')) {
+        return Promise.resolve([
+          {
+            company_name: 'Capgemini',
+            tutors: 'Mme Dupont',
+            start_date: '2024-01-01',
+            end_date: '2024-06-30',
+            note: 18,
+            status: 'Validé',
+          },
+          {
+            company_name: 'Thales',
+            tutors: 'M. Martin',
+            start_date: '2023-09-01',
+            end_date: '2024-01-31',
+            note: null,
+            status: 'Validé',
+          },
+          {
+            company_name: 'Sopra Steria',
+            tutors: 'Mme Leroy',
+            start_date: 'Septembre 2023',
+            end_date: 'Août 2024',
+            note: null,
+            status: 'En cours',
+          },
+        ])
+      }
+      if (endpoint.startsWith('/api/student/education')) {
+        return Promise.resolve([
+          {
+            etablissement: 'Lycée Victor Hugo',
+            type: 'lycee',
+            adresse: '12 rue de la République, Paris',
+            diplome: 'Baccalauréat',
+            option_label: "Sciences de l'Ingénieur",
+            mention: '',
+            annee: 2020,
+          },
+          {
+            etablissement: 'IUT de Lyon',
+            type: 'superieur',
+            adresse: null,
+            diplome: 'BUT Informatique',
+            option_label: 'Réalisation d\'applications',
+            mention: 'Très bien',
+            annee: 2023,
+          },
+        ])
+      }
+      return Promise.resolve([])
+    }),
   },
+}))
+
+vi.mock('@/stores/userStore.ts', () => ({
+  useUserStore: () => ({
+    email: 'alumni@example.com',
+  }),
 }))
 
 vi.mock('@/util.ts', () => ({
@@ -136,9 +183,9 @@ describe('AlumniDashboardView — Internships (Stages)', () => {
   })
 
   it('displays the grade badge "18/20"', async () => {
-  const wrapper = await mountComponent()
-  expect(wrapper.text()).toContain('/20')
-})
+    const wrapper = await mountComponent()
+    expect(wrapper.text()).toContain('/20')
+  })
 
   it('displays the internship supervisor', async () => {
     const wrapper = await mountComponent()

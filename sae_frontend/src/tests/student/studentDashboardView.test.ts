@@ -1,7 +1,26 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { nextTick, ref, type Ref } from 'vue'
 import StudentDashboardView from '@/views/studentViews/studentDashboardView.vue'
+
+const mockToastWarning = vi.fn()
+import type { Survey } from '@/stores/surveyStore'
+type SurveyReminder = { survey: Survey; reminder: string }
+const mockSurveyStore: { getPendingSurveyReminders: (id: number) => SurveyReminder[] } = {
+  getPendingSurveyReminders: vi.fn(() => []),
+}
+const mockUserStore: { id: Ref<number | null> } = { id: ref(null) }
+
+vi.mock('vue-toastification', () => ({
+  useToast: () => ({ warning: mockToastWarning }),
+  POSITION: { TOP_RIGHT: 'top-right' },
+}))
+vi.mock('@/stores/userStore.ts', () => ({
+  useUserStore: () => mockUserStore,
+}))
+vi.mock('@/stores/surveyStore.ts', () => ({
+  useSurveyStore: () => mockSurveyStore,
+}))
 
 vi.mock('~icons/material-symbols/check-circle', () => ({
   default: { name: 'CheckCircle' },
@@ -25,12 +44,50 @@ vi.mock('vue-router', () => ({
 describe('StudentDashboardView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
+      mockUserStore.id = ref(null)
+    } else {
+      mockUserStore.id.value = null
+    }
+    (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([])
   })
 
   describe('Component Initialization', () => {
     it('should render the component', () => {
       const wrapper = mount(StudentDashboardView)
       expect(wrapper.exists()).toBe(true)
+    })
+
+    it('should show a popup when a pending reminder exists on login', async () => {
+      // Defensive: forcibly re-initialize id as ref in case it was overwritten
+      // @ts-expect-    // @ts-expect-error -- with invalide prop
+      if (!mockUserStore.id || typeof mockUserStore.id !== 'object' || !('value' in mockUserStore.id)) {
+        mockUserStore.id = ref(1)
+      } else {
+        mockUserStore.id.value = 1
+      }
+      (mockSurveyStore.getPendingSurveyReminders as Mock).mockReturnValue([
+        {
+          survey: {
+            id: 1000,
+            title: 'Enquête de satisfaction',
+            description: '',
+            questions: [],
+            targetGroup: 'all',
+            createdAt: new Date(),
+          },
+          reminder: "Vous n'avez toujours pas répondu à ce questionnaire depuis plus de 2 semaines.",
+        },
+      ] as SurveyReminder[])
+
+      mount(StudentDashboardView)
+      await nextTick()
+
+      expect(mockToastWarning).toHaveBeenCalledOnce()
+      expect(mockToastWarning).toHaveBeenCalledWith(
+        expect.stringContaining('Rappel :'),
+        expect.any(Object),
+      )
     })
 
     it('should display all four main sections', () => {
