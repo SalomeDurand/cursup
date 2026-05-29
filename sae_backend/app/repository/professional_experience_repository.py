@@ -5,7 +5,10 @@ from sqlalchemy.orm import Session
 
 
 def get_all_professional_experience(db: Session, alumni_profile_id: int = None):
-    query = "SELECT id, company_name, job_title, start_date, end_date, description, skills_details, improvement FROM ProfessionalExperience"
+    query = (
+        "SELECT id, company_name, job_title, start_date, end_date, "
+        "description, skills_details, improvement FROM ProfessionalExperience"
+    )
     params = {}
     if alumni_profile_id:
         query += " WHERE alumni_profile_id = :alumni_profile_id"
@@ -32,7 +35,8 @@ def add_experience(data: ProfessionalExperience, db: Session, alumni_profile_id:
     query = text("""
         INSERT INTO ProfessionalExperience (alumni_profile_id, company_name, job_title,
         start_date, end_date, description, skills_details, improvement)
-        VALUES (:alumni_profile_id, :company_name, :job_title, :start_date, :end_date, :description,
+        VALUES (:alumni_profile_id, :company_name, :job_title,
+        :start_date, :end_date, :description,
         :skills_details, :improvement)
     """)
     db.execute(
