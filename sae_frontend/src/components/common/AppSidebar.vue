@@ -1,4 +1,11 @@
 <script setup lang="ts">
+/**
+ * Responsive sidebar navigation displaying role-based sections with collapsible link groups.
+ * Supports mobile overlay mode and auto-expands the active section based on the current route.
+ */
+defineOptions({
+  name: 'AppSidebar',
+})
 import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
@@ -21,14 +28,25 @@ import Dashboard from '~icons/material-symbols/dashboard-2'
 import Experiences from '~icons/material-symbols/route-outline'
 import Setting from '~icons/material-symbols/settings'
 import ChevronDown from '~icons/material-symbols/keyboard-arrow-down'
+
 const route = useRoute()
 const userStore = useUserStore()
 const roles = userStore.roles
+
 const props = defineProps({
+  /**
+   * Controls whether the sidebar is visible.
+   * On mobile, triggers the overlay and slide-in animation.
+   */
   open: Boolean,
 })
 
-const emit = defineEmits(['close'])
+const emit = defineEmits([
+  /**
+   * Emitted when the user closes the sidebar (mobile overlay click or close button).
+   */
+  'close',
+])
 
 const sections = [
   {
@@ -123,6 +141,7 @@ const openSections = ref<Record<string, boolean>>(
     }),
   ),
 )
+
 watch(
   () => route.path,
   (newPath) => {

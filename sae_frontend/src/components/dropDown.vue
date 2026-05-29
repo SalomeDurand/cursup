@@ -1,16 +1,33 @@
 <script setup lang="ts">
+/**
+ * Custom dropdown select component supporting v-model binding
+ * and exposing an internal API for parent control.
+ */
+defineOptions({
+  name: 'DropDown',
+})
 import { ref, watch } from 'vue'
 import ChevronRight from '~icons/material-symbols/chevron-right'
 
 const props = defineProps({
+  /**
+   * List of selectable options.
+   */
   options: {
     type: Array as () => { label: string }[],
     default: () => [],
   },
+  /**
+   * Placeholder text displayed when no option is selected.
+   * @default Sélectionner
+   */
   placeholder: {
     type: String,
     default: 'Sélectionner',
   },
+  /**
+   * Currently selected value, used for v-model binding.
+   */
   modelValue: {
     type: String,
     default: null,
@@ -18,12 +35,20 @@ const props = defineProps({
 })
 
 const emit = defineEmits<{
+  /**
+   * Emitted when the selected value changes, used for v-model binding.
+   * @arg {string} value - The label of the selected option.
+   */
   (e: 'update:modelValue', value: string): void
+  /**
+   * Emitted when the user selects an option.
+   * @arg {{ label: string }} option - The selected option object.
+   */
   (e: 'select', option: { label: string }): void
 }>()
 
 /**
- * Indicates whether the menu is open.
+ * Indicates whether the dropdown menu is open.
  */
 const isOpen = ref(false)
 
@@ -46,15 +71,15 @@ watch(
 )
 
 /**
- * Opens or closes the drop-down menu.
+ * Opens or closes the dropdown menu.
  */
 const toggleDropdown = () => {
   isOpen.value = !isOpen.value
 }
 
 /**
- * Selects an option and closes the menu.
- * @param option Option selected by the user
+ * Selects an option and closes the dropdown menu.
+ * @param option - Option selected by the user.
  */
 const selectOption = (option: { label: string }) => {
   selectedOption.value = option
@@ -64,8 +89,7 @@ const selectOption = (option: { label: string }) => {
 }
 
 /**
- * Exposure of the component's internal API
- * to enable control from the parent.
+ * Exposes the component's internal API to enable control from the parent.
  */
 defineExpose({
   isOpen,
@@ -84,7 +108,6 @@ defineExpose({
       <span>{{ selectedOption?.label || props.placeholder }}</span>
       <ChevronRight class="ml-2 text-gray-primary-text" :class="{ 'rotate-90': isOpen }" />
     </button>
-
     <div v-if="isOpen" class="absolute right-0 z-10 mt-2 w-full rounded-md bg-white shadow-lg">
       <div class="py-1">
         <button

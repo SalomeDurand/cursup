@@ -16,9 +16,9 @@ function closeModal() {
   emit('close')
 }
 
-function submitExport(type : string) {
-    emit('save', { type })
-    closeModal()
+function submitExport(type: string) {
+  emit('save', { type })
+  closeModal()
 }
 </script>
 

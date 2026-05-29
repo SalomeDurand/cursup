@@ -10,7 +10,7 @@ const emit = defineEmits(['close', 'save'])
 
 const newAnnotation = ref({
   type: 'positive',
-  label: ''
+  label: '',
 })
 
 function closeModal() {
