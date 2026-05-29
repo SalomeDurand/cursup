@@ -26,9 +26,27 @@ export type ExperienceFromAPI = {
 const experiences = ref<Experience[]>([])
 
 export function useExperiences() {
+  const getHeaders = () => {
+    const token = localStorage.getItem('token')
+
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    }
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`
+    }
+    return headers
+  }
 
   async function fetchExperiences() {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/experiences/get_experiences`)
+    const res = await fetch(import.meta.env.VITE_API_URL + '/experiences/get_experiences', {
+      headers: getHeaders(),
+    })
+    if (!res.ok) {
+      console.error('Failed to fetch experiences')
+      return
+    }
     const data = await res.json()
 
     experiences.value = data.map((exp: ExperienceFromAPI) => ({
@@ -45,9 +63,9 @@ export function useExperiences() {
   }
 
   async function addExperience(exp: Experience) {
-    await fetch(`${import.meta.env.VITE_API_URL}/experiences/add_experience/`, {
+    await fetch(import.meta.env.VITE_API_URL + '/experiences/add_experience/', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getHeaders(),
       body: JSON.stringify({
         company_name: exp.entreprise,
         job_title: exp.poste,
@@ -63,8 +81,9 @@ export function useExperiences() {
   }
 
   async function removeExperience(id: number) {
-    await fetch(`${import.meta.env.VITE_API_URL}/experiences/${id}`, {
+    await fetch(import.meta.env.VITE_API_URL + '/experiences/' + id, {
       method: 'DELETE',
+      headers: getHeaders(),
     })
 
     await fetchExperiences()
