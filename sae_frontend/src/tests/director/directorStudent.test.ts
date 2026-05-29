@@ -98,7 +98,7 @@ describe('DirectorStudentView', () => {
 
     expect(wrapper.text()).toContain('Actions et Exports')
     expect(wrapper.text()).toContain('Filtre avancés')
-    expect(wrapper.text()).toContain('Exporter les données')
+    expect(wrapper.text()).toContain('Exporter tout (PDF)')
   })
 
   it('renders exactly one chart', () => {

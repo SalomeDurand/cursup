@@ -3,6 +3,7 @@ import { useExperiences, type ExperienceFromAPI } from '@/stores/useExperiencesP
 
 function mockFetch(data: unknown) {
   return vi.fn().mockResolvedValue({
+    ok: true, 
     json: () => Promise.resolve(data)
   } as Response)
 }
@@ -37,7 +38,6 @@ describe('useExperiences', () => {
     expect(experiences.value.length).toBe(1)
     expect(experiences.value[0].poste).toBe('Développeur')
     expect(experiences.value[0].entreprise).toBe('ACME')
-
   })
 
   it('adds an experience', async () => {
@@ -58,7 +58,6 @@ describe('useExperiences', () => {
     })
 
     expect(fetch).toHaveBeenCalled()
-
   })
 
   it('removes an experience', async () => {
@@ -71,9 +70,12 @@ describe('useExperiences', () => {
 
     expect(fetch).toHaveBeenCalledWith(
       `${import.meta.env.VITE_API_URL}/experiences/1`,
-      { method: 'DELETE' }
+      {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }
     )
-
   })
-
 })
