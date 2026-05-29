@@ -56,8 +56,17 @@ def setup_db():
         )
         conn.execute(
             text(
+                "CREATE TABLE IF NOT EXISTS AlumniProfile ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                "user_id INTEGER NOT NULL UNIQUE"
+                ")"
+            )
+        )
+        conn.execute(
+            text(
                 "CREATE TABLE IF NOT EXISTS ProfessionalExperience ("
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                "alumni_profile_id INTEGER NOT NULL, "
                 "company_name VARCHAR(255) NOT NULL, "
                 "job_title VARCHAR(255) NOT NULL, "
                 "start_date DATE, "
@@ -105,6 +114,7 @@ def setup_db():
     with engine.connect() as conn:
         conn.execute(text("DROP TABLE IF EXISTS User"))
         conn.execute(text("DROP TABLE IF EXISTS Tickets"))
+        conn.execute(text("DROP TABLE IF EXISTS AlumniProfile"))
         conn.execute(text("DROP TABLE IF EXISTS ProfessionalExperience"))
         conn.execute(text("DROP TABLE IF EXISTS StudentProfile"))
         conn.execute(text("DROP TABLE IF EXISTS StudentGrade"))

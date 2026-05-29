@@ -4,13 +4,17 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 
-def get_all_professional_experience(db: Session):
-    result = db.execute(
-        text(
-            "SELECT id, company_name, job_title, start_date, end_date,"
-            "description, skills_details, improvement FROM ProfessionalExperience"
-        )
+def get_all_professional_experience(db: Session, alumni_profile_id: int = None):
+    query = (
+        "SELECT id, company_name, job_title, start_date, end_date, "
+        "description, skills_details, improvement FROM ProfessionalExperience"
     )
+    params = {}
+    if alumni_profile_id:
+        query += " WHERE alumni_profile_id = :alumni_profile_id"
+        params["alumni_profile_id"] = alumni_profile_id
+
+    result = db.execute(text(query), params)
     experiences = []
     for row in result:
         row_dict = dict(row._mapping)
@@ -19,24 +23,26 @@ def get_all_professional_experience(db: Session):
     return [exp.__dict__ for exp in experiences]
 
 
-def get_experiences(db: Session):
+def get_experiences(db: Session, alumni_profile_id: int = None):
     try:
-        experiences = get_all_professional_experience(db)
+        experiences = get_all_professional_experience(db, alumni_profile_id)
         return experiences
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
-def add_experience(data: ProfessionalExperience, db: Session):
+def add_experience(data: ProfessionalExperience, db: Session, alumni_profile_id: int):
     query = text("""
-        INSERT INTO ProfessionalExperience (company_name, job_title,
+        INSERT INTO ProfessionalExperience (alumni_profile_id, company_name, job_title,
         start_date, end_date, description, skills_details, improvement)
-        VALUES (:company_name, :job_title, :start_date, :end_date, :description,
+        VALUES (:alumni_profile_id, :company_name, :job_title,
+        :start_date, :end_date, :description,
         :skills_details, :improvement)
     """)
     db.execute(
         query,
         {
+            "alumni_profile_id": alumni_profile_id,
             "company_name": data.company_name,
             "job_title": data.job_title,
             "start_date": data.start_date,
