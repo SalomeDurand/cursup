@@ -110,8 +110,6 @@ onUnmounted(() => {
             :class="['bg-gray-light-bg rounded-lg shadow-xl w-full', sizeClasses[props.size]]"
             @click.stop
           >
-            <!-- @slot header - Modal header content, displayed alongside the close button -->
-            <slot name="header" />
             <div v-if="$slots.header" class="flex items-center justify-between p-6 border-b">
               <slot name="header" />
               <button
