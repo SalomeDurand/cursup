@@ -63,7 +63,7 @@ export function useExperiences() {
   }
 
   async function addExperience(exp: Experience) {
-    await fetch(import.meta.env.VITE_API_URL + '/experiences/add_experience/', {
+    await fetch(import.meta.env.VITE_API_URL + '/experiences/add_experience', {
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify({
