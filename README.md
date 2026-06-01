@@ -125,13 +125,35 @@ npm run docs:dev
 ```
 
 ### 7. Login
-```shell
-login: role@example.com
-password: secret
 
-possible roles : admin, student, headteacher, teacher, alumni, director, secretariat
-```
- 
+ Liste des roles:
+
+ Étudiants :
+ - alice.dupont@etu.iut.fr / secret
+ - bob.martin@etu.iut.fr / secret
+ - clara.bernard@etu.iut.fr / secret
+
+Enseignants :
+ - j.leclerc@iut.fr / secret
+ - s.rousseau@iut.fr / secret
+ - t.moreau@iut.fr / secret
+ - t.moreau@iut.fr / secret
+ - j.leclerc@iut.fr / secret
+
+Comptes système :
+ - student@example.com (student) / secret
+ - admin@example.com (admin) / secret
+ - teacher@example.com (teacher) / secret
+ - headteacher@example.com (headteacher) / secret
+ - director@example.com (director) / secret
+ - secretariat@example.com (secretariat) / secret
+ - alumni@example.com (alumni) / secret
+ - marie.dupont@alumni.iut.fr (alumni) / secret
+ - teacher.headteacher@example.com (teacher, headteacher) / secret
+ - director.teacher@example.com (director, teacher) / secret
+ - headteacher.director@example.com (headteacher, director) / secret
+ - super.staff@example.com (teacher, headteacher, director, secretariat) / secret
+
 ## Service Access
  
 | Service | URL |
