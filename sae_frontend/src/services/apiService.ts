@@ -1,4 +1,6 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:8000'
+import type { StudentGradeResult, StudentListItem } from '@/types/studentGrade'
+
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://localhost:8000'
 
 export interface StudentData {
   'n° etudiant'?: string
@@ -8,7 +10,7 @@ export interface StudentData {
   bac?: string
   groupe?: string
   abs?: number | string
-  [key: string]: unknown // Pour les colonnes notes, UE ...
+  [key: string]: unknown
 }
 
 export interface HealthResponse {
@@ -18,6 +20,20 @@ export interface HealthResponse {
 export interface RootResponse {
   message: string
   docs?: string
+}
+
+export interface CompanyResource {
+  external_student_id: number | null
+  student_last_name: string
+  student_first_name: string
+  status: string
+  company_name: string | null
+  tutors: string | null
+  start_date: string | null
+  end_date: string | null
+  education_level_id: number | null
+  raw_payload_json: string
+  fetched_at: string
 }
 
 export class ApiError extends Error {
@@ -80,6 +96,10 @@ export const apiService = {
     return fetchApi<RootResponse>('/')
   },
 
+  async get<T>(endpoint: string): Promise<T> {
+    return fetchApi<T>(endpoint)
+  },
+
   async getData(headerRow: number = 0): Promise<StudentData[]> {
     const params = new URLSearchParams()
     if (headerRow !== 0) {
@@ -88,6 +108,61 @@ export const apiService = {
     const query = params.toString() ? `?${params.toString()}` : ''
     return fetchApi<StudentData[]>(`/api/data${query}`)
   },
+
+  async importData(
+    filePath: string,
+    headerRow: number = 0,
+    schoolYear: string = '2025-2026',
+  ): Promise<{ message: string; students_imported: number }> {
+    const params = new URLSearchParams({
+      file_path: filePath,
+      header_row: headerRow.toString(),
+      school_year: schoolYear,
+    })
+    return fetchApi<{ message: string; students_imported: number }>(
+      `/api/data/import?${params.toString()}`,
+      { method: 'POST' },
+    )
+  },
+
+  async getStudentGrades(
+    lastName?: string,
+    firstName?: string,
+    schoolYear?: string,
+  ): Promise<StudentGradeResult[]> {
+    const params = new URLSearchParams()
+    if (lastName) params.append('last_name', lastName)
+    if (firstName) params.append('first_name', firstName)
+    if (schoolYear) params.append('school_year', schoolYear)
+    const query = params.toString() ? `?${params.toString()}` : ''
+    return fetchApi<StudentGradeResult[]>(`/api/data/students/grades${query}`)
+  },
+
+  async getMyGrades(
+    studentEmail: string,
+    schoolYear?: string,
+  ): Promise<StudentGradeResult> {
+    const params = new URLSearchParams()
+    if (studentEmail) params.append('student_email', studentEmail)
+    if (schoolYear) params.append('school_year', schoolYear)
+    const query = params.toString() ? `?${params.toString()}` : ''
+    return fetchApi<StudentGradeResult>(`/api/student/me/grades${query}`)
+  },
+
+  async getStudentList(schoolYear?: string): Promise<StudentListItem[]> {
+    const params = new URLSearchParams()
+    if (schoolYear) params.append('school_year', schoolYear)
+    const query = params.toString() ? `?${params.toString()}` : ''
+    return fetchApi<StudentListItem[]>(`/api/data/students${query}`)
+  },
+
+  async getAvailableYears(): Promise<string[]> {
+    return fetchApi<string[]>('/api/data/years')
+  },
+
+  async getCompanyResources(): Promise<CompanyResource[]> {
+    return fetchApi<CompanyResource[]>('/api/data/company/resources')
+  }
 }
 
 export default apiService

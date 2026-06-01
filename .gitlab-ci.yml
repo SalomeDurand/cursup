@@ -3,6 +3,7 @@ stages:
   - test
   - build
   - quality
+  - deploy
 
 backend_lint:
   stage: lint
@@ -17,7 +18,7 @@ backend_lint:
     - isort --check-only sae_backend
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*|fix\/.*)$/
+    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|develop|feature\/.*|fix\/.*)$/
 
 backend_test:
   stage: test
@@ -32,6 +33,7 @@ backend_test:
     MARIADB_ROOT_PASSWORD: root_password
     MARIADB_PORT: "3306"
     DATABASE_URL: mysql+pymysql://user_sae:user_password@db:3306/sae_test?charset=utf8mb4&ssl_disabled=true
+    PYTHONPATH: "sae_backend/app:sae_backend"
   before_script:
     - apt-get update && apt-get install -y mariadb-client
     - python -m pip install --upgrade pip
@@ -40,6 +42,8 @@ backend_test:
   script:
     - echo "Waiting for MariaDB..."
     - for i in {1..30}; do mysqladmin ping -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --protocol=tcp --skip-ssl && break || sleep 2; done
+    - mysql -h db -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" --skip-ssl "$MARIADB_DATABASE" < sae_backend/database/schema.sql
+    - RUN_SEED=true python -c "import sys; sys.path.insert(0, 'sae_backend/app'); sys.path.insert(0, 'sae_backend'); from database.seed import run_seed; run_seed()"
     - pytest sae_backend/tests --cov=sae_backend/app --cov-report=xml:coverage.xml
   artifacts:
     paths:
@@ -47,7 +51,7 @@ backend_test:
     expire_in: 1 hour
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*|fix\/.*)$/
+    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|develop|feature\/.*|fix\/.*)$/
   retry: 2
 
 frontend_build:
@@ -70,7 +74,7 @@ frontend_build:
     expire_in: 1 hour
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*|fix\/.*)$/
+    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|develop|feature\/.*|fix\/.*)$/
   needs:
     - backend_test
 
@@ -92,4 +96,34 @@ sonarqube:
     - frontend_build
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|feature\/.*|fix\/.*)$/
+    - if: $CI_COMMIT_BRANCH =~ /^(main|dev|develop|feature\/.*|fix\/.*)$/
+deploy:
+  stage: deploy
+  timeout: 20 minutes
+  tags:
+    - sae-host
+  script:
+    - echo '>>> Copie du .env...'
+    - cp /var/www/cursup.clem0213.com/sae_anne_3/.env .env
+    - cp /var/www/cursup.clem0213.com/sae_anne_3/sae_frontend/.env sae_frontend/.env
+    - cp /var/www/cursup.clem0213.com/sae_anne_3/sae_backend/app/config/.env sae_backend/app/config/.env
+    - cp /var/www/cursup.clem0213.com/sae_anne_3/sae_backend/app/auth/gitlab/.env sae_backend/app/auth/gitlab/.env
+    - cp /var/www/cursup.clem0213.com/sae_anne_3/sae_backend/app/core/database/.env sae_backend/app/core/database/.env
+
+    - echo '>>> Rebuild avec les Dockerfile.prod...'
+    - docker compose -p sae_anne_3 -f docker-compose.prod.yml build --no-cache  
+    - docker compose -p sae_anne_3 -f docker-compose.prod.yml up -d --force-recreate
+
+    - echo '>>> Nettoyage...'
+    - docker image prune -f
+
+    - echo '>>> Conteneurs actifs :'
+    - docker compose -p sae_anne_3 -f docker-compose.prod.yml ps
+  needs:
+    - sonarqube
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: on_success
+  environment:
+    name: production
+    url: https://cursup.clem0213.com

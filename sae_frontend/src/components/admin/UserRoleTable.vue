@@ -89,9 +89,43 @@ const filteredData = computed(() => {
   return result.sort((a, b) => a.name.localeCompare(b.name));
 });
 
+const pageSize = 5;
+const currentPage = ref(1);
+
+const totalPages = computed(() =>
+  Math.max(1, Math.ceil(filteredData.value.length / pageSize))
+);
+
+const paginatedData = computed(() => {
+  const startIndex = (currentPage.value - 1) * pageSize;
+  return filteredData.value.slice(startIndex, startIndex + pageSize);
+});
+
+watch(() => props.selectedRole, () => {
+  currentPage.value = 1;
+});
+
+watch(totalPages, (value) => {
+  if (currentPage.value > value) {
+    currentPage.value = value;
+  }
+});
+
 const deleteRow = (email: string) => {
   if (confirm(`Supprimer l'accès de l'utilisateur ${email} ?`)) {
     localData.value = localData.value.filter(u => u.email !== email);
+  }
+};
+
+const goToPreviousPage = () => {
+  if (currentPage.value > 1) {
+    currentPage.value -= 1;
+  }
+};
+
+const goToNextPage = () => {
+  if (currentPage.value < totalPages.value) {
+    currentPage.value += 1;
   }
 };
 
@@ -124,7 +158,7 @@ defineExpose({
       </thead>
 
       <tbody class="divide-y divide-gray-border">
-      <tr v-for="user in filteredData" :key="user.email">
+      <tr v-for="user in paginatedData" :key="user.email">
         <td class="px-6 py-4">
           <div class="flex items-center gap-4">
             <div class="w-10 h-10 border rounded-full flex-shrink-0 flex items-center justify-center text-blue-primary font-bold">
@@ -178,6 +212,43 @@ defineExpose({
       </tr>
       </tbody>
     </table>
+
+    <div
+      v-if="filteredData.length > pageSize"
+      class="flex items-center justify-center gap-3 py-4"
+    >
+      <button
+        type="button"
+        @click="goToPreviousPage"
+        :disabled="currentPage === 1"
+        :class="[
+          'px-3 py-2 rounded border text-sm transition-colors',
+          currentPage === 1
+            ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+            : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+        ]"
+      >
+        Precedent
+      </button>
+
+      <span class="text-sm text-gray-600">
+        Page {{ currentPage }} sur {{ totalPages }}
+      </span>
+
+      <button
+        type="button"
+        @click="goToNextPage"
+        :disabled="currentPage === totalPages"
+        :class="[
+          'px-3 py-2 rounded border text-sm transition-colors',
+          currentPage === totalPages
+            ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+            : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+        ]"
+      >
+        Suivant
+      </button>
+    </div>
 
     <RoleRightModal
       v-if="showRoleModal"

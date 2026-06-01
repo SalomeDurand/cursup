@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import StudentCard from '../../components/student/StudentCard.vue'
-import { type Component, computed, ref, watch } from 'vue'
+import { type Component, computed, onMounted, ref, unref, watch } from 'vue'
 import TabNav from '@/components/common/TabNav.vue'
 import ResultsLayout from '@/components/layouts/ResultLayout.vue'
 import AnnotationComponent from '@/components/student/AnnotationComponent.vue'
@@ -10,14 +10,17 @@ import StudentSearchBar from '@/components/student/StudentSearchBar.vue'
 import CheckCircle from '~icons/material-symbols/check-circle'
 import Cancel from '~icons/material-symbols/cancel'
 import HourglassEmpty from '~icons/material-symbols/hourglass-empty'
-import type { Parcours } from '@/types/parcours.ts'
-import type { Subject } from '@/types/subject.ts'
 import type { Projet } from '@/types/projet.ts'
 import type { Annotation } from '@/types/annotation.ts'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useStudentStore } from '@/stores/studentStore.ts'
+import apiService from '@/services/apiService.ts'
 import { mentionClass } from '@/util.ts'
+import type { StudentListItem, StudentGradeResult } from '@/types/studentGrade.ts'
 
 const route = useRoute()
+const router = useRouter()
+const studentStore = useStudentStore()
 
 const tabNavItems = [
   { label: 'Parcours académique', href: '#' },
@@ -28,435 +31,117 @@ const tabNavItems = [
 
 const activeCard = ref<number | undefined>(undefined)
 const activeIndex = ref(0)
-
 const selectedCard = computed(() => activeCard.value)
 
-const setActive = (index: number) => {
-  activeIndex.value = index
+const annotationPageSize = 5
+const annotationCurrentPage = ref(1)
+
+const grades = ref<StudentGradeResult[]>([])
+
+const getAverageFromGrade = (studentGrade: StudentGradeResult) => {
+  const notes = studentGrade.ues
+    .flatMap((ue) => ue.subjects)
+    .filter((subject) => subject.note !== null && subject.note !== undefined)
+    .map((subject) => subject.note as number)
+
+  if (notes.length === 0) return undefined
+  return notes.reduce((total, note) => total + note, 0) / notes.length
 }
 
-type ParcoursSection = {
-  label: string
-  items: Parcours[]
-}
+const studentList = computed<StudentListItem[]>(() => unref(studentStore.students) ?? [])
 
-type UE = {
-  ueLabel: string
-  ueStatus: 'valid' | 'invalid' | 'pending'
-  subjects: Subject[]
-}
+const studentGradeMap = computed(() => {
+  return grades.value.reduce((map, studentGrade) => {
+    const key = `${studentGrade.studentFirstName} ${studentGrade.studentName}`
+    map[key] = studentGrade
+    return map
+  }, {} as Record<string, StudentGradeResult>)
+})
 
-type StudentData = {
-  id: number
-  name: string
-  studentNumber: string
-  group: string
-  level: string
-  average?: number
-  enDifficulte?: boolean
-  parcours: ParcoursSection[]
-  projets: Projet[]
-  annotations: Annotation[]
-  ueData: UE[]
-}
+const studentsData = computed(() =>
+  studentList.value.map((student, index) => {
+    const name = `${student.firstName} ${student.lastName}`
+    const grade = studentGradeMap.value[name]
+    const average = grade ? getAverageFromGrade(grade) : undefined
 
-const studentsData: StudentData[] = [
-  {
-    id: 123,
-    name: 'Jean Dupond',
-    studentNumber: '2024001',
-    group: 'R3-G2',
-    level: 'BUT 2',
-    average: 13.7,
-    enDifficulte: true,
-    parcours: [
+    // Compose parcours sections for the UI
+    const parcoursSections = [
       {
-        label: 'Lycée',
+        label: 'Scolarité',
         items: [
           {
-            établissement: 'Lycée Victor Hugo',
-            adresse: '12 rue de la République, Paris',
-            diplôme: 'Baccalauréat',
-            mention: 'Très bien',
-            année: 2020,
-          },
-        ],
-      },
-      {
-        label: 'Études supérieures',
-        items: [
-          {
-            établissement: 'Université de Lyon',
+            établissement: 'Université de Test',
+            adresse: '1 rue du Test',
+            diplôme: 'BUT',
             option: 'Informatique',
             mention: 'Bien',
-            année: 2023,
-          },
-          {
-            établissement: 'École Polytechnique',
-            option: 'Data Science',
-            mention: 'Très bien',
             année: 2024,
           },
         ],
       },
-    ],
-    projets: [
       {
-        label: 'Application web',
-        status: 'Validé',
-        description: 'Projet full-stack réalisé en équipe',
-        dueDate: '15/01/2025',
-        note: 16,
-        niveau: 'BUT 2',
+        label: 'Stages',
+        items: [],
       },
       {
-        label: 'Projet IA',
-        status: 'En cours',
-        description: 'Implémentation d\'un modèle de classification',
-        dueDate: '30/06/2025',
-        niveau: 'BUT 3',
+        label: 'Alternances',
+        items: [],
       },
-    ],
-    annotations: [
-      {
-        author: 'Prof A',
-        content: 'Bon travail sur le projet final.',
-        type: 'positive',
-        date: '12/01/2025',
-      },
-      {
-        author: 'Prof B',
-        content: 'Participation active en cours.',
-        type: 'positive',
-        date: '08/02/2025',
-      },
-    ],
-    ueData: [
-      {
-        ueLabel: 'UE1 - Programmation',
-        ueStatus: 'valid',
-        subjects: [
-          {
-            label: 'Mathématiques',
-            note: 15,
-            evaluations: [
-              { label: 'Évaluation n° 1', note: 20 },
-              { label: 'Évaluation n° 2', note: 10 },
-            ],
-          },
-          { label: 'Physique', note: 12, evaluations: [{ label: 'Évaluation n° 1', note: 12 }] },
-        ],
-      },
-      {
-        ueLabel: 'UE2 - Langues',
-        ueStatus: 'invalid',
-        subjects: [
-          { label: 'Anglais', note: 8, evaluations: [{ label: 'Évaluation n° 1', note: 8 }] },
-        ],
-      },
-    ],
-  },
-  {
-    id: 3232,
-    name: 'Marie Martin',
-    studentNumber: '2024002',
-    group: 'R3-G1',
-    level: 'BUT 2',
-    average: 16,
-    enDifficulte: false,
-    parcours: [
-      {
-        label: 'Lycée',
-        items: [
-          {
-            établissement: 'Lycée Montesquieu',
-            adresse: '45 rue Victor Hugo, Lyon',
-            diplôme: 'Bac S',
-            mention: 'Bien',
-            année: 2019,
-          },
-        ],
-      },
-      {
-        label: 'Études supérieures',
-        items: [
-          {
-            établissement: 'Université Grenoble',
-            option: 'Mathématiques',
-            mention: 'Bien',
-            année: 2022,
-          },
-        ],
-      },
-    ],
-    projets: [
-      {
-        label: 'Projet API web',
-        status: 'Validé',
-        description: 'Projet API web réalisé en équipe',
-        dueDate: '15/01/2025',
-        note: 16,
-        niveau: 'BUT 2',
-      },
-    ],
-    annotations: [
-      { author: 'Prof C', content: 'Très sérieux.', type: 'positive', date: '01/02/2025' },
-    ],
-    ueData: [
-      {
-        ueLabel: 'UE1 - Statistiques',
-        ueStatus: 'valid',
-        subjects: [
-          {
-            label: 'Statistiques',
-            note: 16,
-            evaluations: [{ label: 'Évaluation n° 1', note: 16 }],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 2,
-    name: 'Pierre Durant',
-    studentNumber: '2024003',
-    group: 'R3-G2',
-    level: 'BUT 2',
-    average: 12.3,
-    enDifficulte: true,
-    parcours: [
-      {
-        label: 'Lycée',
-        items: [
-          {
-            établissement: 'Lycée Jean Jaurès',
-            adresse: '1 avenue de la Liberté, Toulouse',
-            diplôme: 'Bac ES',
-            mention: 'Assez bien',
-            année: 2018,
-          },
-        ],
-      },
-      {
-        label: 'Études supérieures',
-        items: [
-          {
-            établissement: 'Université Toulouse',
-            option: 'Économie',
-            mention: 'Bien',
-            année: 2021,
-          },
-        ],
-      },
-    ],
-    projets: [
-      {
-        label: 'Application web',
-        status: 'Validé',
-        description: 'Projet full-stack réalisé en équipe',
-        dueDate: '15/01/2025',
-        note: 16,
-        niveau: 'BUT 1',
-      },
-      {
-        label: 'Projet IA',
-        status: 'En cours',
-        description: 'Implémentation d\'un modèle de classification',
-        dueDate: '30/06/2025',
-        niveau: 'BUT 2',
-      },
-    ],
-    annotations: [
-      { author: 'Prof D', content: 'Bonne participation.', type: 'positive', date: '05/03/2025' },
-    ],
-    ueData: [
-      {
-        ueLabel: 'UE1 - Économie',
-        ueStatus: 'pending',
-        subjects: [
-          {
-            label: 'Microéconomie',
-            note: 14,
-            evaluations: [{ label: 'Évaluation n° 1', note: 14 }],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 3,
-    name: 'Sophie Leclerc',
-    studentNumber: '2024004',
-    group: 'R3-G3',
-    level: 'BUT 2',
-    average: 9.5,
-    enDifficulte: false,
-    parcours: [
-      {
-        label: 'Lycée',
-        items: [
-          {
-            établissement: 'Lycée Condorcet',
-            adresse: '10 rue Lafayette, Lille',
-            diplôme: 'Bac L',
-            mention: 'Bien',
-            année: 2017,
-          },
-        ],
-      },
-      {
-        label: 'Études supérieures',
-        items: [
-          {
-            établissement: 'Université Lille',
-            option: 'Lettres Modernes',
-            mention: 'Bien',
-            année: 2020,
-          },
-        ],
-      },
-    ],
-    projets: [
-      {
-        label: 'Projet API web',
-        status: 'Validé',
-        description: 'Projet API REST avec authentification et gestion des rôles.',
-        dueDate: '15/01/2025',
-        note: 16,
-        niveau: 'BUT 1',
-      },
-      {
-        label: 'Projet Front-end Vue',
-        status: 'Validé',
-        description: 'Application SPA réalisée avec Vue 3 et Tailwind CSS.',
-        dueDate: '28/02/2025',
-        note: 18,
-        niveau: 'BUT 2',
-      },
-    ],
-    annotations: [
-      { author: 'Prof E', content: 'Doit s\'améliorer en rédaction.', type: '', date: '10/04/2025' },
-    ],
-    ueData: [
-      {
-        ueLabel: 'UE1 - Littérature',
-        ueStatus: 'invalid',
-        subjects: [
-          { label: 'Français', note: 9, evaluations: [{ label: 'Évaluation n° 1', note: 9 }] },
-        ],
-      },
-    ],
-  },
-  {
-    id: 4,
-    name: 'Thomas Petit',
-    studentNumber: '2024005',
-    group: 'R3-G1',
-    level: 'BUT 3',
-    average: 17.8,
-    enDifficulte: false,
-    parcours: [
-      {
-        label: 'Lycée',
-        items: [
-          {
-            établissement: 'Lycée Louis Pasteur',
-            adresse: '20 rue Pasteur, Marseille',
-            diplôme: 'Bac S',
-            mention: 'Très bien',
-            année: 2020,
-          },
-        ],
-      },
-      {
-        label: 'Études supérieures',
-        items: [
-          {
-            établissement: 'Université Aix-Marseille',
-            option: 'Chimie',
-            mention: 'Très bien',
-            année: 2023,
-          },
-        ],
-      },
-    ],
-    projets: [
-      {
-        label: 'Projet Base de données',
-        status: 'En cours',
-        description: 'Conception d\'une base relationnelle et requêtes SQL avancées.',
-        dueDate: '30/04/2025',
-        niveau: 'BUT 2',
-      },
-      {
-        label: 'Projet Intelligence Artificielle',
-        status: 'En cours',
-        description: 'Implémentation d\'un modèle de classification supervisée.',
-        dueDate: '15/06/2025',
-        niveau: 'BUT 3',
-      },
-    ],
-    annotations: [
-      {
-        author: 'Prof F',
-        content: 'Excellent esprit scientifique.',
-        type: 'positive',
-        date: '15/05/2025',
-      },
-    ],
-    ueData: [
-      {
-        ueLabel: 'UE1 - Chimie',
-        ueStatus: 'valid',
-        subjects: [
-          {
-            label: 'Chimie générale',
-            note: 18,
-            evaluations: [{ label: 'Évaluation n° 1', note: 18 }],
-          },
-        ],
-      },
-    ],
-  },
-]
+    ]
 
-const selectedStudentData = computed(() => {
-  if (activeCard.value === undefined) {
-    return undefined
-  }
-
-  return studentsData.find((s) => s.id === activeCard.value)
-})
-
-const initializeFromRoute = () => {
-  if (route.params.id) {
-    const id = Number(route.params.id)
-    if (!isNaN(id) && studentsData.some(s => s.id === id)) {
-      activeCard.value = id
+    return {
+      id: index + 1,
+      name,
+      studentNumber: `${student.firstName[0] ?? 'X'}${student.lastName[0] ?? 'X'}${String(index + 1).padStart(4, '0')}`,
+      group: 'N/A',
+      level: 'N/A',
+      average,
+      enDifficulte: average !== undefined ? average < 10 : false,
+      parcours: parcoursSections,
+      projets: [] as Projet[],
+      annotations: [] as Annotation[],
+      ueData: grade
+        ? grade.ues.map((ue) => ({
+            ueLabel: ue.ueLabel,
+            ueStatus: ue.ueStatus,
+            subjects: ue.subjects.map((subject) => ({
+              ...subject,
+              note: subject.note,
+            })),
+          }))
+        : [],
     }
-  }
-}
-
-initializeFromRoute()
-
-watch(
-  () => route.params.id,
-  (newId) => {
-    if (newId) {
-      const id = Number(newId)
-      if (!isNaN(id) && studentsData.some(s => s.id === id)) {
-        activeCard.value = id
-        activeIndex.value = 0
-      }
-    } else {
-      activeCard.value = undefined
-    }
-  }
+  }),
 )
 
-const handleSelectStudent = (studentId: number) => {
-  activeCard.value = studentId
-  activeIndex.value = 0
+const selectedStudentData = computed(() => {
+  if (activeCard.value === undefined) return undefined
+  return studentsData.value.find((student) => student.id === activeCard.value)
+})
+
+const annotationTotalPages = computed(() => {
+  const count = selectedStudentData.value?.annotations.length ?? 0
+  return Math.max(1, Math.ceil(count / annotationPageSize))
+})
+
+const paginatedAnnotations = computed(() => {
+  const annotations = selectedStudentData.value?.annotations ?? []
+  const startIndex = (annotationCurrentPage.value - 1) * annotationPageSize
+  return annotations.slice(startIndex, startIndex + annotationPageSize)
+})
+
+watch(() => selectedStudentData.value?.id, () => {
+  annotationCurrentPage.value = 1
+})
+
+watch(annotationTotalPages, (value) => {
+  if (annotationCurrentPage.value > value) {
+    annotationCurrentPage.value = value
+  }
+})
+
+const setActive = (index: number) => {
+  activeIndex.value = index
 }
 
 const getStatusIcon = (status: string): Component => {
@@ -491,6 +176,62 @@ const projectsByLevel = computed(() => {
     .map(([level, projets]) => ({ level, projets }))
     .sort((a, b) => a.level.localeCompare(b.level))
 })
+
+const fetchStudentData = async () => {
+  try {
+    await studentStore.fetchStudents()
+    grades.value = await apiService.getStudentGrades()
+  } catch (error) {
+    console.error('Erreur chargement HeadTeacher students :', error)
+  }
+}
+
+const initializeFromRoute = () => {
+  if (route.params.id) {
+    const id = Number(route.params.id)
+    if (!Number.isNaN(id) && studentsData.value.some((s) => s.id === id)) {
+      activeCard.value = id
+    }
+  }
+}
+
+watch(
+  () => route.params.id,
+  (newId) => {
+    if (newId) {
+      const id = Number(newId)
+      if (!Number.isNaN(id) && studentsData.value.some((s) => s.id === id)) {
+        activeCard.value = id
+        activeIndex.value = 0
+      }
+    } else {
+      activeCard.value = undefined
+    }
+  },
+)
+
+const handleSelectStudent = (studentId: number) => {
+  activeCard.value = studentId
+  activeIndex.value = 0
+  router.push({ path: `/headteacher/students/${studentId}` })
+}
+
+onMounted(async () => {
+  await fetchStudentData()
+  initializeFromRoute()
+})
+
+const goToPreviousAnnotationsPage = () => {
+  if (annotationCurrentPage.value > 1) {
+    annotationCurrentPage.value -= 1
+  }
+}
+
+const goToNextAnnotationsPage = () => {
+  if (annotationCurrentPage.value < annotationTotalPages.value) {
+    annotationCurrentPage.value += 1
+  }
+}
 </script>
 
 <template>
@@ -551,13 +292,13 @@ const projectsByLevel = computed(() => {
                 v-for="(subject, index) in ue.subjects"
                 :key="index"
                 :label="subject.label"
-                :note="subject.note"
+                :note="subject.note ?? undefined"
               >
                 <gradeCardComponent
                   v-for="(evaluation, evalIndex) in subject.evaluations"
                   :key="evalIndex"
                   :label="evaluation.label"
-                  :note="evaluation.note"
+                  :note="evaluation.note ?? 0"
                 />
               </ResultDropDown>
             </div>
@@ -565,13 +306,49 @@ const projectsByLevel = computed(() => {
 
           <template #tab-annotations>
             <h2 class="text-lg font-semibold mb-4">Annotations</h2>
-            <div v-for="(annotation, index) in selectedStudentData.annotations" :key="index">
+            <div v-for="(annotation, index) in paginatedAnnotations" :key="index">
               <AnnotationComponent
                 :label="annotation.content"
                 :type="annotation.type"
                 :author="annotation.author"
                 :date="annotation.date"
               />
+            </div>
+            <div
+              v-if="selectedStudentData.annotations.length > annotationPageSize"
+              class="flex items-center justify-center gap-3 pt-2"
+            >
+              <button
+                type="button"
+                @click="goToPreviousAnnotationsPage"
+                :disabled="annotationCurrentPage === 1"
+                :class="[
+                  'px-3 py-2 rounded border text-sm transition-colors',
+                  annotationCurrentPage === 1
+                    ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                ]"
+              >
+                Precedent
+              </button>
+
+              <span class="text-sm text-gray-600">
+                Page {{ annotationCurrentPage }} sur {{ annotationTotalPages }}
+              </span>
+
+              <button
+                type="button"
+                @click="goToNextAnnotationsPage"
+                :disabled="annotationCurrentPage === annotationTotalPages"
+                :class="[
+                  'px-3 py-2 rounded border text-sm transition-colors',
+                  annotationCurrentPage === annotationTotalPages
+                    ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                ]"
+              >
+                Suivant
+              </button>
             </div>
           </template>
 

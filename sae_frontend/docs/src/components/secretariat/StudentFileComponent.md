@@ -1,13 +1,5 @@
 # StudentFileComponent
 
-## Props
-
-| Prop name    | Description | Type                                                            | Values | Default |
-| ------------ | ----------- | --------------------------------------------------------------- | ------ | ------- |
-| resume       |             | Array                                                           | -      |         |
-| personalInfo |             | Array                                                           | -      |         |
-| academicInfo |             | { generalData: InfoField[]; previousExperience: Experience[]; } | -      |         |
-
 ## Expose
 
 ### selectedStudentId
@@ -26,15 +18,15 @@
 
 >
 
+### saveEdit
+
+>
+
 ### studentModel
 
 >
 
 ### toggleExperience
-
->
-
-### saveEdit
 
 >
 

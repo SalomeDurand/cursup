@@ -11,7 +11,13 @@ services:
       MARIADB_PASSWORD: ${MARIADB_PASSWORD}
     volumes:
       - sae_db_data:/var/lib/mysql
-      - "./sae_backend/dump database/sae_dump.sql:/docker-entrypoint-initdb.d/dump.sql:ro"
+      - "./sae_backend/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   backend:
     build: ./sae_backend
@@ -22,14 +28,19 @@ services:
       - ./sae_backend:/app
       - ./certs:/certs:ro
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     env_file: .env
     environment:
+      - PYTHONUNBUFFERED=1
       - DATABASE_URL=mysql+pymysql://${MARIADB_USER}:${MARIADB_PASSWORD}@db:3306/${MARIADB_DATABASE}
-      - PYTHONPATH=/app/app
+      - PYTHONPATH=/app/app:/app
       - MARIADB_USER=${MARIADB_USER}
       - MARIADB_PASSWORD=${MARIADB_PASSWORD}
       - MARIADB_DATABASE=${MARIADB_DATABASE}
+      - RUN_SEED=true             
+      - SEED_USE_REAL_APIS=true    
+      - NEXUS_API_KEY=${NEXUS_API_KEY}
 
   frontend:
     build: ./sae_frontend
@@ -44,6 +55,5 @@ services:
       - ./certs:/certs:ro
     depends_on:
       - backend
-
 volumes:
   sae_db_data:

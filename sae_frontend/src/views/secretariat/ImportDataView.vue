@@ -191,11 +191,22 @@ function onSaveExport(format: 'PDF' | 'xlsx' | 'csv', event: { type: 'apogee' | 
   isModalOpenPDF.value = false
   isModalOpenExcel.value = false
 }
+
+defineExpose({
+  isModalOpenPDF,
+  isModalOpenExcel,
+  RecentExport,
+  handleExport,
+  handleImport,
+  onSaveExport,
+  scheduleNextCall,
+  getStudentCompany,
+})
 </script>
 
 <template>
   <div class="p-6 min-h-screen space-y-8">
-    <div class="grid grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 custom-md:grid-cols-2 gap-6">
       <div class="flex flex-col space-y-4">
         <h1 class="font-bold text-xl">Importation des données d'apogée</h1>
         <div class="rounded-sm">
@@ -217,14 +228,14 @@ function onSaveExport(format: 'PDF' | 'xlsx' | 'csv', event: { type: 'apogee' | 
       </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+    <div class="grid grid-cols-1 custom-md:grid-cols-2 gap-6 items-stretch">
       <div class="flex flex-col">
         <h1 class="font-bold text-xl mb-4">Exportation des données</h1>
 
         <div
-          class="bg-white p-8 rounded-xl border border-gray-border h-[320px] flex items-center justify-center"
+          class="bg-white p-8 rounded-xl border border-gray-border min-h-[320px] py-6 flex items-center justify-center flex-wrap"
         >
-          <div class="flex flex-wrap justify-center gap-20">
+          <div class="flex flex-col custom-md:flex-row justify-center items-center gap-10 custom-md:gap-20">
             <div class="flex flex-col items-center text-center gap-4">
               <div class="bg-white p-4 rounded-xl border shadow-sm">
                 <PDF class="text-5xl text-red-primary" />

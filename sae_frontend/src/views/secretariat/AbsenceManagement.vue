@@ -47,9 +47,9 @@ const handleGenerate = () => {
 </script>
 
 <template>
-  <div class="m-2 p-5 bg-white w-full rounded-lg flex flex-col justify-center items-start gap-4 border border-gray-border">
+  <div class="mt-3 w-full max-w-3xl mx-auto p-5 bg-white rounded-lg flex flex-col gap-4 border border-gray-border">
     <h1 class="font-bold text-[16px]">Création d’une feuille de présence :</h1>
-    <div class="flex items-center gap-4">
+    <div class="flex flex-col custom-md:flex-row gap-4 w-full">
       <select v-model="selectedGroup" class="border border-gray-border text-[14px] rounded-lg px-3 py-2 bg-white outline-none w-48">
         <option v-for="g in ['G1S1','G2S1','G3S1','G4S1','G5S1','G1S2','G2S2','G3S2','G4S2','G5S2']" :key="g">{{ g }}</option>
       </select>

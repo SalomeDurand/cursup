@@ -51,6 +51,16 @@ const resetSettings = () => {
     triggerToast("Paramètres réinitialisés");
   }
 };
+
+defineExpose({
+  form,
+  showPasswordModal,
+  showToast,
+  toastMessage,
+  triggerToast,
+  resetSettings,
+  handleLogoutAll,
+})
 </script>
 
 <template>
@@ -73,7 +83,7 @@ const resetSettings = () => {
         </button>
       </div>
 
-      <div class="flex items-center justify-between w-full">
+      <div class="flex flex-col items-start justify-between w-full custom-md:flex-row custom-md:items-center gap-2">
         <span>Durée d’inactivité avant déconnexion</span>
         <select v-model="form.inactivity" class="border border-gray-border rounded-lg px-3 py-2 bg-white w-48 outline-none focus:border-blue-500">
           <option>15 minutes</option>
@@ -82,7 +92,7 @@ const resetSettings = () => {
         </select>
       </div>
 
-      <div class="flex items-center justify-between w-full">
+      <div class="flex flex-col items-start justify-between w-full custom-md:flex-row custom-md:items-center gap-2">
         <span>Durée de conservation des journaux</span>
         <select v-model="form.logRetention" class="border border-gray-border rounded-lg px-3 py-2 bg-white w-48 outline-none focus:border-blue-500">
           <option>3 mois</option>
@@ -91,7 +101,7 @@ const resetSettings = () => {
         </select>
       </div>
 
-      <div class="flex items-center justify-between w-full">
+      <div class="flex flex-col items-start justify-between w-full custom-md:flex-row custom-md:items-center gap-2">
         <span>Caractéristiques des mots de passe</span>
         <button @click="showPasswordModal = true" class="bg-blue-primary hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm w-48 transition-all active:scale-95">
           Modification
@@ -99,7 +109,7 @@ const resetSettings = () => {
         <PasswordModal v-if="showPasswordModal" @close="showPasswordModal = false" />
       </div>
 
-      <div class="flex items-center justify-between w-full">
+      <div class="flex flex-col items-start justify-between w-full custom-md:flex-row custom-md:items-center gap-2">
         <span>Durée de validité d’un mot de passe</span>
         <select v-model="form.pwdValidity" class="border border-gray-border rounded-lg px-3 py-2 bg-white w-48 outline-none focus:border-blue-500">
           <option>6 mois</option>
@@ -114,26 +124,26 @@ const resetSettings = () => {
         <h2 class="font-bold text-xl ">Contrôle d'accès</h2>
       </div>
 
-      <div class="flex items-center justify-between w-full">
+      <div class="flex flex-col items-start justify-between w-full custom-md:flex-row custom-md:items-center gap-2">
         <span>Nombre d’essais avant blocage</span>
         <input type="text" v-model="form.maxAttempts"
                class="border border-gray-border rounded-lg px-3 py-2 w-48 text-center focus:ring-2 focus:ring-blue-100 outline-none">
       </div>
 
-      <div class="flex items-center justify-between w-full">
+      <div class="flex flex-col items-start justify-between w-full custom-md:flex-row custom-md:items-center gap-2">
         <span>Temps de blocage après trop d’échecs</span>
         <input type="text" v-model="form.lockoutTime"
                class="border border-gray-border rounded-lg px-3 py-2 w-48 text-center focus:ring-2 focus:ring-blue-100 outline-none">
       </div>
 
-      <div class="flex items-center justify-between w-full">
+      <div class="flex flex-col items-start justify-between w-full custom-md:flex-row custom-md:items-center gap-2">
         <span>Déconnexion de toutes les sessions</span>
         <button @click="handleLogoutAll" class="bg-blue-primary hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm w-48 transition-all active:scale-95">
           Déconnexion
         </button>
       </div>
 
-      <div class="flex items-center justify-between w-full">
+      <div class="flex flex-col items-start justify-between w-full custom-md:flex-row custom-md:items-center gap-2">
         <span>Verrouillage global pour maintenance</span>
         <button
           @click="form.isMaintenance = !form.isMaintenance"

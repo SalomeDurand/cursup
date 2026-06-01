@@ -1,17 +1,23 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { jwtDecode } from 'jwt-decode'
+import { API_BASE_URL } from '@/services/apiService'
 
 interface TokenPayload {
-  email?: string;
-  id?: number;
-  roles?: string[];
+  sub?: string
+  id?: number
+  roles?: string[]
 }
 
 export const useUserStore = defineStore('user', () => {
-  const role = ref<string | null>(null)
+  const roles = ref<string[]>([])
   const id = ref<number | null>(null)
+
   const email = ref<string | null>(null)
+
+  const firstName = ref<string | null>(null)
+  const lastName = ref<string | null>(null)
+  const birthDate = ref<string | null>(null)
 
   function login(token: string) {
     try {
@@ -19,38 +25,84 @@ export const useUserStore = defineStore('user', () => {
 
       const decoded = jwtDecode<TokenPayload>(token)
 
-      email.value = decoded.email ?? null
-
-      if (Array.isArray(decoded.roles) && decoded.roles.length > 0) {
-        role.value = decoded.roles[0]
-      } else {
-        role.value = null
-      }
+      email.value = decoded.sub ?? null
+      roles.value = Array.isArray(decoded.roles)
+        ? decoded.roles
+        : []
 
       id.value = decoded.id ?? null
 
+      fetchUserInfo()
+
     } catch (error) {
-      console.error("Erreur de décodage du token", error)
+      console.error('Erreur de décodage du token', error)
       logout()
     }
   }
 
+  async function fetchUserInfo() {
+    try {
+      const token = localStorage.getItem('token')
+
+      if (!token) return
+
+      const response = await fetch(
+        `${API_BASE_URL}/api/users/me`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      )
+
+      if (!response.ok) return
+
+      const data = await response.json()
+
+      firstName.value = data.first_name ?? null
+      lastName.value = data.last_name ?? null
+      birthDate.value = data.birth_date ?? null
+      email.value = data.email ?? email.value
+
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  function hasAnyRole(required: string[]): boolean {
+    return required.some((r) => roles.value.includes(r))
+  }
+
   const savedToken = localStorage.getItem('token')
+
   if (savedToken) {
     login(savedToken)
   }
 
-  function setUser(r: string | null, userId: number | null) {
-    role.value = r
-    id.value = userId
-  }
-
   function logout() {
-    role.value = null
+    roles.value = []
     id.value = null
+
     email.value = null
+    firstName.value = null
+    lastName.value = null
+    birthDate.value = null
+
     localStorage.removeItem('token')
   }
 
-  return { role, id, email, setUser, logout, login }
+  return {
+    roles,
+    id,
+
+    email,
+    firstName,
+    lastName,
+    birthDate,
+
+    logout,
+    login,
+    hasAnyRole,
+  }
 })

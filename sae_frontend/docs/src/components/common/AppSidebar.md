@@ -1,9 +1,15 @@
 # AppSidebar
 
-## Slots
+## Props
 
-| Name    | Description | Bindings |
-| ------- | ----------- | -------- |
-| content |             |          |
+| Prop name | Description | Type    | Values | Default |
+| --------- | ----------- | ------- | ------ | ------- |
+| open      |             | boolean | -      |         |
+
+## Events
+
+| Event name | Properties | Description |
+| ---------- | ---------- | ----------- |
+| close      |            |
 
 ---

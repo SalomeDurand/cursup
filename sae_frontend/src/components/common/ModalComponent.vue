@@ -1,20 +1,42 @@
 <script setup lang="ts">
+/**
+ * Generic modal component with backdrop, keyboard (Escape) support,
+ * body scroll lock, and configurable size. Rendered via Teleport to the document body.
+ */
+defineOptions({
+  name: 'ModalComponent',
+})
 import { watch, onMounted, onUnmounted } from 'vue'
 
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'xxxxl'
 
 interface Props {
+  /**
+   * Controls whether the modal is visible.
+   */
   isOpen: boolean
+  /**
+   * Maximum width of the modal panel.
+   * @values sm, md, lg, xl, xxxxl
+   * @default md
+   */
   size?: ModalSize
+  /**
+   * Whether clicking the backdrop closes the modal.
+   * @default true
+   */
   closeOnBackdrop?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
-  closeOnBackdrop: true
+  closeOnBackdrop: true,
 })
 
 const emit = defineEmits<{
+  /**
+   * Emitted when the modal is closed (backdrop click, Escape key, or close button).
+   */
   close: []
 }>()
 
@@ -42,14 +64,13 @@ const handleEscape = (event: KeyboardEvent) => {
   }
 }
 
-// Stop scroll of body when modal is open
-watch(() => props.isOpen, (newValue) => {
-  if (newValue) {
-    document.body.style.overflow = 'hidden'
-  } else {
-    document.body.style.overflow = ''
-  }
-})
+// Locks body scroll while the modal is open
+watch(
+  () => props.isOpen,
+  (newValue) => {
+    document.body.style.overflow = newValue ? 'hidden' : ''
+  },
+)
 
 onMounted(() => {
   document.addEventListener('keydown', handleEscape)
@@ -89,7 +110,6 @@ onUnmounted(() => {
             :class="['bg-gray-light-bg rounded-lg shadow-xl w-full', sizeClasses[props.size]]"
             @click.stop
           >
-            <!-- Header -->
             <div v-if="$slots.header" class="flex items-center justify-between p-6 border-b">
               <slot name="header" />
               <button
@@ -98,18 +118,24 @@ onUnmounted(() => {
                 aria-label="Fermer"
               >
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </div>
-
-            <!-- Body -->
             <div class="p-6">
-              <slot />
+              <!-- @slot default - Main body content of the modal -->
+              <slot name="default" />
             </div>
-
-            <!-- Footer -->
-            <div v-if="$slots.footer" class="flex items-center justify-center gap-3 p-6 border-t bg-gray-light-bg rounded-b-lg">
+            <div
+              v-if="$slots.footer"
+              class="flex items-center justify-center gap-3 p-6 border-t bg-gray-light-bg rounded-b-lg"
+            >
+              <!-- @slot footer - Optional footer content, centered with a top border -->
               <slot name="footer" />
             </div>
           </div>
