@@ -128,41 +128,43 @@ npm run docs:dev
 
 List of roles:
 
+###### Global password: secret 
+
 Student :
- - student@example.com (student) / secret
- - alice.dupont@etu.iut.fr / secret
- - bob.martin@etu.iut.fr / secret
- - clara.bernard@etu.iut.fr / secret
+ - student@example.com (student)
+ - alice.dupont@etu.iut.fr 
+ - bob.martin@etu.iut.fr 
+ - clara.bernard@etu.iut.fr 
 
 Teacher:
- - j.leclerc@iut.fr / secret
- - s.rousseau@iut.fr / secret
- - t.moreau@iut.fr / secret
- - t.moreau@iut.fr / secret
- - j.leclerc@iut.fr / secret
- - teacher@example.com (teacher) / secret
+ - j.leclerc@iut.fr 
+ - s.rousseau@iut.fr 
+ - t.moreau@iut.fr 
+ - t.moreau@iut.fr 
+ - j.leclerc@iut.fr 
+ - teacher@example.com (teacher)
 
  Alumni:
- - marie.dupont@alumni.iut.fr (alumni) / secret
- - alumni@example.com (alumni) / secret
+ - marie.dupont@alumni.iut.fr (alumni) 
+ - alumni@example.com (alumni) 
 
 Admin:
- - admin@example.com (admin) / secret
+ - admin@example.com (admin) 
 
 Head Teacher:
- - headteacher@example.com (headteacher) / secret
+ - headteacher@example.com (headteacher)
 
 Director:
- - director@example.com (director) / secret
+ - director@example.com (director) 
 
 Secretariat: 
- - secretariat@example.com (secretariat) / secret
+ - secretariat@example.com (secretariat)
 
 Others :
- - teacher.headteacher@example.com (teacher, headteacher) / secret
- - director.teacher@example.com (director, teacher) / secret
- - headteacher.director@example.com (headteacher, director) / secret
- - super.staff@example.com (teacher, headteacher, director, secretariat) / secret
+ - teacher.headteacher@example.com (teacher, headteacher)
+ - director.teacher@example.com (director, teacher) 
+ - headteacher.director@example.com (headteacher, director) 
+ - super.staff@example.com (teacher, headteacher, director, secretariat) 
 
 ## Service Access
  
