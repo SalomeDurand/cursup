@@ -126,29 +126,39 @@ npm run docs:dev
 
 ### 7. Login
 
- Liste des roles:
+List of roles:
 
- Étudiants :
+Student :
+ - student@example.com (student) / secret
  - alice.dupont@etu.iut.fr / secret
  - bob.martin@etu.iut.fr / secret
  - clara.bernard@etu.iut.fr / secret
 
-Enseignants :
+Teacher:
  - j.leclerc@iut.fr / secret
  - s.rousseau@iut.fr / secret
  - t.moreau@iut.fr / secret
  - t.moreau@iut.fr / secret
  - j.leclerc@iut.fr / secret
-
-Comptes système :
- - student@example.com (student) / secret
- - admin@example.com (admin) / secret
  - teacher@example.com (teacher) / secret
- - headteacher@example.com (headteacher) / secret
- - director@example.com (director) / secret
- - secretariat@example.com (secretariat) / secret
- - alumni@example.com (alumni) / secret
+
+ Alumni:
  - marie.dupont@alumni.iut.fr (alumni) / secret
+ - alumni@example.com (alumni) / secret
+
+Admin:
+ - admin@example.com (admin) / secret
+
+Head Teacher:
+ - headteacher@example.com (headteacher) / secret
+
+Director:
+ - director@example.com (director) / secret
+
+Secretariat: 
+ - secretariat@example.com (secretariat) / secret
+
+Others :
  - teacher.headteacher@example.com (teacher, headteacher) / secret
  - director.teacher@example.com (director, teacher) / secret
  - headteacher.director@example.com (headteacher, director) / secret
